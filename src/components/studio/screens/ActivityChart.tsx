@@ -16,7 +16,7 @@ const dayFmt = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "shor
  * title names it). Hover or focus a day for its exact value; a visually
  * hidden table carries the same numbers for screen readers.
  */
-export default function ActivityChart({ title, points, unit }: { title: string; points: DailyPoint[]; unit: string }) {
+export default function ActivityChart({ title, points, unit, format = String }: { title: string; points: DailyPoint[]; unit: string; /** How a value reads (e.g. "$0.17"); default the plain number. */ format?: (value: number) => string }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...points.map((p) => p.value));
   const total = points.reduce((s, p) => s + p.value, 0);
@@ -28,7 +28,7 @@ export default function ActivityChart({ title, points, unit }: { title: string; 
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-card-title font-semibold text-ink">{title}</span>
         <span className="text-helper text-ink-muted">
-          {total} {unit}
+          {format(total)} {unit}
         </span>
       </figcaption>
 
@@ -56,7 +56,7 @@ export default function ActivityChart({ title, points, unit }: { title: string; 
             );
           })}
         </svg>
-        <span className="pointer-events-none absolute right-0 top-0 -translate-y-1/2 bg-panel pl-1 font-pw-mono text-mono text-ink-muted">{max}</span>
+        <span className="pointer-events-none absolute right-0 top-0 -translate-y-1/2 bg-panel pl-1 font-pw-mono text-mono text-ink-muted">{format(max)}</span>
 
         {hover !== null && points[hover] && (
           <div
@@ -64,7 +64,7 @@ export default function ActivityChart({ title, points, unit }: { title: string; 
             className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-row-sm bg-ink px-2 py-1 text-helper text-on-ink shadow-toolbar"
             style={{ left: `${((hover + 0.5) / n) * 100}%` }}
           >
-            {label(points[hover])}: <b>{points[hover].value}</b> {unit}
+            {label(points[hover])}: <b>{format(points[hover].value)}</b> {unit}
           </div>
         )}
       </div>
@@ -80,7 +80,7 @@ export default function ActivityChart({ title, points, unit }: { title: string; 
           {points.map((p) => (
             <tr key={p.day}>
               <th scope="row">{label(p)}</th>
-              <td>{p.value}</td>
+              <td>{format(p.value)}</td>
             </tr>
           ))}
         </tbody>

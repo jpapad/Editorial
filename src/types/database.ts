@@ -120,6 +120,13 @@ export type Database = {
         Update: Pick<BookShareRow, "revoked_at">;
         Relationships: [];
       };
+      // sql/15_page_library.sql
+      page_library: {
+        Row: PageLibraryRow;
+        Insert: Omit<PageLibraryRow, "id" | "created_by" | "created_at">;
+        Update: never;
+        Relationships: [];
+      };
       book_templates: {
         Row: BookTemplateRow;
         Insert: Omit<BookTemplateRow, "id" | "author_id" | "created_at"> & { author_id?: string };
@@ -222,6 +229,14 @@ export type Database = {
       log_app_error: { Args: { error_source: string; error_message: string; error_path?: string; error_digest?: string | null; error_agent?: string | null }; Returns: undefined };
       admin_recent_errors: { Args: { max_rows?: number }; Returns: AppErrorRow[] };
       admin_clear_error: { Args: { error_id: number }; Returns: undefined };
+      // sql/13_ai_spend.sql
+      ai_credit_ok: { Args: { credit_provider?: string }; Returns: boolean };
+      record_ai_spend: { Args: { credit_event: number; spend_model: string; in_tokens: number; out_tokens: number; spend_usd: number }; Returns: boolean };
+      admin_ai_credits: { Args: { credit_provider?: string }; Returns: AiCreditSummary };
+      admin_set_ai_credit_budget: { Args: { credit_provider: string; new_budget: number; new_expires: string | null }; Returns: undefined };
+      // sql/14_ai_text_spend.sql
+      page_library_categories: { Args: Record<string, never>; Returns: { category: string; pages: number }[] };
+      record_ai_text_spend: { Args: { spend_model: string; in_tokens: number; out_tokens: number; spend_usd: number }; Returns: boolean };
       // sql/11_book_members.sql
       book_role: { Args: { target: string }; Returns: "owner" | "editor" | "viewer" | null };
       accept_book_invite: { Args: { invite: string }; Returns: string | null };
@@ -348,5 +363,36 @@ export type UserMediaRow = {
   width: number;
   height: number;
   source: "upload" | "ai";
+  created_at: string;
+};
+
+/** admin_ai_credits() (sql/13_ai_spend.sql). Amounts in USD, estimated from Google's token counts. */
+export type AiCreditSummary = {
+  provider: string;
+  budget_usd: number | null;
+  expires_on: string | null; // YYYY-MM-DD
+  spent_usd: number;
+  remaining_usd: number | null;
+  images: number;
+  /** sql/14 and later: pictures vs. text requests (absent if only 13 has run). */
+  image_usd?: number;
+  text_requests?: number;
+  text_usd?: number;
+  today_usd: number;
+  month_usd: number;
+  by_model: { model: string; kind?: "image" | "text"; images: number; cost_usd: number }[];
+  daily: { day: string; cost_usd: number; images: number }[];
+};
+
+/** A ready-made page (sql/15_page_library.sql). */
+export type PageLibraryRow = {
+  id: string;
+  category: string;
+  subject: string;
+  /** Public link to the picture in the book-images bucket. */
+  src: string;
+  width: number;
+  height: number;
+  created_by: string | null;
   created_at: string;
 };

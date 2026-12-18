@@ -9,8 +9,10 @@ import StatusDot from "@/components/studio/ui/StatusDot";
 import { supabase } from "@/lib/supabase/client";
 import { useSession } from "@/lib/auth";
 import { deleteBook } from "@/utils/storage";
-import type { AdminStats, AdminUserRow, AppErrorRow, BookRow } from "@/types/database";
+import type { AdminStats, AdminUserRow, AiCreditSummary, AppErrorRow, BookRow } from "@/types/database";
 import ActivityChart from "@/components/studio/screens/ActivityChart";
+import GoogleCreditsCard from "@/components/studio/screens/GoogleCreditsCard";
+import PageLibraryCard from "@/components/studio/screens/PageLibraryCard";
 import { useT } from "@/lib/i18n";
 
 type AdminBook = Pick<BookRow, "id" | "user_id" | "title" | "status" | "collection" | "updated_at">;
@@ -20,8 +22,8 @@ type LoadState =
   | { kind: "forbidden" }
   | { kind: "error"; message: string }
   // stats: null until the usage migration (sql/05_usage_and_templates.sql) has been run.
-  // errors: null until sql/12_app_errors.sql has been run.
-  | { kind: "ready"; users: AdminUserRow[]; books: AdminBook[]; stats: AdminStats | null; errors: AppErrorRow[] | null };
+  // errors: null until sql/12_app_errors.sql has been run; credits: null until sql/13_ai_spend.sql.
+  | { kind: "ready"; users: AdminUserRow[]; books: AdminBook[]; stats: AdminStats | null; errors: AppErrorRow[] | null; credits: AiCreditSummary | null };
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 const formatDate = (iso: string | null) => (iso ? dateFmt.format(new Date(iso)) : "—");
@@ -44,15 +46,16 @@ export default function AdminScreen() {
     if (adminError) return setState({ kind: "error", message: adminError.message });
     if (!isAdmin) return setState({ kind: "forbidden" });
 
-    const [usersRes, booksRes, statsRes, errorsRes] = await Promise.all([
+    const [usersRes, booksRes, statsRes, errorsRes, creditsRes] = await Promise.all([
       supabase.rpc("admin_list_users"),
       supabase.from("books").select("id, user_id, title, status, collection, updated_at").order("updated_at", { ascending: false }),
       supabase.rpc("admin_stats"),
       supabase.rpc("admin_recent_errors", { max_rows: 50 }),
+      supabase.rpc("admin_ai_credits", { credit_provider: "google" }),
     ]);
     if (usersRes.error) return setState({ kind: "error", message: usersRes.error.message });
     if (booksRes.error) return setState({ kind: "error", message: booksRes.error.message });
-    setState({ kind: "ready", users: usersRes.data ?? [], books: booksRes.data ?? [], stats: statsRes.error ? null : (statsRes.data ?? null), errors: errorsRes.error ? null : (errorsRes.data ?? []) });
+    setState({ kind: "ready", users: usersRes.data ?? [], books: booksRes.data ?? [], stats: statsRes.error ? null : (statsRes.data ?? null), errors: errorsRes.error ? null : (errorsRes.data ?? []), credits: creditsRes.error ? null : (creditsRes.data ?? null) });
   }, []);
 
   useEffect(() => {
@@ -78,6 +81,15 @@ export default function AdminScreen() {
       await deleteBook(book.id);
     } catch (err) {
       window.alert(err instanceof Error ? err.message : t("Couldn't delete the book."));
+      return;
+    }
+    await load();
+  }
+
+  async function handleSaveCredits(budgetUsd: number, expiresOn: string | null) {
+    const { error } = await supabase.rpc("admin_set_ai_credit_budget", { credit_provider: "google", new_budget: budgetUsd, new_expires: expiresOn });
+    if (error) {
+      window.alert(error.message);
       return;
     }
     await load();
@@ -180,6 +192,10 @@ export default function AdminScreen() {
           <ActivityChart title={t("Exports per day")} unit={t("exports")} points={state.stats.daily.map((d) => ({ day: d.day, value: d.exports }))} />
         </Card>
       )}
+
+      {state.credits && <GoogleCreditsCard credits={state.credits} onSave={handleSaveCredits} />}
+
+      <PageLibraryCard />
 
       {state.errors && (
         <Card className="flex flex-col">
