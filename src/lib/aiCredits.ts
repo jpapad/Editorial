@@ -8,7 +8,7 @@ import { takeRate } from "@/lib/rateLimit";
 export type CreditKind = "ai_image" | "ai_photo";
 
 export type CreditGrant =
-  | { ok: true; used: number | null; limit: number | null; refund: (units?: number) => Promise<void> }
+  | { ok: true; used: number | null; limit: number | null; /** The reservation's usage_events id (null before the migration) — record_ai_spend ties picture costs to it. */ eventId: number | null; refund: (units?: number) => Promise<void> }
   | { ok: false; status: 401 | 429; error: string; used?: number; limit?: number | null };
 
 /** "function … does not exist" — the usage migration hasn't been run; see below. */
@@ -33,7 +33,7 @@ export async function reserveCredits(kind: CreditKind, units: number): Promise<C
   if (error) {
     if (isMissingFunction(error.message)) {
       console.warn("[aiCredits] usage migration not run — AI limits are not being enforced.");
-      return { ok: true, used: null, limit: null, refund: async () => {} };
+      return { ok: true, used: null, limit: null, eventId: null, refund: async () => {} };
     }
     throw new Error(error.message);
   }
@@ -45,6 +45,7 @@ export async function reserveCredits(kind: CreditKind, units: number): Promise<C
     ok: true,
     used: result.used,
     limit: result.limit,
+    eventId: result.event_id ?? null,
     refund: async (refundUnits?: number) => {
       if (!result.event_id || refundUnits === 0) return;
       const { error: refundError } = await supabase.rpc("refund_ai_credit", { credit_event: result.event_id, refund_units: refundUnits ?? null });

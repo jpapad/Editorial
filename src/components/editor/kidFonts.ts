@@ -12,6 +12,10 @@ export interface FontOption {
   value: string;
   /** Google Fonts family for loading; absent for system fonts. */
   google?: string;
+  /** Has Greek letters (with every accent). The others fall back to a system face for Greek. */
+  greek?: boolean;
+  /** What it suits, for the picture-book font picker. */
+  use?: "story" | "title";
 }
 
 export const FONT_OPTIONS: FontOption[] = [
@@ -20,12 +24,28 @@ export const FONT_OPTIONS: FontOption[] = [
   { label: "Chewy", value: '"Chewy", "Comic Sans MS", cursive', google: "Chewy" },
   { label: "Luckiest Guy", value: '"Luckiest Guy", Impact, sans-serif', google: "Luckiest+Guy" },
   { label: "Patrick Hand", value: '"Patrick Hand", "Comic Sans MS", cursive', google: "Patrick+Hand" },
-  { label: "Arial", value: "Arial, Helvetica, sans-serif" },
+  // Picture-book faces with full Greek (checked: every tonos and dialytika renders).
+  { label: "Playpen Sans", value: '"Playpen Sans", "Comic Sans MS", cursive', google: "Playpen+Sans:wght@500;700", greek: true, use: "story" },
+  { label: "Comfortaa", value: '"Comfortaa", "Arial Rounded MT Bold", sans-serif', google: "Comfortaa:wght@600;700", greek: true, use: "story" },
+  { label: "Didact Gothic", value: '"Didact Gothic", Arial, sans-serif', google: "Didact+Gothic", greek: true, use: "story" },
+  { label: "Mynerve", value: '"Mynerve", "Comic Sans MS", cursive', google: "Mynerve", greek: true, use: "story" },
+  { label: "Literata", value: '"Literata", Georgia, serif', google: "Literata:wght@500;700", greek: true, use: "story" },
+  { label: "Alegreya", value: '"Alegreya", Georgia, serif', google: "Alegreya:wght@500;800", greek: true, use: "story" },
+  { label: "M PLUS Rounded", value: '"M PLUS Rounded 1c", "Arial Rounded MT Bold", sans-serif', google: "M+PLUS+Rounded+1c:wght@800", greek: true, use: "title" },
+  { label: "Geologica", value: '"Geologica", Arial, sans-serif', google: "Geologica:wght@800", greek: true, use: "title" },
+  { label: "Arial", value: "Arial, Helvetica, sans-serif", greek: true },
   { label: "Comic Sans", value: '"Comic Sans MS", "Comic Sans", cursive' },
-  { label: "Serif", value: "Georgia, 'Times New Roman', serif" },
+  { label: "Serif", value: "Georgia, 'Times New Roman', serif", greek: true },
 ];
 
+/** The fonts for a picture book's words and title. */
+export const STORY_FONTS = FONT_OPTIONS.filter((f) => f.use === "story");
+export const TITLE_FONTS = FONT_OPTIONS.filter((f) => f.use);
+
 let loading: Promise<void> | null = null;
+
+/** Letters that make the browser fetch a font's Greek part (with the accents). */
+const GREEK_SAMPLE = "Aa ΑαΩω άέήίόύώ ϊΐϋΰ";
 
 /** Adds the Google Fonts stylesheet once and asks the browser to actually fetch each face. Resolves when they're usable (or failed — system fallbacks then apply). */
 export function ensureKidFonts(): Promise<void> {
@@ -45,7 +65,9 @@ export function ensureKidFonts(): Promise<void> {
   document.head.appendChild(link);
 
   loading = sheetReady.then(() =>
-    Promise.all(FONT_OPTIONS.filter((f) => f.google).map((f) => document.fonts.load(`32px ${f.value}`).catch(() => []))).then(() => undefined)
+    // With a sample of Greek too: without one only the Latin part of a font loads, and Greek words are measured
+    // in a fallback face (then drawn wider in the real one, once it arrives — lines wrap where they weren't meant to).
+    Promise.all(FONT_OPTIONS.filter((f) => f.google).map((f) => document.fonts.load(`32px ${f.value}`, f.greek ? GREEK_SAMPLE : "Aa").catch(() => []))).then(() => undefined)
   );
   return loading;
 }

@@ -244,6 +244,25 @@ function SelectionCard(props: RightPanelProps & { selected: PageObject[] }) {
               </button>
             ))}
           </div>
+          {texts.length === 1 && !texts[0].arc && !texts[0].outline && (
+            <div className="flex items-end gap-1.5">
+              <label className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="text-helper text-ink-secondary">{t("Words in color")}</span>
+                <input
+                  key={texts[0].id}
+                  defaultValue={(texts[0].emphasis ?? []).join(", ")}
+                  placeholder={t("e.g. moon, BOOM")}
+                  onBlur={(e) => {
+                    const words = e.target.value.split(",").map((w) => w.trim()).filter(Boolean).slice(0, 20);
+                    props.onUpdateSelectedText({ emphasis: words.length ? words : undefined });
+                  }}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  className="h-8 rounded-row-sm border border-hairline bg-panel px-2 text-body text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                />
+              </label>
+              <input type="color" aria-label={t("Color of those words")} value={texts[0].emphasisColor ?? "#c2410c"} onChange={(e) => props.onUpdateSelectedText({ emphasisColor: e.target.value })} className="h-8 w-9 cursor-pointer rounded-row-sm border border-hairline bg-panel" />
+            </div>
+          )}
         </div>
       )}
     </Card>

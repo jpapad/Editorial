@@ -3,6 +3,9 @@
 import { aiErrorText, type TFunction } from "@/lib/i18n";
 import type { ImageSize } from "@/utils/imagePages";
 import { autoVectorizeOn, vectorizeImageSrc } from "@/lib/vectorizeImage";
+import { nearestGoogleRatio } from "@/lib/googleCost";
+import { avoidFor, betterAttempt, type PageProblem, type PictureStyle } from "@/lib/pageProblems";
+import type { AgeValue } from "@/lib/imageInput";
 
 /** Natural size of an image URL (data: URLs included). */
 export function imageSize(src: string): Promise<ImageSize> {
@@ -27,20 +30,127 @@ export interface CharacterOptions {
   aspectRatio?: "square" | "portrait" | "landscape";
   /** A finished color picture instead of an outline to color (color pages). Never traced to vector: that would drop the colors. */
   color?: boolean;
+  /** "print": Google's Pro model — 2K line art, 4K color (about 3–6× the Google cost of "draft"). */
+  quality?: "draft" | "print";
+  /** Who colors it: line weight and amount of detail. */
+  age?: AgeValue;
+  /** A finished page of the same book (PNG data URL) whose style this one follows. */
+  styleRef?: string;
+  /** A redraw: what went wrong last time (lib/pageProblems.ts avoidFor). */
+  avoid?: string[];
 }
 
-export async function generateLineArtPicture(subject: string, theme: string | undefined, t: TFunction, options: CharacterOptions = {}): Promise<{ src: string; size: ImageSize }> {
+/** The picture exactly as the AI drew it (an SVG data URL wrapping the PNG), before any tracing. */
+async function drawRaw(subject: string, theme: string | undefined, t: TFunction, options: CharacterOptions): Promise<string> {
   const response = await fetch("/api/generate-line-art", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subject, theme: theme?.trim() || undefined, count: 1, aspectRatio: options.aspectRatio ?? "portrait", character: options.character?.trim() || undefined, characterRef: options.characterRef, style: options.color ? "color" : "lineart" }),
+    body: JSON.stringify({
+      subject,
+      theme: theme?.trim() || undefined,
+      count: 1,
+      aspectRatio: options.aspectRatio ?? "portrait",
+      character: options.character?.trim() || undefined,
+      characterRef: options.characterRef,
+      styleRef: options.styleRef,
+      style: options.color ? "color" : "lineart",
+      quality: options.quality,
+      age: options.age,
+      avoid: options.avoid?.length ? options.avoid : undefined,
+    }),
   });
   const body = (await response.json().catch(() => null)) as { results?: { ok: boolean; svgMarkup?: string; error?: string }[]; error?: string } | null;
   const first = body?.results?.[0];
   if (!response.ok || !first?.ok || !first.svgMarkup) throw new Error(aiErrorText(t, response.status, first?.error ?? body?.error ?? `HTTP ${response.status}`));
-  const raster = `data:image/svg+xml;utf8,${encodeURIComponent(first.svgMarkup)}`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(first.svgMarkup)}`;
+}
+
+/** The PNG inside an AI picture's SVG wrapper (see aiGenerator.ts wrapRasterAsSvg), or the source itself. */
+export function innerPicture(src: string): string {
+  if (!src.startsWith("data:image/svg+xml")) return src;
+  const svg = src.startsWith("data:image/svg+xml;utf8,") ? decodeURIComponent(src.slice("data:image/svg+xml;utf8,".length)) : "";
+  return /<image href="(data:image\/(?:png|jpeg|webp);base64,[^"]+)"/.exec(svg)?.[1] ?? src;
+}
+
+export async function generateLineArtPicture(subject: string, theme: string | undefined, t: TFunction, options: CharacterOptions = {}): Promise<{ src: string; size: ImageSize }> {
+  const raster = await drawRaw(subject, theme, t, options);
   const src = options.color ? raster : await sharpen(raster);
   return { src, size: await imageSize(src) };
+}
+
+/**
+ * The AI look at a picture (/api/check-page): its problems, or null when the
+ * check couldn't run (signed out, Google off, network) — the caller then just
+ * carries on.
+ */
+export async function checkPicture(src: string, options: { style: PictureStyle; subject?: string; age?: AgeValue }): Promise<PageProblem[] | null> {
+  try {
+    const inner = innerPicture(src);
+    const image = inner.startsWith("data:image/png;base64,") && inner.length < 3_000_000 ? inner : await toPngDataUrl(src, 1024);
+    if (!image) return null;
+    const response = await fetch("/api/check-page", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, ...options }) });
+    if (!response.ok) return null;
+    const body = (await response.json().catch(() => null)) as { problems?: PageProblem[] } | null;
+    return Array.isArray(body?.problems) ? body.problems : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface BookPicture {
+  src: string;
+  size: ImageSize;
+  /** A small PNG of the picture as drawn — the next pages' style reference. */
+  styleSource: string | null;
+  /** What the check still sees wrong (empty: fine, or not checked). */
+  problems: PageProblem[];
+  /** Drawn a second time because the first had problems (one more credit). */
+  redrawn: boolean;
+}
+
+/**
+ * One page of a book: drawn (in the book's style when `styleRef` is given),
+ * looked at by the AI check when `check` is on, and drawn once more —
+ * told what went wrong — when the check finds problems. The better of the
+ * two attempts is kept.
+ */
+export async function makeBookPicture(subject: string, theme: string | undefined, t: TFunction, options: CharacterOptions & { check?: boolean }): Promise<BookPicture> {
+  const style: PictureStyle = options.color ? "color" : "lineart";
+  const look = (src: string) => (options.check ? checkPicture(src, { style, subject, age: options.age }) : Promise.resolve(null));
+  let best = { raw: await drawRaw(subject, theme, t, options), problems: [] as PageProblem[] };
+  best.problems = (await look(best.raw)) ?? [];
+  let redrawn = false;
+  if (best.problems.length > 0) {
+    try {
+      const raw = await drawRaw(subject, theme, t, { ...options, avoid: avoidFor(best.problems) });
+      redrawn = true;
+      const second = { raw, problems: (await look(raw)) ?? [] };
+      best = betterAttempt(best, second);
+    } catch {
+      // the redraw failed (credits, provider): keep the first picture and say what's wrong with it
+    }
+  }
+  const src = options.color ? best.raw : await sharpen(best.raw);
+  return { src, size: await imageSize(src), styleSource: await toPngDataUrl(innerPicture(best.raw), 768), problems: best.problems, redrawn };
+}
+
+/**
+ * A picture changed in words (/api/edit-picture), keeping its shape. Line art
+ * comes back traced to vector like any new AI picture.
+ */
+export async function editPicture(src: string, instruction: string, t: TFunction, options: { style: PictureStyle; quality?: "draft" | "print" }): Promise<{ src: string; size: ImageSize }> {
+  const before = await imageSize(src);
+  const image = await toPngDataUrl(innerPicture(src), 1280);
+  if (!image) throw new Error(t("This picture can't be read."));
+  const response = await fetch("/api/edit-picture", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image, instruction, style: options.style, quality: options.quality, ratio: nearestGoogleRatio(before.width, before.height) }),
+  });
+  const body = (await response.json().catch(() => null)) as { src?: string; error?: string } | null;
+  if (!response.ok || !body?.src) throw new Error(aiErrorText(t, response.status, body?.error ?? `HTTP ${response.status}`));
+  const out = options.style === "color" ? body.src : await sharpen(body.src);
+  return { src: out, size: await imageSize(out) };
 }
 
 /**

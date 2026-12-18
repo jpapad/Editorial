@@ -21,6 +21,14 @@
 // raster→vector trace step (e.g. potrace) would need to run on the
 // generated PNG first — out of scope here; this module's job is prompting
 // and generation only.
+//
+// Nano Banana (Google, services/googleImage.ts) is tried first while it's set
+// up and its credit lasts — see generateLineArtWithFallback below — and any
+// failure there falls through to Fal / OpenAI.
+
+import { generateGoogleImage } from "@/services/googleImage";
+import { realKey } from "@/services/googleClient";
+import { imageProviderOrder, printImageSize, type GoogleSpend, type ImageProvider, type ImageQuality } from "@/lib/googleCost";
 
 export interface LineArtRequest {
   /** What to draw, e.g. "a friendly jellyfish". Kept separate from theme/style so callers can log/reuse it. */
@@ -33,14 +41,35 @@ export interface LineArtRequest {
   character?: string;
   /** "lineart" (default): a black outline to color in. "color": a finished, full-color picture for a color page. */
   style?: "lineart" | "color";
+  /** Who colors it: sets line weight and how much detail (see AGE_STYLE). */
+  age?: "3-5" | "6-8" | "9+";
+  /** A redraw after the AI check found problems (lib/pageProblems.ts avoidFor): what must not happen again. */
+  avoid?: string[];
+}
+
+/** Line weight and amount of detail per age group — the same on every page of a book. */
+export const AGE_STYLE: Record<NonNullable<LineArtRequest["age"]>, string> = {
+  "3-5": "For ages 3–5: very thick, bold outlines and a few big, simple shapes with large areas to color; no small details.",
+  "6-8": "For ages 6–8: bold outlines, a moderate amount of detail and medium-sized areas to color.",
+  "9+": "For ages 9 and up: clean outlines of medium weight with richer detail and patterns, every area still closed for coloring.",
+};
+
+/** The age and "avoid" clauses every picture prompt ends with. */
+function extraClauses(request: LineArtRequest): string[] {
+  return [
+    request.age && request.style !== "color" ? AGE_STYLE[request.age] : "",
+    request.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${request.avoid.slice(0, 6).join("; ")}.` : "",
+  ];
 }
 
 export interface LineArtResult {
-  provider: "fal" | "openai";
+  provider: ImageProvider;
   /** `data:image/png;base64,...` wrapped in a minimal `<svg><image/></svg>` shell — see the module header for why this is raster, not vector. */
   svgMarkup: string;
   /** The exact prompt sent to the provider, for logging/debugging/regeneration. */
   promptUsed: string;
+  /** Google only: the picture's estimated cost, for the credit counter (lib/aiSpend.ts). */
+  spend?: GoogleSpend;
 }
 
 export interface RhymeRequest {
@@ -69,14 +98,15 @@ export const OPENAI_IMAGE_QUALITY = process.env.OPENAI_IMAGE_QUALITY || "medium"
 /** OpenAI's guide: "Complex prompts may take up to 2 minutes to process." */
 const OPENAI_IMAGE_TIMEOUT_MS = 120_000;
 
-export type ImageProvider = "fal" | "openai";
+/** The providers picked by API key alone (Google is chosen by credit, in imageProviderOrder). */
+export type KeyedImageProvider = Exclude<ImageProvider, "google">;
 
 /**
  * Which provider draws pictures: OpenAI when OPENAI_API_KEY is set, else
  * Fal; AI_IMAGE_PROVIDER=fal|openai forces one. Null when neither key is
  * set. Same shape as textProvider in textAi.ts.
  */
-export function imageProvider(env: Record<string, string | undefined> = process.env): ImageProvider | null {
+export function imageProvider(env: Record<string, string | undefined> = process.env): KeyedImageProvider | null {
   const has = { openai: Boolean(env.OPENAI_API_KEY), fal: Boolean(env.FAL_KEY) };
   const forced = env.AI_IMAGE_PROVIDER;
   if ((forced === "openai" || forced === "fal") && has[forced]) return forced;
@@ -101,6 +131,7 @@ export function buildLineArtPrompt(request: LineArtRequest): string {
     "Pure white background, no fill, no shading, no gradients, no color, no gray, no cross-hatching.",
     "Flat 2D vector-style illustration, clean closed outlines suitable for a child to color inside.",
     "No text, no watermark, no signature, no background scenery clutter — the subject only, centered.",
+    ...extraClauses(request),
   ]
     .filter(Boolean)
     .join(" ");
@@ -113,6 +144,7 @@ function buildColorPrompt(request: LineArtRequest, themeClause: string): string 
     request.character ? `The main character is always drawn exactly like this, on every page of the book: ${request.character}. Same face, body shape, proportions, clothes and accessories — only the pose and expression may change.` : "",
     "Soft cheerful colors, clean shapes, gentle shading, warm and inviting, suitable for young children.",
     "Plain white background, the subject only, centered. No text, no watermark, no signature.",
+    ...extraClauses(request),
   ]
     .filter(Boolean)
     .join(" ");
@@ -123,10 +155,12 @@ export function buildReferencePrompt(request: LineArtRequest): string {
   return [
     request.style === "color" ? "The attached image shows the main character of a children's picture book." : "The attached image shows the main character of a children's coloring book.",
     `Draw a NEW ${request.style === "color" ? "full-color picture" : "coloring page"} with that very same character — identical face, body, proportions, clothes and accessories — in this scene: ${request.subject}.`,
+    "Keep the drawing style of the attached image too — the same line thickness and level of detail — so the pages belong to one book.",
     request.character ? `Character notes: ${request.character}.` : "",
     request.theme ? `Style: ${request.theme}.` : "",
     request.style === "color" ? "Bright, soft, cheerful colors, clean shapes, plain white background." : "Bold, thick, uniform black outlines only. Pure white background, no fill, no shading, no gradients, no color, no gray.",
     request.style === "color" ? "No text, no watermark." : "Clean closed outlines a child can color inside. No text, no watermark.",
+    ...extraClauses(request),
   ]
     .filter(Boolean)
     .join(" ");
@@ -138,16 +172,22 @@ export function buildReferencePrompt(request: LineArtRequest): string {
  * same across a book. Returns the same shape as generateLineArtImage.
  */
 export async function generateLineArtFromReference(request: LineArtRequest, reference: { data: Buffer; mimeType: string }): Promise<LineArtResult> {
-  const apiKey = requireEnv("OPENAI_API_KEY");
   const prompt = buildReferencePrompt(request);
   const size = request.aspectRatio === "landscape" ? "1536x1024" : request.aspectRatio === "square" ? "1024x1024" : "1024x1536";
   const [w, h] = size.split("x").map(Number);
+  const dataUri = await openAiImageEdit([reference], prompt, size);
+  return { provider: "openai", svgMarkup: wrapRasterAsSvg(dataUri, w, h), promptUsed: prompt };
+}
+
+/** OpenAI's image edit endpoint (gpt-image-1): pictures + instructions → a PNG data URI. */
+async function openAiImageEdit(images: { data: Buffer; mimeType: string }[], prompt: string, size: "1024x1024" | "1024x1536" | "1536x1024"): Promise<string> {
+  const apiKey = requireEnv("OPENAI_API_KEY");
   const form = new FormData();
   form.append("model", OPENAI_IMAGE_MODEL);
   form.append("quality", OPENAI_IMAGE_QUALITY);
   form.append("prompt", prompt);
   form.append("size", size);
-  form.append("image", new Blob([new Uint8Array(reference.data)], { type: reference.mimeType }), "character.png");
+  images.forEach((img, i) => form.append(images.length > 1 ? "image[]" : "image", new Blob([new Uint8Array(img.data)], { type: img.mimeType }), `image-${i}.png`));
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), OPENAI_IMAGE_TIMEOUT_MS);
   try {
@@ -156,11 +196,17 @@ export async function generateLineArtFromReference(request: LineArtRequest, refe
     const body = (await response.json()) as OpenAiImageResponse;
     const first = body.data?.[0];
     if (!first) throw new Error("OpenAI response contained no image data");
-    const dataUri = first.b64_json ? `data:image/png;base64,${first.b64_json}` : await fetchAsDataUri(first.url ?? "", controller.signal);
-    return { provider: "openai", svgMarkup: wrapRasterAsSvg(dataUri, w, h), promptUsed: prompt };
+    return first.b64_json ? `data:image/png;base64,${first.b64_json}` : await fetchAsDataUri(first.url ?? "", controller.signal);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** OpenAI's nearest size for a Google ratio string. */
+function openAiSize(ratio: string): "1024x1024" | "1024x1536" | "1536x1024" {
+  const [w, h] = ratio.split(":").map(Number);
+  if (!(w > 0 && h > 0) || Math.abs(Math.log(w / h)) < 0.15) return "1024x1024";
+  return w > h ? "1536x1024" : "1024x1536";
 }
 
 function aspectRatioToFalSize(aspectRatio: LineArtRequest["aspectRatio"]): string {
@@ -172,6 +218,55 @@ function aspectRatioToFalSize(aspectRatio: LineArtRequest["aspectRatio"]): strin
     default:
       return "square_hd";
   }
+}
+
+/**
+ * Said when a finished page of the same book comes along as the style to
+ * follow. Models copy a reference picture wholesale unless told plainly that
+ * it is only a sample, so this leads the prompt and is repeated after it.
+ */
+const STYLE_LEAD =
+  "The attached image is ONLY a style sample: another page from the same coloring book. Create a completely NEW picture — a different scene, different background, different objects and a different layout. From the sample take nothing but the drawing style: the line thickness, the amount of detail, and the way faces, eyes and shapes are drawn.";
+const STYLE_AFTER = "Remember: do not reuse the sample's background, scenery, objects or composition — only its drawing style, so the pages look like one book.";
+
+/**
+ * The prompt for Google with the pictures that go along: the character (first)
+ * and/or a finished page whose style every page follows (last).
+ */
+export function buildGooglePrompt(request: LineArtRequest, refs: { character: boolean; style: boolean }): string {
+  if (!refs.style) return refs.character ? buildReferencePrompt(request) : buildLineArtPrompt(request);
+  if (!refs.character) return `${STYLE_LEAD} ${buildLineArtPrompt(request)} ${STYLE_AFTER}`;
+  return `${buildReferencePrompt(request)} The last attached image is ONLY a style sample from another page of the book: match its line thickness and amount of detail, but not its scene. ${STYLE_AFTER}`;
+}
+
+/** Changing a picture in words (/api/edit-picture): the change, and everything else kept as it is. */
+export function buildEditPrompt(instruction: string, style: "lineart" | "color"): string {
+  return [
+    style === "color" ? "This is a full-color illustration from a children's book." : "This is a black-and-white coloring book page.",
+    `Change it like this: ${instruction.trim().slice(0, 500)}.`,
+    "Keep everything else exactly as it is — the same drawing, characters, composition, size and position, and the same style and line thickness.",
+    style === "color"
+      ? "It must stay a bright, friendly children's illustration on the same background. No text or watermark unless the change asks for it."
+      : "It must stay a coloring page: bold black outlines on pure white, closed shapes, no shading, no gray, no color. No text or watermark unless the change asks for it.",
+  ].join(" ");
+}
+
+export type StorePhotoScene = "table" | "coloring" | "gift";
+export const STORE_PHOTO_SCENES: StorePhotoScene[] = ["table", "coloring", "gift"];
+
+/** A photo-style listing picture (Amazon, Etsy) made from the real cover — and a real page for "coloring". */
+export function buildStorePhotoPrompt(scene: StorePhotoScene, withPage: boolean): string {
+  const keep =
+    "Use the attached cover exactly as it is: the same artwork, title and lettering, unchanged and fully readable — do not redraw, translate or re-letter it. The book is a paperback coloring book.";
+  const sceneText: Record<StorePhotoScene, string> = {
+    table:
+      "A bright, professional product photo: the book lies at a slight angle on a light wooden table, with a few colored pencils and crayons beside it, soft natural daylight, shallow depth of field, cheerful and clean.",
+    coloring: withPage
+      ? "A bright, professional lifestyle photo seen from above: the book lies open on a table at the attached coloring page (the second image, reproduced exactly), which is partly colored in with colored pencils; a child's hand holds a pencil coloring it (only the hand and forearm visible); more pencils around, soft daylight. The closed cover is not needed if it doesn't fit."
+      : "A bright, professional lifestyle photo seen from above: the book lies on a table next to an open page partly colored in with colored pencils; a child's hand holds a pencil (only the hand and forearm visible), soft daylight.",
+    gift: "A warm, professional gift photo: the book standing upright, wrapped with a ribbon or next to a small gift box, with a few crayons, on a soft pastel background, gentle light.",
+  };
+  return [sceneText[scene], keep, "Square photo. No other text, no logos, no price, no watermark."].join(" ");
 }
 
 /**
@@ -324,7 +419,7 @@ export async function photoToLineArt(photo: { data: Buffer; mimeType: string }, 
  * falling back, so a missing key fails loudly at the call site instead of
  * producing a confusing downstream error.
  */
-export async function generateLineArtImage(request: LineArtRequest, provider: ImageProvider | null = imageProvider()): Promise<LineArtResult> {
+export async function generateLineArtImage(request: LineArtRequest, provider: KeyedImageProvider | null = imageProvider()): Promise<LineArtResult> {
   if (!provider) throw new Error("No image AI key is set — add OPENAI_API_KEY or FAL_KEY to .env.local.");
   const prompt = buildLineArtPrompt(request);
   return provider === "fal" ? generateViaFal(prompt, request.aspectRatio) : generateViaOpenAi(prompt, request.aspectRatio);
@@ -376,4 +471,217 @@ export async function generateRhymingCouplet(request: RhymeRequest): Promise<Rhy
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** Which providers have what they need. `googleReady`: configured AND the credit lasts (the route checks both). */
+function availableProviders(googleReady: boolean) {
+  return { google: googleReady, fal: realKey(process.env.FAL_KEY), openai: realKey(process.env.OPENAI_API_KEY) };
+}
+
+const NO_PROVIDER = "No image provider is set up — add the GOOGLE_* variables, FAL_KEY or OPENAI_API_KEY to .env.local (see .env.local.example).";
+
+/**
+ * One picture from the first provider that delivers: Google (Nano Banana)
+ * while `googleReady`, then the preferred provider, then any other with a
+ * key. A character reference goes to Google (Pro model, the best at keeping
+ * a character the same) or OpenAI's edit endpoint; Fal ignores it. Throws
+ * only when every provider failed, with each one's reason.
+ */
+export async function generateLineArtWithFallback(
+  request: LineArtRequest,
+  options: { googleReady: boolean; preferred?: "fal" | "openai"; reference?: { data: Buffer; mimeType: string } | null; styleRef?: { data: Buffer; mimeType: string } | null; quality?: ImageQuality }
+): Promise<LineArtResult> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: options.preferred });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const reference = options.reference ?? null;
+  // A finished page to match in style: only Google takes it (alongside the character, which comes first).
+  const styleRef = options.styleRef ?? null;
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const prompt = buildGooglePrompt(request, { character: Boolean(reference), style: Boolean(styleRef) });
+        const images = [reference, styleRef].filter((x): x is { data: Buffer; mimeType: string } => Boolean(x));
+        const r = await generateGoogleImage({ prompt, aspectRatio: request.aspectRatio, quality: options.quality, images: images.length ? images : undefined, usePro: Boolean(reference), size: printImageSize(request.style === "color" ? "color" : "lineart") });
+        return { provider, svgMarkup: wrapRasterAsSvg(r.dataUri, r.width, r.height), promptUsed: prompt, spend: r.spend };
+      }
+      if (provider === "openai") return reference ? await generateLineArtFromReference(request, reference) : await generateViaOpenAi(buildLineArtPrompt(request), request.aspectRatio);
+      return await generateViaFal(buildLineArtPrompt(request), request.aspectRatio);
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
+/** Photo → coloring page from the first provider that can (Google, then OpenAI). Same contract as above. */
+export async function photoToLineArtWithFallback(photo: { data: Buffer; mimeType: string }, note: string | undefined, options: { googleReady: boolean }): Promise<{ dataUri: string; promptUsed: string; spend?: GoogleSpend }> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const prompt = buildPhotoToLineArtPrompt(note);
+        const r = await generateGoogleImage({ prompt, aspectRatio: "portrait", images: [photo] });
+        return { dataUri: r.dataUri, promptUsed: prompt, spend: r.spend };
+      }
+      return await photoToLineArt(photo, note);
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
+export interface CoverArtRequest {
+  title: string;
+  subtitle?: string;
+  author?: string;
+  /** What the book is about / what to show, in the user's words. */
+  description?: string;
+  /** Google's ratio string for the front panel, e.g. "3:4" (coverTemplates.coverArtRatio). */
+  ratio?: string;
+}
+
+/** A finished, full-color front cover with the title (and subtitle/author) lettered into the art. */
+export function buildCoverPrompt(request: CoverArtRequest): string {
+  const quote = (s: string) => `"${s.replace(/"/g, "'")}"`;
+  return [
+    "Full-bleed print artwork for the front cover of a children's coloring book: the flat illustration itself, not a picture of a book. Full color, bright and cheerful, professional picture-book quality. The scene runs right to all four edges of the image — no border, frame, margin, backdrop, shadow, table or 3D book around it.",
+    `The title text, spelled exactly and letter for letter: ${quote(request.title.trim().slice(0, 120))}, in big, bold, playful, highly readable letters in the top third.`,
+    request.subtitle?.trim() ? `Smaller subtitle text, spelled exactly: ${quote(request.subtitle.trim().slice(0, 120))}.` : "",
+    request.author?.trim() ? `Small author name at the bottom, spelled exactly: ${quote(request.author.trim().slice(0, 80))}.` : "",
+    request.description?.trim() ? `The illustration shows: ${request.description.trim().slice(0, 400)}.` : "The illustration shows friendly characters that fit the title.",
+    "Keep all lettering well inside the edges (a wide safe margin on every side, nothing near the borders). No other text, no barcode, no price, no watermark.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Cover art from Google (Pro, best at lettering) while it's ready, else OpenAI. Fal can't letter text, so it isn't tried. */
+export async function generateCoverArtWithFallback(request: CoverArtRequest, options: { googleReady: boolean }): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend?: GoogleSpend }> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const prompt = buildCoverPrompt(request);
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const r = await generateGoogleImage({ prompt, quality: "print", ratio: request.ratio ?? "3:4", size: printImageSize("cover") });
+        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend: r.spend };
+      }
+      const r = await generateViaOpenAi(prompt, "portrait");
+      const uri = /href="([^"]+)"/.exec(r.svgMarkup)?.[1] ?? "";
+      return { dataUri: uri, width: 1024, height: 1536, provider };
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
+type ImageInput = { data: Buffer; mimeType: string };
+
+/**
+ * A picture changed in words (/api/edit-picture): Google first (Pro when
+ * `quality` is print), then OpenAI's edit endpoint. `ratio` keeps the
+ * picture's own shape (googleCost.nearestGoogleRatio).
+ */
+export async function editPictureWithFallback(
+  picture: ImageInput,
+  instruction: string,
+  options: { googleReady: boolean; style: "lineart" | "color"; ratio: string; quality?: ImageQuality }
+): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend?: GoogleSpend }> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const prompt = buildEditPrompt(instruction, options.style);
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const r = await generateGoogleImage({ prompt, images: [picture], quality: options.quality, ratio: options.ratio, size: printImageSize(options.style) });
+        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend: r.spend };
+      }
+      const size = openAiSize(options.ratio);
+      const [w, h] = size.split("x").map(Number);
+      return { dataUri: await openAiImageEdit([picture], prompt, size), width: w, height: h, provider };
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
+/**
+ * A photo-style listing picture from the cover (and a page). Google's Pro
+ * model keeps the cover's lettering best; when it fails, Google's fast model
+ * tries, then OpenAI.
+ */
+export async function storePhotoWithFallback(
+  scene: StorePhotoScene,
+  coverImage: ImageInput,
+  page: ImageInput | null,
+  options: { googleReady: boolean }
+): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend: GoogleSpend[] }> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const withPage = scene === "coloring" && Boolean(page);
+  const prompt = buildStorePhotoPrompt(scene, withPage);
+  const images = withPage && page ? [coverImage, page] : [coverImage];
+  const errors: string[] = [];
+  const spend: GoogleSpend[] = [];
+  for (const provider of order) {
+    if (provider === "google") {
+      for (const quality of ["print", "draft"] as const) {
+        try {
+          const r = await generateGoogleImage({ prompt, images, quality, ratio: "1:1", size: printImageSize("photo") });
+          spend.push(r.spend);
+          return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend };
+        } catch (err) {
+          errors.push(err instanceof Error ? err.message : "Google failed");
+        }
+      }
+      continue;
+    }
+    try {
+      return { dataUri: await openAiImageEdit(images, prompt, "1024x1024"), width: 1024, height: 1024, provider, spend };
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
+/**
+ * A picture-book picture (services/pictureBook.ts builds the prompt): a
+ * character's model sheet, a page drawn from the sheets, or a page's final
+ * repaint over its draft. Google first (the Pro model at 4K for "print"),
+ * then OpenAI — its edit endpoint when pictures go along. Fal can't take
+ * the sheets, so it isn't tried.
+ */
+export async function pictureBookArtWithFallback(
+  prompt: string,
+  images: ImageInput[],
+  options: { googleReady: boolean; ratio: string; quality: ImageQuality }
+): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend?: GoogleSpend }> {
+  const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
+  if (order.length === 0) throw new Error(NO_PROVIDER);
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const r = await generateGoogleImage({ prompt, images: images.length ? images : undefined, quality: options.quality, ratio: options.ratio, size: printImageSize("color") });
+        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend: r.spend };
+      }
+      const size = openAiSize(options.ratio);
+      const [w, h] = size.split("x").map(Number);
+      if (images.length) return { dataUri: await openAiImageEdit(images.slice(0, 4), prompt, size), width: w, height: h, provider };
+      const r = await generateViaOpenAi(prompt, size === "1024x1024" ? "square" : w > h ? "landscape" : "portrait");
+      return { dataUri: /href="([^"]+)"/.exec(r.svgMarkup)?.[1] ?? "", width: w, height: h, provider };
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+    }
+  }
+  throw new Error(errors.join(" · "));
 }

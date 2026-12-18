@@ -12,6 +12,7 @@ import {
   Group,
   Text as KonvaText,
   TextPath,
+  Shape as KonvaShape,
   Image as KonvaImage,
   Transformer,
 } from "react-konva";
@@ -31,6 +32,7 @@ import type { GapMarker } from "@/components/studio/editor/gapCheck";
 import { objectBounds, unionBounds } from "@/utils/objectGeometry";
 import { geometryFromSpace, type PageGeometry, type Rect as PageRect } from "@/utils/pageGeometry";
 import { ensureKidFonts } from "@/components/editor/kidFonts";
+import { wrapRichText } from "@/utils/richText";
 import { useT } from "@/lib/i18n";
 import { identityT, type TFunction } from "@/lib/i18n-core";
 
@@ -371,6 +373,70 @@ function TextNode({
   hidden: boolean;
 }) {
   const selected = selectionShadow(isSelected);
+  const events = {
+    ref: (node: Konva.Node | null) => registerNode(obj.id, node),
+    x: obj.x,
+    y: obj.y,
+    rotation: obj.rotation,
+    scaleX: obj.scaleX,
+    scaleY: obj.scaleY,
+    visible: !hidden,
+    draggable,
+    listening,
+    onClick: onSelect,
+    onTap: onSelect,
+    onDblClick: onStartEditing,
+    onDblTap: onStartEditing,
+    onDragStart: () => {
+      onDragStart();
+      onDragStateChange(true);
+    },
+    onDragMove,
+    onDragEnd: () => {
+      onDragStateChange(false);
+      onCommit();
+    },
+    onTransformEnd: onCommit,
+    shadowColor: obj.isDragging ? "#000000" : selected.shadowColor,
+    shadowBlur: obj.isDragging ? 12 : selected.shadowBlur,
+    shadowOpacity: obj.isDragging ? 0.35 : selected.shadowOpacity,
+  };
+  // Some words in another color: drawn word by word (Konva's Text has one fill).
+  if (obj.emphasis?.length && !obj.arc && !obj.outline && !obj.dashed) {
+    const lineHeight = obj.lineHeight ?? 1;
+    const font = `normal ${obj.fontSize}px ${obj.fontFamily}`;
+    return (
+      <KonvaShape
+        {...events}
+        width={obj.width}
+        height={obj.height}
+        sceneFunc={(context, shape) => {
+          const ctx = context._context;
+          ctx.font = font;
+          ctx.textBaseline = "middle";
+          const lines = wrapRichText(obj.text, obj.emphasis ?? [], obj.width, (s) => ctx.measureText(s).width);
+          const space = ctx.measureText(" ").width;
+          lines.forEach((line, i) => {
+            let x = obj.align === "center" ? (obj.width - line.width) / 2 : obj.align === "right" ? obj.width - line.width : 0;
+            const y = i * obj.fontSize * lineHeight + obj.fontSize / 2;
+            for (const word of line.words) {
+              ctx.fillStyle = word.em ? obj.emphasisColor || "#c2410c" : obj.fill;
+              ctx.fillText(word.text, x, y);
+              x += word.width + space;
+            }
+          });
+          // Keeps the box hit-testable and the Transformer sized to the text.
+          shape.height(Math.max(obj.fontSize, lines.length * obj.fontSize * lineHeight));
+        }}
+        hitFunc={(context, shape) => {
+          context.beginPath();
+          context.rect(0, 0, shape.width(), shape.height());
+          context.closePath();
+          context.fillStrokeShape(shape);
+        }}
+      />
+    );
+  }
   // Bent text follows an arc as long as the text box is wide; everything else is shared with straight text.
   const Shape = (obj.arc ? TextPath : KonvaText) as typeof KonvaText;
   // The arc is at least as long as the text itself (which, straight, may have wrapped onto several lines), kept centred on the box.
@@ -382,6 +448,7 @@ function TextNode({
       text={obj.text}
       fontFamily={obj.fontFamily}
       fontSize={obj.fontSize}
+      lineHeight={obj.lineHeight ?? 1}
       {...layout}
       // Outline text = hollow letters a child can color in; dashed = letters to trace over.
       fill={obj.dashed ? "transparent" : obj.outline ? "#ffffff" : obj.fill}

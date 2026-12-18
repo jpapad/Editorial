@@ -32,7 +32,7 @@ check((await inkNodes(p)) === n0 + 1, 'cleaned-up sketch is placed on the page')
 await p.screenshot({ path: shot('sketch-placed.png') });
 
 await p.getByPlaceholder('Theme, e.g. Ancient Greece').fill('Ancient Greece');
-await p.locator('textarea').first().fill('the Parthenon\nan owl');
+await p.getByPlaceholder(/One subject per line/).fill('the Parthenon\nan owl');
 await p.getByRole('button', { name: /Generate 2 pages/ }).click();
 await p.waitForTimeout(6000);
 const status = (await p.locator('text=/of 2 added/').textContent().catch(() => '')) ?? '';

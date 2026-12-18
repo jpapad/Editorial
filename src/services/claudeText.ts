@@ -21,7 +21,7 @@ const anthropic = () => (client ??= new Anthropic()); // reads ANTHROPIC_API_KEY
 type Effort = "low" | "medium" | "high";
 
 /** One request whose reply must be JSON matching `schema`. Throws a message that's safe to show a user. */
-async function claudeJson(prompt: string, schema: Record<string, unknown>, effort: Effort): Promise<unknown> {
+export async function claudeJson(prompt: string, schema: Record<string, unknown>, effort: Effort): Promise<unknown> {
   let response: Anthropic.Beta.BetaMessage;
   try {
     response = await anthropic().beta.messages.create({
@@ -58,7 +58,7 @@ const num = { type: "number" };
 const obj = (properties: Record<string, unknown>) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
 const ids = { type: "array", items: str };
 
-const BOOK_PLAN_SCHEMA = obj({
+export const BOOK_PLAN_SCHEMA = obj({
   title: str,
   ageGroup: { type: "string", enum: ["3-5", "6-8", "9+"] },
   theme: str,
@@ -67,7 +67,7 @@ const BOOK_PLAN_SCHEMA = obj({
 });
 
 const action = (type: string, fields: Record<string, unknown> = {}) => obj({ type: { type: "string", enum: [type] }, ...fields });
-const COMMAND_SCHEMA = obj({
+export const COMMAND_SCHEMA = obj({
   reply: str,
   actions: {
     type: "array",
@@ -90,8 +90,8 @@ const COMMAND_SCHEMA = obj({
   },
 });
 
-const LISTING_SCHEMA = obj({ keywords: { type: "array", items: str }, categories: { type: "array", items: str }, subtitle: str });
-const TRANSLATIONS_SCHEMA = obj({ translations: { type: "array", items: str } });
+export const LISTING_SCHEMA = obj({ keywords: { type: "array", items: str }, categories: { type: "array", items: str }, subtitle: str });
+export const TRANSLATIONS_SCHEMA = obj({ translations: { type: "array", items: str } });
 
 export async function claudeListingIdeas(input: ListingIdeasInput): Promise<ListingIdeas> {
   return parseListingIdeas(await claudeJson(buildListingIdeasPrompt(input), LISTING_SCHEMA, "medium"));

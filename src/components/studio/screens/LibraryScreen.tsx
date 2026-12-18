@@ -10,6 +10,7 @@ import EmptyLibraryScreen from "@/components/studio/modals/EmptyLibraryScreen";
 import TemplatesGallery from "@/components/studio/screens/TemplatesGallery";
 import BookFromDescriptionDialog from "@/components/studio/screens/BookFromDescriptionDialog";
 import StoryBookDialog from "@/components/studio/screens/StoryBookDialog";
+import PictureBookDialog from "@/components/studio/screens/PictureBookDialog";
 import NicheIdeasDialog from "@/components/studio/screens/NicheIdeasDialog";
 import { cn } from "@/utils/cn";
 import { LanguageToggle, useT, type TFunction } from "@/lib/i18n";
@@ -78,6 +79,7 @@ export default function LibraryScreen() {
   const [describe, setDescribe] = useState("");
   const [describeOpen, setDescribeOpen] = useState<string | null>(null);
   const [storyOpen, setStoryOpen] = useState(false);
+  const [pictureBookOpen, setPictureBookOpen] = useState(false);
   const [nicheOpen, setNicheOpen] = useState(false);
 
   function refresh() {
@@ -257,6 +259,7 @@ export default function LibraryScreen() {
         />
       )}
       {storyOpen && <StoryBookDialog onClose={() => setStoryOpen(false)} onCreated={handleOpen} />}
+      {pictureBookOpen && <PictureBookDialog onClose={() => setPictureBookOpen(false)} onCreated={handleOpen} />}
       {describeOpen !== null && <BookFromDescriptionDialog initialDescription={describeOpen} onClose={() => setDescribeOpen(null)} onCreated={handleOpen} />}
 
       {!isLoading && (books?.length ?? 0) === 0 && shared.length === 0 && activeNav !== "Templates" ? (
@@ -311,6 +314,10 @@ export default function LibraryScreen() {
                   <QuickStart icon={<Upload size={20} />} label={t("Import art")} onClick={() => fileInputRef.current?.click()} />
                   <QuickStart icon={<BookHeart size={20} />} label={t("Story book")} onClick={() => setStoryOpen(true)} />
                 </div>
+                <button type="button" onClick={() => setPictureBookOpen(true)} className="flex items-center justify-center gap-2 rounded-[16px] border border-accent/40 bg-accent-tint px-3 py-3 text-body font-semibold text-accent outline-none transition-colors duration-150 hover:bg-inset motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <BookOpen size={18} aria-hidden /> {t("Picture book studio")}
+                  <span className="font-normal text-ink-secondary">· {t("a bookstore-style picture book in color")}</span>
+                </button>
                 <form
                   className="mt-auto flex flex-col gap-2"
                   onSubmit={(e) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Calculator, Download, History, Images, Languages, PackageOpen, Printer, UserRound, LayoutTemplate, Loader2, ShoppingBag, Type } from "lucide-react";
+import { BookOpen, Calculator, Clapperboard, Download, History, Images, Languages, PackageOpen, Printer, UserRound, LayoutTemplate, Loader2, ShoppingBag, Sparkles, Type } from "lucide-react";
 import Card from "@/components/studio/ui/Card";
 import Button from "@/components/studio/ui/Button";
 import MetaLabel from "@/components/studio/ui/MetaLabel";
@@ -28,6 +28,7 @@ export function BookPrintCard({
   onOpenProfit,
   onOpenPersonalize,
   onOpenTranslate,
+  onOpenVideo,
 }: {
   trimLabel: string;
   bleed: boolean;
@@ -42,6 +43,7 @@ export function BookPrintCard({
   onOpenProfit: () => void;
   onOpenPersonalize: () => void;
   onOpenTranslate: () => void;
+  onOpenVideo: () => void;
 }) {
   const t = useT();
   return (
@@ -76,6 +78,9 @@ export function BookPrintCard({
       <Button variant="secondary" size="sm" icon={<PackageOpen size={13} />} onClick={onOpenPack}>
         {t("Digital download pack")}
       </Button>
+      <Button variant="secondary" size="sm" icon={<Clapperboard size={13} />} onClick={onOpenVideo}>
+        {t("Video (read aloud)")}
+      </Button>
       <Button variant="ghost" size="sm" icon={<UserRound size={13} />} onClick={onOpenPersonalize}>
         {t("Personalize for a child")}
       </Button>
@@ -106,6 +111,8 @@ export interface CoverCardProps {
   onApplyLayout: (style: CoverStyle, subtitle: string, author: string) => void;
   /** Whether the book has a picture to put on the cover. */
   hasPicture: boolean;
+  /** Paints the whole front cover with AI, title included. Resolves to an error message, or null when it worked. */
+  onGenerateAiCover?: (subtitle: string, author: string, description: string) => Promise<string | null>;
 }
 
 /** Cover mode's settings: the spine math (page count × paper), background, spine title, cover PDF. */
@@ -115,6 +122,9 @@ export function CoverCard(props: CoverCardProps) {
   const t = useT();
   const [subtitle, setSubtitle] = useState("");
   const [author, setAuthor] = useState("");
+  const [description, setDescription] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const field = "h-8 rounded-row-sm border border-hairline bg-panel px-2 text-body text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent";
   return (
     <Card className="flex shrink-0 flex-col gap-3 p-4">
@@ -150,6 +160,36 @@ export function CoverCard(props: CoverCardProps) {
           {props.hasPicture ? t("Uses the book's title and its first picture. Everything stays editable; choosing another layout replaces this one.") : t("Uses the book's title. Add a picture to a page to have it on the cover too.")}
         </p>
       </div>
+
+      {props.onGenerateAiCover && (
+        <div className="flex flex-col gap-1.5 border-t border-hairline pt-3">
+          <MetaLabel>{t("Cover art with AI")}</MetaLabel>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value.slice(0, 400))}
+            rows={2}
+            placeholder={t("What should it show? e.g. happy farm animals in a sunny meadow")}
+            aria-label={t("What should the cover show?")}
+            className="rounded-row-sm border border-hairline bg-panel px-2 py-1.5 text-body text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+          <Button
+            variant="dark"
+            size="sm"
+            icon={aiBusy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+            disabled={aiBusy}
+            onClick={async () => {
+              setAiBusy(true);
+              setAiError(null);
+              setAiError(await props.onGenerateAiCover!(subtitle, author, description));
+              setAiBusy(false);
+            }}
+          >
+            {aiBusy ? t("Painting the cover… (about 30 s)") : t("Paint the front cover")}
+          </Button>
+          {aiError && <p className="text-helper text-error">{aiError}</p>}
+          <p className="text-helper text-ink-muted">{t("A finished color illustration with the title, subtitle and author lettered in, filling the front. Check the spelling before you publish. Uses 1 AI credit.")}</p>
+        </div>
+      )}
 
       <label className="flex flex-col gap-1 border-t border-hairline pt-3">
         <MetaLabel>{t("Paper")}</MetaLabel>

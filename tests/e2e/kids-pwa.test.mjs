@@ -15,14 +15,27 @@ db.kids = { books: db.books, groups: [{ id: "g1", kind: "family", name: "Home", 
 await k.addInitScript(() => {
   window.__spoken = [];
   window.speechSynthesis.speak = (u) => window.__spoken.push(u.text);
+  window.__played = [];
+  HTMLMediaElement.prototype.play = function () { window.__played.push(this.src); return Promise.resolve(); };
   localStorage.setItem("pagewright-kid:HOME42", JSON.stringify({ memberId: "m1", token: "tok-leo" }));
 });
+
+// Google's voice (/api/tts) answers the first time, then is "not set up": the browser's voice takes over.
+const ttsCalls = [];
+await k.route(`${BASE}/api/tts`, (route) => {
+  ttsCalls.push(JSON.parse(route.request().postData()));
+  if (ttsCalls.length === 1) return route.fulfill({ status: 200, contentType: "audio/mpeg", body: Buffer.from([0xff, 0xf3, 0x44, 0xc4]) });
+  route.fulfill({ status: 503, json: { error: "Read-aloud isn't set up" } });
+});
+const spokenLast = (text) => k.waitForFunction((t) => window.__spoken.at(-1) === t, text, { timeout: 5000 }).then(() => true, () => false);
 
 await k.goto(`${BASE}/kids/HOME42`);
 await k.waitForTimeout(1500);
 check((await k.getByRole("heading", { name: /Hi Leo!/ }).count()) === 1, "a remembered child goes straight to their home");
 await k.getByRole("button", { name: "Read it to me" }).click();
-check((await k.evaluate(() => window.__spoken.at(-1))) === "Hi Leo! Pick a book to color.", "'Read it to me' reads the greeting aloud");
+await k.waitForFunction(() => window.__played.length > 0, null, { timeout: 5000 }).catch(() => {});
+check(ttsCalls[0]?.text === "Hi Leo! Pick a book to color." && ttsCalls[0]?.lang === "en", "'Read it to me' asks Google's voice for the greeting", JSON.stringify(ttsCalls[0]));
+check((await k.evaluate(() => window.__played.length === 1 && window.__played[0].startsWith("blob:") && window.__spoken.length === 0)), "… and plays the clip it gets back (not the browser's voice)");
 await k.getByRole("button", { name: /Color “Ocean”/ }).click();
 await k.waitForSelector("canvas", { timeout: 30000 });
 await k.waitForTimeout(1500);
@@ -33,7 +46,7 @@ check(await k.getByRole("button", { name: "I'm done!" }).isVisible(), "the toolb
 await k.screenshot({ path: shot("kids-phone.png") });
 
 await k.getByRole("button", { name: "#2f80ed" }).click().catch(async () => k.locator('[aria-label*="2f80ed" i]').first().click());
-check((await k.evaluate(() => window.__spoken.at(-1))) === "Blue", "picking a color says its name");
+check(await spokenLast("Blue"), "picking a color says its name — with the browser's voice when Google's isn't set up");
 
 // Offline: the save fails → kept on the tablet, banner shown; back online → sent.
 let offline = true;

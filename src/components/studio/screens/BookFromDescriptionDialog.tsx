@@ -8,7 +8,8 @@ import Toggle from "@/components/studio/ui/Toggle";
 import { cn } from "@/utils/cn";
 import { aiErrorText, useLanguage, useT } from "@/lib/i18n";
 import { useAiUsage } from "@/lib/aiUsage";
-import { generateLineArtPicture } from "@/lib/lineArt";
+import { makeBookPicture } from "@/lib/lineArt";
+import ArtOptions, { pictureNote, useArtOptions } from "@/components/studio/screens/ArtOptions";
 import { addMedia } from "@/lib/mediaStore";
 import { pageFromImage } from "@/utils/imagePages";
 import { interiorSpace } from "@/utils/pageGeometry";
@@ -23,6 +24,8 @@ interface Item {
   label: string;
   status: ItemStatus;
   error?: string;
+  /** After the AI check: redrawn, or what it still sees wrong. */
+  note?: string;
 }
 
 const AGE_LABEL: Record<PlanAge, string> = { "3-5": "Ages 3–5", "6-8": "Ages 6–8", "9+": "Ages 9+ / adults" };
@@ -47,6 +50,7 @@ export default function BookFromDescriptionDialog({ initialDescription = "", onC
   const [labels, setLabels] = useState("");
   const [captions, setCaptions] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
+  const [art, setArt] = useArtOptions();
   const stopRef = useRef(false);
   const startedRef = useRef(false);
 
@@ -97,17 +101,21 @@ export default function BookFromDescriptionDialog({ initialDescription = "", onC
     const update = (i: number, patch: Partial<Item>) => setItems((prev) => prev.map((it, j) => (j === i ? { ...it, ...patch } : it)));
     const space = interiorSpace(DEFAULT_TRIM_SIZE_ID, false);
     const pages: BookPage[] = [];
+    // After the first page, every page is drawn in its style.
+    let styleRef: string | undefined;
     for (let i = 0; i < queue.length; i++) {
       if (stopRef.current) break;
       update(i, { status: "running" });
       // The model planned an English subject per label; an edited or new label is drawn as written.
       const subject = plan.pages.find((p) => p.label === queue[i].label)?.subject ?? queue[i].label;
       try {
-        const { src, size } = await generateLineArtPicture(subject, plan.theme, t);
+        const picture = await makeBookPicture(subject, plan.theme, t, { quality: art.quality, age: plan.ageGroup, styleRef: art.sameStyle ? styleRef : undefined, check: art.check });
+        const { src, size } = picture;
+        if (art.sameStyle && !styleRef) styleRef = picture.styleSource ?? undefined;
         // Into the media library too, so the picture can be reused in other books.
         void addMedia(src, { name: queue[i].label, source: "ai", width: size.width, height: size.height });
         pages.push({ ...pageFromImage(src, size, space, captions ? queue[i].label : undefined), pageNumber: pages.length + 1 });
-        update(i, { status: "done" });
+        update(i, { status: "done", note: pictureNote(t, picture) });
       } catch (err) {
         update(i, { status: "failed", error: err instanceof Error ? err.message : t("Generation failed") });
       }
@@ -193,6 +201,7 @@ export default function BookFromDescriptionDialog({ initialDescription = "", onC
               <textarea value={labels} onChange={(e) => setLabels(e.target.value)} rows={Math.min(10, Math.max(4, pageLabels.length))} className={cn(input, "resize-y")} />
             </label>
             <Toggle checked={captions} onChange={setCaptions} label={t("Print each page's name under the picture")} />
+            <ArtOptions value={art} onChange={setArt} />
             <p className={cn("text-helper", overBudget ? "text-error" : "text-ink-muted")}>
               {pageLabels.length === 1 ? t("1 page = 1 AI image.") : t("{n} pages = {n} AI images.", { n: pageLabels.length })}{" "}
               {creditsLeft !== null && (overBudget ? t("You have {left} left this month — only that many will be made.", { left: creditsLeft }) : t("{left} left this month.", { left: creditsLeft }))}
@@ -235,6 +244,7 @@ export default function BookFromDescriptionDialog({ initialDescription = "", onC
                   <span className="min-w-0">
                     <span className={cn(it.status === "queued" ? "text-ink-muted" : "text-ink")}>{it.label}</span>
                     {it.error && <span className="block text-helper text-error">{it.error}</span>}
+                    {it.note && <span className="block text-helper text-ink-muted">{it.note}</span>}
                   </span>
                 </li>
               ))}

@@ -8,7 +8,8 @@ import Toggle from "@/components/studio/ui/Toggle";
 import { cn } from "@/utils/cn";
 import { aiErrorText, useLanguage, useT } from "@/lib/i18n";
 import { useAiUsage } from "@/lib/aiUsage";
-import { generateLineArtPicture, toPngDataUrl } from "@/lib/lineArt";
+import { makeBookPicture } from "@/lib/lineArt";
+import ArtOptions, { pictureNote, useArtOptions } from "@/components/studio/screens/ArtOptions";
 import { addMedia } from "@/lib/mediaStore";
 import { storyPageFromImage } from "@/utils/imagePages";
 import { interiorSpace } from "@/utils/pageGeometry";
@@ -48,7 +49,8 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
   const [followFirst, setFollowFirst] = useState(true);
   // A picture book in full color instead of pages to color in.
   const [inColor, setInColor] = useState(false);
-  const [statuses, setStatuses] = useState<{ status: Status; error?: string }[]>([]);
+  const [statuses, setStatuses] = useState<{ status: Status; error?: string; note?: string }[]>([]);
+  const [art, setArt] = useArtOptions();
   const [error, setError] = useState<string | null>(null);
   const stopRef = useRef(false);
 
@@ -78,21 +80,26 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
     stopRef.current = false;
     setStep("drawing");
     setStatuses(story.pages.map(() => ({ status: "queued" })));
-    const update = (i: number, patch: { status: Status; error?: string }) => setStatuses((prev) => prev.map((s, j) => (j === i ? patch : s)));
+    const update = (i: number, patch: { status: Status; error?: string; note?: string }) => setStatuses((prev) => prev.map((s, j) => (j === i ? patch : s)));
     const space = interiorSpace(DEFAULT_TRIM_SIZE_ID, false);
     const pages: BookPage[] = [];
     const pictures: { src: string; width: number; height: number }[] = [];
+    // Page 1's picture: the character every later page is drawn from (which keeps its style too),
+    // or — with that off — just the style to follow.
     let reference: string | undefined;
+    let styleRef: string | undefined;
     for (let i = 0; i < story.pages.length; i++) {
       if (stopRef.current) break;
       update(i, { status: "running" });
       try {
-        const { src, size } = await generateLineArtPicture(story.pages[i].scene, story.theme, t, { character: story.character, characterRef: reference, color: inColor });
-        if (followFirst && !reference) reference = (await toPngDataUrl(src)) ?? undefined;
+        const picture = await makeBookPicture(story.pages[i].scene, story.theme, t, { character: story.character, characterRef: reference, styleRef, color: inColor, quality: art.quality, age: story.ageGroup, check: art.check });
+        const { src, size } = picture;
+        if (followFirst && !reference) reference = picture.styleSource ?? undefined;
+        else if (!followFirst && art.sameStyle && !styleRef) styleRef = picture.styleSource ?? undefined;
         void addMedia(src, { name: `${story.title} ${i + 1}`, source: "ai", width: size.width, height: size.height });
         pages.push({ ...storyPageFromImage(src, size, space, story.pages[i].text, storyLang), pageNumber: pages.length + 1, ...(inColor ? { inColor: true } : {}) });
         pictures.push({ src, ...size });
-        update(i, { status: "done" });
+        update(i, { status: "done", note: pictureNote(t, picture) });
       } catch (err) {
         update(i, { status: "failed", error: err instanceof Error ? err.message : t("Generation failed") });
       }
@@ -243,6 +250,7 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
             </ol>
             <Toggle checked={followFirst} onChange={setFollowFirst} label={t("Draw every page from page 1's character")} />
             <Toggle checked={inColor} onChange={setInColor} label={t("A color picture book (not for coloring)")} />
+            <ArtOptions value={art} onChange={setArt} showSameStyle={!followFirst} />
             {inColor && <p className="text-helper text-ink-muted">{t("The story's pictures are drawn in full color; the activity pages stay black and white to write and color on. Color pages cost more to print on Amazon KDP.")}</p>}
             <fieldset className="flex flex-col gap-2 rounded-row-sm border border-hairline p-3">
               <legend className="px-1 text-card-title font-semibold text-ink">{t("Story pack: activity pages after the story")}</legend>
@@ -301,6 +309,7 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
                     <span className="min-w-0">
                       <span className={cn(s?.status === "queued" ? "text-ink-muted" : "text-ink")}>{p.text}</span>
                       {s?.error && <span className="block text-helper text-error">{s.error}</span>}
+                      {s?.note && <span className="block text-helper text-ink-muted">{s.note}</span>}
                     </span>
                   </li>
                 );
