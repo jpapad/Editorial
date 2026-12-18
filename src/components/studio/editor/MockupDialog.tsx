@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Loader2, X } from "lucide-react";
+import { Camera, Download, Loader2, X } from "lucide-react";
 import Button from "@/components/studio/ui/Button";
 import { cn } from "@/utils/cn";
-import { useT } from "@/lib/i18n";
+import { aiErrorText, useT } from "@/lib/i18n";
+import { useAiUsage } from "@/lib/aiUsage";
+import { toPngDataUrl } from "@/lib/lineArt";
 import { colorPreview } from "@/components/studio/editor/regions";
 
 type Scene = "book" | "flatlay" | "fan" | "features";
+/** Photo-style pictures made by AI from the real cover (/api/store-photo). */
+type PhotoScene = "table" | "coloring" | "gift";
+const PHOTO_SCENES: PhotoScene[] = ["table", "coloring", "gift"];
 const SCENES: Scene[] = ["book", "flatlay", "fan", "features"];
 const BACKGROUNDS = ["#f6e7d8", "#dfeaf5", "#e4efdc", "#f3dfe6", "#2b2d42"];
 const CRAYONS = ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa"];
@@ -200,8 +205,36 @@ function draw(canvas: HTMLCanvasElement, scene: Scene, background: string, pages
  * a flat lay with crayons and a half-coloured page, and a fan of pages.
  * `images` are page renders in book order (the first is used as the cover).
  */
-export default function MockupDialog({ images, fileName, title, points: initialPoints, onClose }: { images: string[] | null; fileName: string; title: string; points: string[]; onClose: () => void }) {
+export default function MockupDialog({ images, cover = null, fileName, title, points: initialPoints, onClose }: { images: string[] | null; cover?: string | null; fileName: string; title: string; points: string[]; onClose: () => void }) {
   const t = useT();
+  const { refresh } = useAiUsage();
+  // An AI photo shown instead of the drawn scenes, and the photos made so far.
+  const [photoScene, setPhotoScene] = useState<PhotoScene | null>(null);
+  const [photos, setPhotos] = useState<Partial<Record<PhotoScene, string>>>({});
+  const [making, setMaking] = useState<PhotoScene | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  async function makePhoto(scene: PhotoScene) {
+    if (making) return;
+    const coverSrc = cover ?? images?.[0];
+    if (!coverSrc) return;
+    setMaking(scene);
+    setPhotoError(null);
+    try {
+      const coverPng = cover ?? (await toPngDataUrl(coverSrc, 1280));
+      const pageSrc = images?.[1] ?? images?.[0];
+      const page = scene === "coloring" && pageSrc ? await toPngDataUrl(pageSrc, 1024) : null;
+      const response = await fetch("/api/store-photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene, cover: coverPng, page }) });
+      const body = (await response.json().catch(() => null)) as { src?: string; error?: string } | null;
+      if (!response.ok || !body?.src) throw new Error(aiErrorText(t, response.status, body?.error ?? `HTTP ${response.status}`));
+      setPhotos((prev) => ({ ...prev, [scene]: body.src }));
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : t("The photo failed"));
+    } finally {
+      setMaking(null);
+      refresh();
+    }
+  }
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [pages, setPages] = useState<HTMLImageElement[] | null>(null);
   const [scene, setScene] = useState<Scene>("book");
@@ -225,14 +258,24 @@ export default function MockupDialog({ images, fileName, title, points: initialP
     if (canvasRef.current && pages) draw(canvasRef.current, scene, background, pages, 3, title, points);
   }, [pages, scene, background, title, points]);
 
+  const shownPhoto = photoScene ? photos[photoScene] : undefined;
+
   function download() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
     const link = document.createElement("a");
-    link.href = canvas.toDataURL("image/png");
-    link.download = `${fileName}-mockup-${scene}.png`;
+    if (photoScene) {
+      if (!shownPhoto) return;
+      link.href = shownPhoto;
+      link.download = `${fileName}-photo-${photoScene}.${shownPhoto.startsWith("data:image/jpeg") ? "jpg" : "png"}`;
+    } else {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      link.href = canvas.toDataURL("image/png");
+      link.download = `${fileName}-mockup-${scene}.png`;
+    }
     link.click();
   }
+
+  const photoLabel: Record<PhotoScene, string> = { table: t("On a table"), coloring: t("Being colored"), gift: t("As a gift") };
 
   const label: Record<Scene, string> = { book: t("Standing book"), flatlay: t("On the table, with crayons"), fan: t("Three pages"), features: t("What you get") };
 
@@ -260,9 +303,12 @@ export default function MockupDialog({ images, fileName, title, points: initialP
               key={s}
               type="button"
               role="radio"
-              aria-checked={scene === s}
-              onClick={() => setScene(s)}
-              className={cn("flex-1 whitespace-nowrap rounded-pill border px-1.5 py-1 text-helper outline-none focus-visible:ring-2 focus-visible:ring-accent", scene === s ? "border-accent bg-accent-tint font-semibold text-accent" : "border-hairline text-ink-secondary hover:bg-inset-alt")}
+              aria-checked={!photoScene && scene === s}
+              onClick={() => {
+                setScene(s);
+                setPhotoScene(null);
+              }}
+              className={cn("flex-1 whitespace-nowrap rounded-pill border px-1.5 py-1 text-helper outline-none focus-visible:ring-2 focus-visible:ring-accent", !photoScene && scene === s ? "border-accent bg-accent-tint font-semibold text-accent" : "border-hairline text-ink-secondary hover:bg-inset-alt")}
             >
               {label[s]}
             </button>
@@ -276,8 +322,49 @@ export default function MockupDialog({ images, fileName, title, points: initialP
             </span>
           )}
           {failed && <span className="absolute text-body text-error">{t("The pages could not be rendered.")}</span>}
+          {photoScene && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-inset p-6 text-center">
+              {shownPhoto ? (
+                // eslint-disable-next-line @next/next/no-img-element -- an AI photo (data URL)
+                <img src={shownPhoto} alt={t("AI photo: {scene}", { scene: photoLabel[photoScene] })} className="h-full w-full object-contain" />
+              ) : making === photoScene ? (
+                <span className="flex items-center gap-2 text-body text-ink-secondary">
+                  <Loader2 size={16} className="animate-spin" /> {t("Making the photo… (up to a minute)")}
+                </span>
+              ) : (
+                <>
+                  <p className="max-w-[380px] text-body text-ink-secondary">{cover ? t("AI makes a real-looking photo of your book from its cover.") : t("No cover designed yet: page 1 stands in for it. Design the cover first for the best photo.")}</p>
+                  <Button variant="primary" size="sm" icon={<Camera size={13} />} disabled={!images || making !== null} onClick={() => void makePhoto(photoScene)}>
+                    {t("Make this photo")}
+                  </Button>
+                  <span className="text-helper text-ink-muted">{t("1 AI credit")}</span>
+                </>
+              )}
+            </div>
+          )}
         </div>
-        {scene === "features" && (
+        <div className="flex items-center gap-1.5">
+          <span className="flex shrink-0 items-center gap-1 text-helper font-semibold text-ink-secondary">
+            <Camera size={13} aria-hidden /> {t("AI photos")}
+          </span>
+          <div role="radiogroup" aria-label={t("AI photo")} className="flex flex-1 gap-1.5">
+            {PHOTO_SCENES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={photoScene === p}
+                onClick={() => setPhotoScene(p)}
+                className={cn("flex-1 whitespace-nowrap rounded-pill border px-1.5 py-1 text-helper outline-none focus-visible:ring-2 focus-visible:ring-accent", photoScene === p ? "border-accent bg-accent-tint font-semibold text-accent" : "border-hairline text-ink-secondary hover:bg-inset-alt")}
+              >
+                {photoLabel[p]}
+                {photos[p] ? " ✓" : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+        {photoError && <p className="text-helper text-error">{photoError}</p>}
+        {!photoScene && scene === "features" && (
           <div className="grid grid-cols-2 gap-1.5">
             {points.map((point, i) => (
               <input
@@ -297,11 +384,15 @@ export default function MockupDialog({ images, fileName, title, points: initialP
               <button key={c} type="button" aria-label={c} aria-pressed={background === c} onClick={() => setBackground(c)} className={cn("h-7 w-7 rounded-pill border outline-none focus-visible:ring-2 focus-visible:ring-accent", background === c ? "border-accent ring-2 ring-accent" : "border-hairline")} style={{ background: c }} />
             ))}
           </div>
-          <Button variant="primary" size="sm" icon={<Download size={13} />} onClick={download} disabled={!pages}>
+          <Button variant="primary" size="sm" icon={<Download size={13} />} onClick={download} disabled={photoScene ? !shownPhoto : !pages}>
             {t("Download PNG")}
           </Button>
         </div>
-        <p className="text-helper text-ink-muted">{t("1600 × 1600 px, made from your first pages (page 1 is the cover). The colors are only an example of a finished page.")}</p>
+        <p className="text-helper text-ink-muted">
+          {photoScene
+            ? t("Made by AI from your cover: check that the title reads exactly right before you use it. Square, up to 2048 px.")
+            : t("1600 × 1600 px, made from your first pages (page 1 is the cover). The colors are only an example of a finished page.")}
+        </p>
       </div>
     </div>
   );
