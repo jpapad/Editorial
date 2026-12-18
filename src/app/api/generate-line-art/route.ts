@@ -10,7 +10,7 @@
 // Fal / OpenAI take over when Google isn't set up, is out of credit or fails.
 
 import { NextResponse } from "next/server";
-import { generateLineArtWithFallback, type LineArtRequest } from "@/services/aiGenerator";
+import { generateLineArtWithFallback, imageProvider, type LineArtRequest } from "@/services/aiGenerator";
 import { googleImageConfigured } from "@/services/googleImage";
 import { reserveCredits } from "@/lib/aiCredits";
 import { googleCreditsOk, recordGoogleSpend } from "@/lib/aiSpend";
@@ -18,7 +18,7 @@ import { ageValue, imageFromDataUrl } from "@/lib/imageInput";
 
 interface GenerateRequestBody extends LineArtRequest {
   count?: number;
-  /** Fallback provider after Google (default Fal). */
+  /** Fallback provider after Google (default: OpenAI when its key is set, else Fal). */
   provider?: "fal" | "openai";
   /** "print": Google's Pro model (2K line art, 4K color) even without a character reference (slower, ~3-6× the cost). */
   quality?: "draft" | "print";
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   const reference = imageFromDataUrl(body.characterRef);
   const styleRef = imageFromDataUrl(body.styleRef);
   const googleReady = googleImageConfigured() && (await googleCreditsOk());
-  const options = { googleReady, preferred: body.provider === "openai" ? ("openai" as const) : ("fal" as const), reference, styleRef, quality: body.quality === "print" ? ("print" as const) : ("draft" as const) };
+  const options = { googleReady, preferred: body.provider === "openai" || body.provider === "fal" ? body.provider : (imageProvider() ?? "fal"), reference, styleRef, quality: body.quality === "print" ? ("print" as const) : ("draft" as const) };
   const requests = Array.from({ length: count }, () => generateLineArtWithFallback(lineArt, options));
 
   const settled = await Promise.allSettled(requests);
