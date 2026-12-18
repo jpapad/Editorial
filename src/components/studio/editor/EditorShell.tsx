@@ -8,7 +8,7 @@ import CanvasArea, { BRUSH_PRESETS } from "@/components/studio/editor/CanvasArea
 import PageFilmstrip from "@/components/studio/editor/PageFilmstrip";
 import RightPanel from "@/components/studio/editor/RightPanel";
 import ShortcutsModal from "@/components/studio/editor/ShortcutsModal";
-import AiStudioPanel, { type ImageSize } from "@/components/studio/editor/AiStudioPanel";
+import AiStudioPanel, { type BookPictureRef, type ImageSize } from "@/components/studio/editor/AiStudioPanel";
 import CommentsPanel from "@/components/studio/editor/CommentsPanel";
 import { useSession } from "@/lib/auth";
 import BookAssemblyScreen from "@/components/studio/screens/BookAssemblyScreen";
@@ -33,6 +33,8 @@ import ColorPreviewModal from "@/components/studio/editor/ColorPreviewModal";
 import type { PixelBuffer } from "@/components/studio/editor/rasterFloodFill";
 import PrintAtHomeDialog, { type PrintAtHomeRequest } from "@/components/studio/editor/PrintAtHomeDialog";
 import DigitalPackDialog from "@/components/studio/editor/DigitalPackDialog";
+import BookVideoDialog from "@/components/studio/editor/BookVideoDialog";
+import { videoFrames } from "@/utils/bookVideo";
 import InstructionsPageDialog from "@/components/studio/editor/InstructionsPageDialog";
 import { applyBackgroundToAll, hasEdgeBackground } from "@/utils/pageBackground";
 import { addOntoPage } from "@/utils/placeOnPage";
@@ -44,7 +46,7 @@ import PersonalizeDialog from "@/components/studio/editor/PersonalizeDialog";
 import { fitOnSheet, fullSheet, samplePages } from "@/utils/printables";
 import { applyName, nameSlots } from "@/utils/personalize";
 import { usePageLooks } from "@/lib/usePageLooks";
-import { applyCoverLayout, coverPictureFrom, type CoverStyle } from "@/utils/coverTemplates";
+import { applyCoverLayout, coverArtRatio, coverPictureFrom, type CoverStyle } from "@/utils/coverTemplates";
 import { externalize, withLinks } from "@/utils/imageStore";
 import { uploadBookImage } from "@/lib/imageUploader";
 import { addMedia, deleteMedia, listMedia } from "@/lib/mediaStore";
@@ -53,6 +55,7 @@ import VersionHistoryDialog from "@/components/studio/editor/VersionHistoryDialo
 import MockupDialog from "@/components/studio/editor/MockupDialog";
 import { bookSignature, listVersions, saveVersion, snapshotDue } from "@/utils/versions";
 import ImportImagesDialog from "@/components/studio/editor/ImportImagesDialog";
+import LibraryPagesDialog from "@/components/studio/editor/LibraryPagesDialog";
 import { applyFrameToAll, applyPatternToAll, propagateRepeats, setLineWidth, withRepeats } from "@/utils/bookTools";
 import PageToolsCard from "@/components/studio/editor/PageToolsCard";
 import { applyPageNumbers, pageNumberMode, removeRepeats, repeatOnAllPages, syncPageNumbers, type PageNumberMode } from "@/utils/pageNumbers";
@@ -83,6 +86,7 @@ import type {
   PaperType,
   PendingPlacement,
   ShapeKind,
+  StampData,
   StampFilter,
   SymmetryMode,
   TextData,
@@ -91,7 +95,7 @@ import { coverExportPage, EXPORT_PIXEL_RATIO, exportPagesToPdf, interiorExportPa
 import { createBook, downloadProjectAsJson, getBook, readProjectFromFile, saveBook, type BookStatus, type StoredBook } from "@/utils/storage";
 import { myBookRole, type BookRole } from "@/utils/collaborators";
 import TeamDialog from "@/components/studio/editor/TeamDialog";
-import { computeStampDimensions, coverGuides, cropImage, logExport, renumber, slugify, waitForNextPaint } from "@/components/studio/editor/editorHelpers";
+import { computeStampDimensions, coverGuides, cropImage, logExport, renumber, slugify, waitForNextPaint, waitForPageAssets } from "@/components/studio/editor/editorHelpers";
 import { useBookComments } from "@/components/studio/editor/useBookComments";
 import { useBookAutosave } from "@/components/studio/editor/useBookAutosave";
 import { useUndoHistory } from "@/components/studio/editor/useUndoHistory";
@@ -237,6 +241,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const [showPublishTemplate, setShowPublishTemplate] = useState(false);
   const [showWorksheets, setShowWorksheets] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
   const [showVersions, setShowVersions] = useState(false);
   const [showPrintAtHome, setShowPrintAtHome] = useState(false);
   const [showPack, setShowPack] = useState(false);
@@ -244,9 +249,11 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const [showInstructions, setShowInstructions] = useState(false);
   const [showPersonalize, setShowPersonalize] = useState(false);
   const [showTranslate, setShowTranslate] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
   const pageLooks = usePageLooks(pages);
   // undefined = closed; null = open, pages still rendering.
   const [mockupImages, setMockupImages] = useState<string[] | null | undefined>(undefined);
+  const [mockupCover, setMockupCover] = useState<string | null>(null);
   const [colorPreviewInk, setColorPreviewInk] = useState<PixelBuffer | null>(null);
   const [showShare, setShowShare] = useState(false);
   // Tied to the exact page object it was computed for: any edit produces a
@@ -710,9 +717,32 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
 
   // ---------- Mockups / version history ----------
 
+  /** The designed front cover (trim box) as a PNG — what the AI store photos are made from; null without a cover design. */
+  async function renderFrontCover(): Promise<string | null> {
+    if (!coverDesign) return null;
+    const originalMode = mode;
+    setSelectedIds([]);
+    if (mode !== "cover") setMode("cover");
+    try {
+      await waitForNextPaint();
+      await waitForNextPaint();
+      const stage = stageRef.current;
+      if (!stage) return null;
+      const k = 1.5; // ≈ 900 × 1200 px for an 8.5 × 11 front: plenty for a photo, small enough to send
+      const full = captureStage(stage, k);
+      const { front } = cover;
+      return await cropImage(full, { x: Math.round(front.left * k), y: Math.round(front.top * k), width: Math.round((front.right - front.left) * k), height: Math.round((front.bottom - front.top) * k) });
+    } catch {
+      return null;
+    } finally {
+      if (originalMode !== "cover") setMode(originalMode);
+    }
+  }
+
   /** The first non-empty pages, rendered for the listing mockups (page 1 stands in as the cover). */
   async function handleOpenMockups() {
     setMockupImages(null);
+    setMockupCover(await renderFrontCover());
     const picks = pages.filter((p) => !p.isBlankBack && (p.objects.length > 0 || p.lines.length > 0)).slice(0, 3);
     setMockupImages(await renderAllPages(2, picks.length ? picks : pages.slice(0, 1)));
   }
@@ -1001,6 +1031,27 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
     setSelectedIds([]);
   }
 
+  /** AI cover art (/api/generate-cover): fills the front panel, title lettered in. Returns an error message, or null. */
+  async function handleGenerateAiCover(subtitle: string, author: string, description: string): Promise<string | null> {
+    const response = await fetch("/api/generate-cover", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: title.trim() || t("Coloring Book"), subtitle, author, description, ratio: coverArtRatio(cover) }),
+    }).catch(() => null);
+    const body = (await response?.json().catch(() => null)) as { src?: string; width?: number; height?: number; error?: string } | null;
+    if (!response?.ok || !body?.src) return aiErrorText(t, response?.status ?? 0, body?.error ?? t("Generation failed."));
+    const art = { src: body.src, width: body.width ?? 1024, height: body.height ?? 1365 };
+    rememberMedia(art.src, "ai", title, art);
+    pushHistory();
+    const drawn = pages.filter((p) => !p.isBlankBack).length;
+    setCoverDesign((prev) => {
+      const base = prev ? refitCover(prev, cover) : fittedCover;
+      return { ...base, page: applyCoverLayout(base.page, cover, "ai", { title, subtitle, author, blurb: drawn === 1 ? t("1 page to color") : t("{n} pages to color", { n: drawn }), picture: art }) };
+    });
+    setSelectedIds([]);
+    return null;
+  }
+
   function handleAddSpineText() {
     if (!cover.spineTextAllowed) return;
     const s = cover.spineRect;
@@ -1056,6 +1107,43 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
     setActiveObjects([...activePage.objects, stamp]);
     setTool("select");
     setSelectedIds([stamp.id]);
+  }
+
+  /** A picture's new image (changed in words, or fixed after the AI check): same width and centre, height to the new shape. */
+  function resizedPicture(o: PageObject, src: string, size: ImageSize): ObjectChanges {
+    const height = size.width > 0 ? o.width * (size.height / size.width) : o.height;
+    return { src, height, y: o.y + (o.height - height) / 2 };
+  }
+
+  function handleReplaceSelected(id: string, src: string, size: ImageSize) {
+    const o = activePage.objects.find((x) => x.id === id);
+    if (!o || o.kind !== "stamp") return;
+    pushHistory();
+    applyChanges(new Map([[id, resizedPicture(o, src, size)]]));
+    rememberMedia(src, "ai", o.label, size);
+  }
+
+  function handleReplaceOnPage(pageId: string, objectId: string, src: string, size: ImageSize) {
+    pushHistory();
+    setPages((prev) => prev.map((p) => (p.id !== pageId ? p : { ...p, objects: p.objects.map((o) => (o.id === objectId && o.kind === "stamp" ? ({ ...o, ...resizedPicture(o, src, size) } as PageObject) : o)) })));
+    rememberMedia(src, "ai", undefined, size);
+  }
+
+  /** Each page's main (largest visible) picture, for the AI check of the whole book. */
+  function bookPictures(): BookPictureRef[] {
+    return pages.flatMap((p, i) => {
+      if (p.isBlankBack) return [];
+      const main = p.objects
+        .filter((o): o is StampData => o.kind === "stamp" && !o.isFrame && !o.hidden)
+        .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      return main ? [{ pageId: p.id, pageLabel: t("Page {n}", { n: i + 1 }), objectId: main.id, src: main.src, label: main.label, inColor: Boolean(p.inColor) }] : [];
+    });
+  }
+
+  function handleShowPicture(pageId: string, objectId: string) {
+    if (mode === "cover" || mode === "assemble") setMode("draw");
+    handleSelectPage(pageId);
+    setSelectedIds([objectId]);
   }
 
   function handleSeriesStart() {
@@ -1204,6 +1292,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
       for (const page of only) {
         setActivePageId(page.id);
         await waitForNextPaint();
+        await waitForPageAssets(stageRef.current, page);
         const stage = stageRef.current;
         if (stage) {
           images.push(captureStage(stage, pixelRatio));
@@ -1567,6 +1656,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
               commentCounts={openCommentCounts}
               onOpenWorksheets={() => setShowWorksheets(true)}
               onOpenImport={() => setShowImport(true)}
+              onOpenLibrary={() => setShowLibrary(true)}
             />
             )}
           </>
@@ -1600,6 +1690,13 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
           currentSubject={activePage.objects.flatMap((o) => (o.kind === "stamp" && o.label ? [o.label] : []))[0]}
           onOpenInstructions={reviewMode ? undefined : () => setShowInstructions(true)}
           selectedPictureSrc={selectedObjects.length === 1 && selectedObjects[0].kind === "stamp" && !selectedObjects[0].isFrame ? selectedObjects[0].src : undefined}
+          selectedPicture={selectedObjects.length === 1 && selectedObjects[0].kind === "stamp" && !selectedObjects[0].isFrame ? { id: selectedObjects[0].id, src: selectedObjects[0].src, label: selectedObjects[0].label } : undefined}
+          pageInColor={Boolean(activePage.inColor) || editingCover}
+          ageGroup={ageGroup}
+          onReplaceSelected={reviewMode ? undefined : handleReplaceSelected}
+          bookPictures={editingCover ? undefined : bookPictures}
+          onShowPicture={handleShowPicture}
+          onReplaceOnPage={reviewMode ? undefined : handleReplaceOnPage}
         />
       )}
 
@@ -1671,6 +1768,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
                 exporting={isExportingCover}
                 onApplyLayout={handleApplyCoverLayout}
                 hasPicture={Boolean(coverPictureFrom(pages))}
+                onGenerateAiCover={handleGenerateAiCover}
               />
             ) : mode === "draw" ? (
               <>
@@ -1699,7 +1797,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
                     updateActivePage({ traceImage });
                   }}
                 />
-                <BookPrintCard trimLabel={trimShortLabel(trimSizeId)} bleed={bleed} onToggleBleed={(on) => void handleToggleBleed(on)} converting={convertingBleed} onOpenListing={() => setShowListing(true)} onShareTemplate={() => setShowPublishTemplate(true)} onOpenMockups={() => void handleOpenMockups()} onOpenVersions={() => setShowVersions(true)} onOpenPrintAtHome={() => setShowPrintAtHome(true)} onOpenPack={() => setShowPack(true)} onOpenProfit={() => setShowProfit(true)} onOpenPersonalize={() => setShowPersonalize(true)} onOpenTranslate={() => setShowTranslate(true)} />
+                <BookPrintCard trimLabel={trimShortLabel(trimSizeId)} bleed={bleed} onToggleBleed={(on) => void handleToggleBleed(on)} converting={convertingBleed} onOpenListing={() => setShowListing(true)} onShareTemplate={() => setShowPublishTemplate(true)} onOpenMockups={() => void handleOpenMockups()} onOpenVersions={() => setShowVersions(true)} onOpenPrintAtHome={() => setShowPrintAtHome(true)} onOpenPack={() => setShowPack(true)} onOpenProfit={() => setShowProfit(true)} onOpenPersonalize={() => setShowPersonalize(true)} onOpenTranslate={() => setShowTranslate(true)} onOpenVideo={() => setShowVideo(true)} />
               </>
             ) : null
           }
@@ -1733,6 +1831,20 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
         </div>
       )}
       {colorPreviewInk && <ColorPreviewModal ink={colorPreviewInk} fileName={`${slugify(title)}-page-${activePage.pageNumber}`} onClose={() => setColorPreviewInk(null)} />}
+      {showVideo && (
+        <BookVideoDialog
+          title={title}
+          frames={videoFrames(pages, lang)}
+          renderPages={async (indices) => {
+            const picked = indices.map((i) => pages[i]).filter(Boolean);
+            const images = await renderAllPages(1.6, picked);
+            return Object.fromEntries(indices.map((i, k) => [i, images[k]]));
+          }}
+          bleed={{ x: space.bleed / space.width, y: space.bleed / space.height }}
+          fileStem={title.normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || slugify(title)}
+          onClose={() => setShowVideo(false)}
+        />
+      )}
       {showTranslate && <TranslateBookDialog pages={pages} coverPage={coverDesign ? fittedCover.page : null} onTranslated={handleTranslated} onClose={() => setShowTranslate(false)} />}
       {showPrintAtHome && <PrintAtHomeDialog title={title} pageCount={pages.length} onExport={handlePrintAtHome} onClose={() => setShowPrintAtHome(false)} />}
       {showInstructions && (
@@ -1751,7 +1863,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
       {showPack && <DigitalPackDialog pageCount={pages.filter((p) => !p.isBlankBack).length} onExport={handleDigitalPack} onClose={() => setShowPack(false)} />}
       {showPersonalize && <PersonalizeDialog slots={nameSlots(pages)} onApply={handleApplyName} onAddSlot={handleAddNameSlot} onClose={() => setShowPersonalize(false)} />}
       {showVersions && bookId && <VersionHistoryDialog bookId={bookId} title={title} pages={pages} onRestore={handleRestoreVersion} onClose={() => setShowVersions(false)} />}
-      {mockupImages !== undefined && <MockupDialog images={mockupImages} fileName={slugify(title)} title={title} points={[pages.filter((p) => !p.isBlankBack).length === 1 ? t("1 page to color") : t("{n} pages to color", { n: pages.filter((p) => !p.isBlankBack).length }), t(AGE_GROUPS.find((g) => g.value === ageGroup)?.label ?? "Ages 3–5"), pages.some((p) => p.isBlankBack) ? t("Single-sided pages") : t("Big, bold lines"), trimShortLabel(trimSizeId)]} onClose={() => setMockupImages(undefined)} />}
+      {mockupImages !== undefined && <MockupDialog images={mockupImages} cover={mockupCover} fileName={slugify(title)} title={title} points={[pages.filter((p) => !p.isBlankBack).length === 1 ? t("1 page to color") : t("{n} pages to color", { n: pages.filter((p) => !p.isBlankBack).length }), t(AGE_GROUPS.find((g) => g.value === ageGroup)?.label ?? "Ages 3–5"), pages.some((p) => p.isBlankBack) ? t("Single-sided pages") : t("Big, bold lines"), trimShortLabel(trimSizeId)]} onClose={() => setMockupImages(undefined)} />}
       {showImport && (
         <ImportImagesDialog
           space={space}
@@ -1760,6 +1872,13 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
             handleAppendPages(added);
           }}
           onClose={() => setShowImport(false)}
+        />
+      )}
+      {showLibrary && (
+        <LibraryPagesDialog
+          space={space}
+          onAdd={handleAppendPages}
+          onClose={() => setShowLibrary(false)}
         />
       )}
       {showWorksheets && <WorksheetDialog space={space} currentPage={activePage} captureInk={() => (stageRef.current ? captureInk(stageRef.current) : null)} capturePage={() => (stageRef.current ? captureStage(stageRef.current, 2) : null)} onAdd={(added, { ontoCurrent }) => handleAddActivity(added, ontoCurrent)} onClose={() => setShowWorksheets(false)} />}

@@ -27,7 +27,7 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
       if (!db.storage) return json({ statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }, 400);
       if (method === 'DELETE') { for (const name of JSON.parse(req.postData() || '{}').prefixes ?? []) delete db.storage[`${url.pathname.replace('/storage/v1/object/', '')}/${name}`]; return json([]); }
       const key = url.pathname.replace('/storage/v1/object/', '');
-      if (db.storage[key]) return json({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }, 400);
+      if (db.storage[key] && req.headers()['x-upsert'] !== 'true') return json({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }, 400);
       // supabase-js uploads a Blob as multipart form data: keep just the file part.
       let body = req.postDataBuffer();
       let type = req.headers()['content-type'] || 'application/octet-stream';
@@ -81,6 +81,23 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
       }
       if (method === 'DELETE') { db[name] = db[name].filter((r) => r.id !== idFilter); return json([]); }
     }
+    // Picture-book series (sql/16): absent unless a test provides db.series.
+    if (url.pathname === '/rest/v1/book_series') {
+      if (!db.series) return json({ message: 'relation "public.book_series" does not exist' }, 404);
+      const idFilter = url.searchParams.get('id')?.replace('eq.', '');
+      if (method === 'GET') return json(single ? db.series[0] ?? null : [...db.series].reverse());
+      const body = JSON.parse(req.postData() || '{}');
+      let row;
+      if (method === 'PATCH') {
+        const i = db.series.findIndex((r) => r.id === idFilter);
+        row = db.series[i] = { ...db.series[i], ...body };
+      } else {
+        row = { id: crypto.randomUUID(), user_id: TEST_USER.id, created_at: new Date().toISOString(), ...body };
+        db.series.push(row);
+      }
+      onWrite?.('series', row);
+      return json(single ? row : [row], method === 'POST' ? 201 : 200);
+    }
     if (url.pathname.startsWith('/auth/v1/user')) return json(TEST_USER);
     if (url.pathname.startsWith('/auth/v1/')) return json({});
     if (url.pathname === '/rest/v1/rpc/is_admin') return json(isAdmin);
@@ -96,6 +113,8 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
     }
     if (db.kids && url.pathname.startsWith('/rest/v1/rpc/kid_')) return kidsRoute(db.kids, url, method, req, json, single, onWrite);
     if (url.pathname === '/rest/v1/rpc/admin_recent_errors') return db.errors ? json(db.errors) : json({ message: 'Could not find the function public.admin_recent_errors' }, 404);
+    if (url.pathname === '/rest/v1/rpc/admin_ai_credits') return db.credits ? json(db.credits) : json({ message: 'Could not find the function public.admin_ai_credits' }, 404);
+    if (url.pathname === '/rest/v1/rpc/admin_set_ai_credit_budget') { const b = JSON.parse(req.postData()); if (db.credits) { db.credits.budget_usd = b.new_budget; db.credits.expires_on = b.new_expires; db.credits.remaining_usd = Math.max(0, b.new_budget - db.credits.spent_usd); } onWrite?.('credit_budget', b); return json(null); }
     if (url.pathname === '/rest/v1/rpc/admin_clear_error') { const id = JSON.parse(req.postData()).error_id; db.errors = (db.errors ?? []).filter((e) => e.id !== id); onWrite?.('clear_error', id); return json(null); }
     if (url.pathname === '/rest/v1/rpc/book_role') return db.team ? json(db.team.role ?? 'owner') : json({ message: 'Could not find the function public.book_role' }, 404);
     if (url.pathname === '/rest/v1/rpc/books_shared_with_me') return db.team ? json(db.team.shared ?? []) : json({ message: 'Could not find the function' }, 404);
@@ -103,6 +122,13 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
       const inv = db.team?.invites.find((i) => i.token === JSON.parse(req.postData()).invite && !i.revoked_at);
       if (inv) onWrite?.('accept_invite', inv);
       return json(inv ? inv.book_id : null);
+    }
+    // Ready-made page library (sql/15): on when a test sets db.library = [rows].
+    if (url.pathname === '/rest/v1/rpc/page_library_categories') {
+      if (!db.library) return json({ message: 'Could not find the function public.page_library_categories' }, 404);
+      const counts = {};
+      for (const r of db.library) counts[r.category] = (counts[r.category] ?? 0) + 1;
+      return json(Object.keys(counts).sort().map((category) => ({ category, pages: counts[category] })));
     }
     if (url.pathname.startsWith('/rest/v1/rpc/')) return json(null);
     const table = url.pathname.replace('/rest/v1/', '');
@@ -132,6 +158,18 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
         onWrite?.('books', row);
         return json(single ? row : [row], 201);
       }
+    }
+    if (table === 'page_library' && db.library) {
+      const cat = url.searchParams.get('category')?.replace('eq.', '');
+      if (method === 'GET') return json(db.library.filter((r) => !cat || r.category === cat));
+      if (method === 'POST') {
+        const body = JSON.parse(req.postData() || '{}');
+        const row = { id: crypto.randomUUID(), created_at: new Date().toISOString(), created_by: TEST_USER.id, ...(Array.isArray(body) ? body[0] : body) };
+        db.library.unshift(row);
+        onWrite?.('page_library', row);
+        return json([row], 201);
+      }
+      if (method === 'DELETE') { db.library = db.library.filter((r) => r.id !== idEq); onWrite?.('page_library_delete', idEq); return json([]); }
     }
     if (table === 'books' && method === 'DELETE') { db.books = db.books.filter((b) => b.id !== idEq); onWrite?.('books_delete', idEq); return json([]); }
     // Classes & families (sql/10): in-memory tables plus the kid_* functions, when a test sets db.kids = {}.

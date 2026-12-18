@@ -8,7 +8,8 @@ import type { BookPage, PageObject, ShapeData, StampData, TextData } from "@/typ
 import { makeId } from "@/components/editor/pageTemplates";
 import { coverSafeAreas, type CoverLayout } from "@/utils/coverGeometry";
 
-export type CoverStyle = "classic" | "band" | "framed" | "bold";
+/** "ai": a finished front-cover illustration (title painted in) from /api/generate-cover — not offered as a layout button. */
+export type CoverStyle = "classic" | "band" | "framed" | "bold" | "ai";
 
 export const COVER_STYLES: { value: CoverStyle; label: string }[] = [
   { value: "classic", label: "Classic" },
@@ -94,7 +95,10 @@ export function coverObjects(layout: CoverLayout, style: CoverStyle, content: Co
   const author = content.author?.trim();
   const small = (value: string, box: Box, size: number, extra: Partial<TextData> = {}) => fitted(value, box, size, { fontFamily: PLAIN_FONT, ...extra });
 
-  if (style === "classic") {
+  if (style === "ai") {
+    // The art already carries the title: it fills the front panel out to the bleed, nothing printed over it.
+    if (content.picture) out.push(picture(content.picture, { left: layout.front.left, top: 0, right: layout.space.width, bottom: layout.space.height }));
+  } else if (style === "classic") {
     out.push(fitted(title, slice(front, 0, 0.24), 64, { outline: true }));
     if (content.picture) out.push(picture(content.picture, slice(front, 0.26, 0.82)));
     if (subtitle) out.push(small(subtitle, slice(front, 0.84, 0.92), 20));
@@ -146,4 +150,20 @@ export function coverPictureFrom(pages: BookPage[]): CoverContent["picture"] | u
     return { src: best.src, width: best.width * Math.abs(best.scaleX), height: best.height * Math.abs(best.scaleY) };
   }
   return undefined;
+}
+
+/** Shapes Google's image models can draw, as width / height. */
+const ART_RATIOS = [
+  ["2:3", 2 / 3],
+  ["3:4", 3 / 4],
+  ["4:5", 4 / 5],
+  ["1:1", 1],
+  ["5:4", 5 / 4],
+  ["4:3", 4 / 3],
+] as const;
+
+/** The drawable shape closest to the front panel plus its bleed (e.g. 8.5 × 11 in → "3:4"). */
+export function coverArtRatio(layout: CoverLayout): string {
+  const ratio = (layout.space.width - layout.front.left) / layout.space.height;
+  return ART_RATIOS.reduce((best, r) => (Math.abs(Math.log(r[1] / ratio)) < Math.abs(Math.log(best[1] / ratio)) ? r : best))[0];
 }

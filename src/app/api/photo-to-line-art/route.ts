@@ -1,10 +1,14 @@
 // Photo → coloring page (AI). Takes a (client-downscaled) photo as a data
 // URL and returns a line-art PNG data URL from services/aiGenerator.ts's
-// photoToLineArt. Node runtime (the service reads OPENAI_API_KEY).
+// photoToLineArtWithFallback: Google (Nano Banana) while its credit lasts,
+// else OpenAI. Node runtime (the services read their keys from process.env).
 
 import { NextResponse } from "next/server";
-import { photoToLineArt } from "@/services/aiGenerator";
+import { photoToLineArtWithFallback } from "@/services/aiGenerator";
+import { googleImageConfigured } from "@/services/googleImage";
 import { reserveCredits } from "@/lib/aiCredits";
+import { googleCreditsOk, recordGoogleSpend, recordGoogleTextSpend } from "@/lib/aiSpend";
+import { checkPhotoSafety } from "@/services/photoSafety";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -27,7 +31,22 @@ export async function POST(request: Request) {
   if (!grant.ok) return NextResponse.json({ error: grant.error, used: grant.used, limit: grant.limit }, { status: grant.status });
 
   try {
-    const result = await photoToLineArt({ data, mimeType: match[1] }, note);
+    const googleReady = googleImageConfigured() && (await googleCreditsOk());
+    // A kids' app: look at the photo before drawing it (skipped when Google is off — OpenAI moderates its own edits).
+    if (googleReady) {
+      const verdict = await checkPhotoSafety({ data, mimeType: match[1] }).catch((err: Error) => {
+        console.warn("[photo-to-line-art] safety check skipped:", err.message);
+        return null;
+      });
+      if (verdict) await recordGoogleTextSpend(verdict.spend);
+      if (verdict && !verdict.safe) {
+        console.warn("[photo-to-line-art] photo refused:", verdict.reason);
+        await grant.refund();
+        return NextResponse.json({ error: "This photo can't be turned into a coloring page for children. Try another one.", refunded: 1, unsafe: true }, { status: 422 });
+      }
+    }
+    const { spend, ...result } = await photoToLineArtWithFallback({ data, mimeType: match[1] }, note, { googleReady });
+    await recordGoogleSpend(grant.eventId, spend);
     return NextResponse.json(result);
   } catch (err) {
     await grant.refund();

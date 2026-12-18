@@ -246,5 +246,64 @@ const stats = (await as(admin, "select public.admin_stats() r"))[0].r;
 const userCount = (await db.query("select count(*)::int n from auth.users")).rows[0].n;
 check(stats.users === userCount && stats.daily.length === 30, "admin_stats", `users ${stats.users} of ${userCount}, ${stats.daily.length} days`);
 
+// ---- Google credit counter (sql/13_ai_spend.sql)
+const credits = async () => (await as(admin, "select public.admin_ai_credits('google') r"))[0].r;
+const fresh = await credits();
+check(Number(fresh.budget_usd) === 300 && fresh.expires_on === "2027-03-16" && Number(fresh.spent_usd) === 0 && fresh.daily.length === 30, "the Google credit starts at $300 until 2027-03-16, nothing spent", JSON.stringify({ b: fresh.budget_usd, e: fresh.expires_on, s: fresh.spent_usd }));
+const ev = (await as(admin, "select public.consume_ai_credit('ai_image', 2) r"))[0].r.event_id;
+const spend = (uid, event, usd, model = "gemini-2.5-flash-image") => as(uid, `select public.record_ai_spend(${event}, '${model}', 40, 1290, ${usd}) r`).then((r) => r[0].r);
+check((await spend(admin, ev, 0.039)) && (await spend(admin, ev, 0.134, "gemini-3-pro-image")), "each reserved picture records its cost");
+check(!(await spend(admin, ev, 0.039)), "no more cost rows than pictures reserved");
+check(!(await spend(alice, ev, 0.5)), "nobody records a cost against someone else's reservation");
+check(!(await spend(admin, ev, 5)) && !(await spend(admin, 999999, 0.1)), "absurd costs and unknown reservations are refused");
+check(await fails(null, `select public.record_ai_spend(${ev}, 'x', 1, 1, 0.1)`) && await fails(alice, "select count(*) from public.ai_spend"), "signed out can't record; nobody reads the table directly");
+const spent = await credits();
+check(Math.abs(Number(spent.spent_usd) - 0.173) < 1e-9 && spent.images === 2 && Math.abs(Number(spent.remaining_usd) - 299.827) < 1e-9 && Math.abs(Number(spent.today_usd) - 0.173) < 1e-9, "spent, left and today add up", JSON.stringify({ s: spent.spent_usd, r: spent.remaining_usd, t: spent.today_usd }));
+check(spent.by_model.length === 2 && spent.by_model[0].model === "gemini-3-pro-image" && spent.daily.at(-1).images === 2, "broken down per model and per day", JSON.stringify(spent.by_model));
+check(await fails(bob, "select public.admin_ai_credits('google')") && await fails(bob, "select public.admin_set_ai_credit_budget('google', 1000, null)") && await fails(bob, "select public.ai_credit_summary('google')"), "only supervisors see or change the credit");
+check((await as(bob, "select public.ai_credit_ok('google') r"))[0].r === true, "with credit left, the routes may use Google");
+await as(admin, "select public.admin_set_ai_credit_budget('google', 1.1, '2027-03-16')");
+check((await as(bob, "select public.ai_credit_ok('google') r"))[0].r === false, "under $1 left: the routes stop using Google");
+await as(admin, "select public.admin_set_ai_credit_budget('google', 300, current_date - 1)");
+check((await as(bob, "select public.ai_credit_ok('google') r"))[0].r === false, "past the end date: the routes stop using Google");
+check((await as(bob, "select public.ai_credit_ok('other') r"))[0].r === true, "a provider with no budget row isn't limited");
+await as(admin, "select public.admin_set_ai_credit_budget('google', 300, '2027-03-16')");
+check(await fails(admin, "select public.admin_set_ai_credit_budget('google', -5, null)"), "a negative budget is refused");
+
+// ---- Gemini text on the counter (sql/14_ai_text_spend.sql)
+const textSpend = (uid, usd) => as(uid, `select public.record_ai_text_spend('gemini-4-carbon', 2000, 3000, ${usd}) r`).then((r) => r[0].r);
+check((await textSpend(alice, 0.068)) && (await textSpend(alice, 0.002)), "a signed-in user's text requests are recorded");
+check(!(await textSpend(alice, 0.9)) && await fails(null, "select public.record_ai_text_spend('x', 1, 1, 0.01)"), "over $0.50 a request, or signed out: refused");
+const mixed = await credits();
+check(mixed.images === 2 && mixed.text_requests === 2 && Math.abs(Number(mixed.text_usd) - 0.07) < 1e-9 && Math.abs(Number(mixed.image_usd) - 0.173) < 1e-9 && Math.abs(Number(mixed.spent_usd) - 0.243) < 1e-9, "pictures and text are counted apart, and both come off the credit", JSON.stringify({ i: mixed.images, t: mixed.text_requests, tu: mixed.text_usd, iu: mixed.image_usd, s: mixed.spent_usd }));
+check(mixed.by_model.some((m) => m.model === "gemini-4-carbon" && m.kind === "text" && m.images === 2), "the per-model list says which rows are text");
+await db.exec(`insert into public.ai_spend (user_id, kind, model, cost_usd, created_at) select '${bob}', 'text', 'm', 0.001, now() from generate_series(1, 120)`);
+check(!(await textSpend(bob, 0.001)), "at most 120 text requests an hour per user");
+
+// ---- Ready-made page library (sql/15_page_library.sql)
+await db.exec("grant select on public.page_library to anon, authenticated; grant insert, delete on public.page_library to authenticated;");
+const libRow = (cat, subj) => `insert into public.page_library (category, subject, src, width, height) values ('${cat}', '${subj}', 'https://x.supabase.co/storage/v1/object/public/book-images/a/1.svg', 864, 1184) returning id, created_by`;
+const lib1 = (await as(admin, libRow("Farm", "a cow")))[0];
+await as(admin, libRow("Farm", "a pig")); await as(admin, libRow("Ocean", "a whale"));
+check(lib1.created_by === admin, "a supervisor adds library pages (recorded as theirs)");
+check(await fails(alice, libRow("Farm", "forged")), "other users can't add library pages");
+check((await as(null, "select count(*)::int n from public.page_library"))[0].n === 3 && (await as(bob, "select count(*)::int n from public.page_library"))[0].n === 3, "everyone, signed out too, browses the library");
+const cats = await as(null, "select * from public.page_library_categories()");
+check(cats.length === 2 && cats[0].category === "Farm" && Number(cats[0].pages) === 2, "pages per category", JSON.stringify(cats));
+await as(alice, `delete from public.page_library where id = '${lib1.id}'`);
+check((await as(admin, "select count(*)::int n from public.page_library"))[0].n === 3, "other users can't remove library pages");
+await as(admin, `delete from public.page_library where id = '${lib1.id}'`);
+check((await as(admin, "select count(*)::int n from public.page_library"))[0].n === 2, "a supervisor removes a library page");
+check(await fails(admin, "insert into public.page_library (category, subject, src, width, height) values ('Farm', 'x', 'javascript:alert(1)', 1, 1)"), "only http(s) picture links are accepted");
+
+// Series: a saved cast and look, only ever the owner's.
+await as(alice, `insert into public.book_series (name, look) values ('Λένα', '{"style":"watercolor","cast":[{"id":"lena","name":"Λένα","look":"a girl"}]}')`);
+check((await as(alice, "select user_id = auth.uid() mine, look->>'style' s from public.book_series"))[0]?.mine === true, "a series is saved as the user's own");
+check((await as(bob, "select count(*)::int n from public.book_series"))[0].n === 0, "others don't see it");
+check(await fails(bob, `insert into public.book_series (user_id, name) values ('${alice}', 'forged')`), "can't save a series as someone else");
+check(await fails(alice, "insert into public.book_series (name, look) values ('x', '[]')"), "a series' look is an object");
+await as(bob, "delete from public.book_series");
+check((await as(alice, "select count(*)::int n from public.book_series"))[0].n === 1, "others can't delete it");
+
 console.log(failures ? `${failures} FAILED` : "ALL PASSED");
 process.exit(failures ? 1 : 0);

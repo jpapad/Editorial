@@ -19,10 +19,14 @@ export const RATE_RULES = {
   aiImage: { max: 10, windowMs: 60_000 },
   /** Text AI: planning, stories, ideas, listing, translation, editor commands. */
   aiText: { max: 20, windowMs: 60_000 },
+  /** The AI look at a page's picture (/api/check-page): one per page, a whole book in a row. */
+  aiCheck: { max: 40, windowMs: 60_000 },
   /** PDF building is heavy on the server. */
   export: { max: 30, windowMs: 60_000 },
   /** Browser error reports. */
   errorLog: { max: 20, windowMs: 60_000 },
+  /** Read-aloud voices (anyone, children included: keyed by IP when signed out). */
+  tts: { max: 40, windowMs: 60_000 },
 } satisfies Record<string, RateRule>;
 
 export type RateBucket = keyof typeof RATE_RULES;

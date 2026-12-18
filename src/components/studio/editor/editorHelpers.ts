@@ -18,6 +18,26 @@ export function waitForNextPaint() {
   });
 }
 
+/**
+ * Waits until the canvas really shows a page's pictures and fonts before it
+ * is captured (export, thumbnails, video): pictures load on their own after
+ * the page is switched to — from storage that can take longer than a paint.
+ * Gives up after `timeoutMs` and lets the capture go ahead.
+ */
+export async function waitForPageAssets(stage: { find: (selector: string) => unknown[] } | null, page: BookPage, timeoutMs = 8000): Promise<void> {
+  const expected = page.objects.filter((o) => o.kind === "stamp" && !o.hidden).length;
+  if (typeof document !== "undefined" && document.fonts) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, timeoutMs))]);
+  if (!stage || expected === 0) return;
+  const loaded = (img: unknown) => img instanceof HTMLImageElement ? img.complete && img.naturalWidth > 0 : Boolean(img);
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    const nodes = stage.find("Image") as { image?: () => unknown }[];
+    if (nodes.filter((n) => loaded(n.image?.())).length >= expected) break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  await waitForNextPaint();
+}
+
 /** A new stamp's size on the page: its own proportions, no bigger than MAX_STAMP_DIMENSION. */
 export function computeStampDimensions(naturalSize?: { width: number; height: number }) {
   if (!naturalSize || !naturalSize.width || !naturalSize.height) {

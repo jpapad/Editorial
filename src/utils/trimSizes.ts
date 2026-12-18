@@ -23,6 +23,10 @@ export const TRIM_SIZES: TrimSize[] = [
   { id: "8.5x11", label: "8.5 × 11 in (US Letter)", widthPt: 612, heightPt: 792 },
   { id: "8x10", label: "8 × 10 in", widthPt: 576, heightPt: 720 },
   { id: "6x9", label: "6 × 9 in", widthPt: 432, heightPt: 648 },
+  // Picture-book sizes (KDP): square, and landscape.
+  { id: "8.5x8.5", label: "8.5 × 8.5 in (square)", widthPt: 612, heightPt: 612 },
+  { id: "8.25x8.25", label: "8.25 × 8.25 in (square)", widthPt: 594, heightPt: 594 },
+  { id: "8.25x6", label: "8.25 × 6 in (landscape)", widthPt: 594, heightPt: 432 },
 ];
 
 export const DEFAULT_TRIM_SIZE_ID = "8.5x11";

@@ -1,36 +1,33 @@
 // Real integration point for the editor's "Generate with AI" stamp option
 // (see AiGeneratePanel.tsx) — calls services/aiGenerator.ts, which is
-// Node-only (reads FAL_KEY/OPENAI_API_KEY from process.env), so it has to
-// run here rather than in the browser. Route Handlers run in the Node
-// runtime by default, which is required — do not add `export const runtime
-// = "edge"`.
+// Node-only (reads the GOOGLE_* variables, FAL_KEY and OPENAI_API_KEY from
+// process.env), so it has to run here rather than in the browser. Route
+// Handlers run in the Node runtime by default, which is required — do not
+// add `export const runtime = "edge"`.
 //
-// UNVERIFIED AGAINST A LIVE PROVIDER: this environment has no FAL_KEY/
-// OPENAI_API_KEY configured, so this route has only been exercised for its
-// own request validation, not against a real Fal.ai/OpenAI response. If
-// either provider's response shape has drifted from what aiGenerator.ts
-// expects, that would only surface once a real key is set.
+// Google (Nano Banana) draws first while its credit lasts; each picture's
+// cost goes on the credit counter (lib/aiSpend.ts, sql/13_ai_spend.sql).
+// Fal / OpenAI take over when Google isn't set up, is out of credit or fails.
 
 import { NextResponse } from "next/server";
-import { generateLineArtFromReference, generateLineArtImage, type LineArtRequest } from "@/services/aiGenerator";
+import { generateLineArtWithFallback, type LineArtRequest } from "@/services/aiGenerator";
+import { googleImageConfigured } from "@/services/googleImage";
 import { reserveCredits } from "@/lib/aiCredits";
+import { googleCreditsOk, recordGoogleSpend } from "@/lib/aiSpend";
+import { ageValue, imageFromDataUrl } from "@/lib/imageInput";
 
 interface GenerateRequestBody extends LineArtRequest {
   count?: number;
+  /** Fallback provider after Google (default Fal). */
   provider?: "fal" | "openai";
-  /** PNG data URL of the book's character, to draw them the same way (needs OPENAI_API_KEY). */
+  /** "print": Google's Pro model (2K line art, 4K color) even without a character reference (slower, ~3-6× the cost). */
+  quality?: "draft" | "print";
+  /** PNG data URL of the book's character, to draw them the same way (Google or OpenAI). */
   characterRef?: string;
-}
-
-const MAX_REF_BYTES = 4_000_000;
-
-/** A PNG/JPEG/WebP data URL → bytes, or null when it isn't one (or is too big). */
-function referenceImage(value: unknown): { data: Buffer; mimeType: string } | null {
-  if (typeof value !== "string") return null;
-  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(value);
-  if (!match) return null;
-  const data = Buffer.from(match[2], "base64");
-  return data.length > 0 && data.length <= MAX_REF_BYTES ? { data, mimeType: match[1] } : null;
+  /** PNG data URL of a finished page of the same book, whose style this one follows (Google only). */
+  styleRef?: string;
+  /** After the AI check found problems: what this redraw must avoid (lib/pageProblems.ts). */
+  avoid?: string[];
 }
 
 interface GenerateResultItem {
@@ -66,12 +63,18 @@ export async function POST(request: Request) {
     aspectRatio: body.aspectRatio,
     character: typeof body.character === "string" && body.character.trim() ? body.character.trim().slice(0, 400) : undefined,
     style: body.style === "color" ? "color" : "lineart",
+    age: ageValue(body.age),
+    avoid: Array.isArray(body.avoid) ? body.avoid.filter((a): a is string => typeof a === "string" && a.trim() !== "").slice(0, 6).map((a) => a.slice(0, 240)) : undefined,
   };
-  // With a reference picture of the character (and an OpenAI key), every page is drawn from it.
-  const reference = process.env.OPENAI_API_KEY ? referenceImage(body.characterRef) : null;
-  const requests = Array.from({ length: count }, () => (reference ? generateLineArtFromReference(lineArt, reference) : generateLineArtImage(lineArt, body.provider ?? "fal")));
+  // With a reference picture of the character, every page is drawn from it.
+  const reference = imageFromDataUrl(body.characterRef);
+  const styleRef = imageFromDataUrl(body.styleRef);
+  const googleReady = googleImageConfigured() && (await googleCreditsOk());
+  const options = { googleReady, preferred: body.provider === "openai" ? ("openai" as const) : ("fal" as const), reference, styleRef, quality: body.quality === "print" ? ("print" as const) : ("draft" as const) };
+  const requests = Array.from({ length: count }, () => generateLineArtWithFallback(lineArt, options));
 
   const settled = await Promise.allSettled(requests);
+  await Promise.all(settled.map((r) => (r.status === "fulfilled" ? recordGoogleSpend(grant.eventId, r.value.spend) : undefined)));
   const results: GenerateResultItem[] = settled.map((r) =>
     r.status === "fulfilled"
       ? { ok: true, svgMarkup: r.value.svgMarkup, promptUsed: r.value.promptUsed }

@@ -1,9 +1,17 @@
-// Which model plans books and runs editor commands. Claude when
-// ANTHROPIC_API_KEY is set, else OpenAI; AI_TEXT_PROVIDER=openai|anthropic
-// forces one. Pictures are always made by the image providers
-// (services/aiGenerator.ts) — Claude doesn't generate images.
+// Which model does the text jobs (planning books and stories, editor
+// commands, page specs, listing/niche ideas, translations), with fallback:
+//   1. Google Gemini — while the GOOGLE_* variables are set and the Google
+//      credit lasts (sql/13_ai_spend.sql); each request's cost goes on the
+//      counter shown on /studio/admin.
+//   2. Claude — when ANTHROPIC_API_KEY is set.
+//   3. OpenAI — when OPENAI_API_KEY is set.
+// If one fails (an error, a refusal, an answer that isn't valid), the next
+// one answers. AI_TEXT_PROVIDER=google|anthropic|openai puts that one first.
+// Pictures are made by the image providers (services/aiGenerator.ts).
 
-import { claudeEditorCommand, claudeListingIdeas, claudeNicheIdeas, claudePageSpec, claudePlanBook, claudePlanStory, claudeTranslate } from "@/services/claudeText";
+import { claudeEditorCommand, claudeJson, claudeListingIdeas, claudeNicheIdeas, claudePageSpec, claudePlanBook, claudePlanStory, claudeTranslate } from "@/services/claudeText";
+import { geminiEditorCommand, geminiJson, geminiListingIdeas, geminiNicheIdeas, geminiPageSpec, geminiPlanBook, geminiPlanStory, geminiTranslate, type SpendSink } from "@/services/googleText";
+import { googleConfigured, realKey } from "@/services/googleClient";
 import { buildPageSpecPrompt, parsePageSpec, type PageMode, type PageSpec } from "@/services/pageSpec";
 import { buildNichePrompt, parseNicheIdeas, type NicheIdea, type NicheRequest } from "@/services/nicheIdeas";
 import { buildStoryPrompt, parseStoryPlan, type StoryLanguage, type StoryPlan } from "@/services/storyBook";
@@ -11,63 +19,158 @@ import { buildListingIdeasPrompt, buildTranslatePrompt, parseListingIdeas, parse
 import { openAiJson } from "@/services/openAiJson";
 import { planBook as openAiPlanBook, type BookPlan } from "@/services/bookPlanner";
 import { runEditorCommand as openAiEditorCommand } from "@/services/editorCommandAi";
+import { googleCreditsOk, recordGoogleTextSpend } from "@/lib/aiSpend";
+import { buildLibraryIdeasPrompt, LIBRARY_IDEAS_SCHEMA, parseLibraryIdeas } from "@/services/pageLibrary";
 import type { CommandResult, PageSummary } from "@/utils/editorCommand";
+import { buildPictureBookPrompt, buildRewritePrompt, parsePictureBookPlan, parseRewrite, PICTURE_BOOK_SCHEMA, REWRITE_SCHEMA, type PictureBookPlan, type PictureBookRequest, type RewriteAction } from "@/services/pictureBook";
+import type { AgeValue } from "@/lib/imageInput";
 
-export type TextProvider = "anthropic" | "openai";
+export type TextProvider = "google" | "anthropic" | "openai";
 
-export function textProvider(env: Record<string, string | undefined> = process.env): TextProvider | null {
-  const has = { anthropic: Boolean(env.ANTHROPIC_API_KEY), openai: Boolean(env.OPENAI_API_KEY) };
+/**
+ * The providers to try, in order. `googleReady`: Google is configured and
+ * its credit lasts (the default checks configuration only — the credit is
+ * checked per request in runText).
+ */
+export function textProviders(env: Record<string, string | undefined> = process.env, googleReady = googleConfigured(env as NodeJS.ProcessEnv)): TextProvider[] {
+  const has: Record<TextProvider, boolean> = { google: googleReady, anthropic: realKey(env.ANTHROPIC_API_KEY), openai: realKey(env.OPENAI_API_KEY) };
+  const order: TextProvider[] = ["google", "anthropic", "openai"];
   const forced = env.AI_TEXT_PROVIDER;
-  if ((forced === "anthropic" || forced === "openai") && has[forced]) return forced;
-  if (has.anthropic) return "anthropic";
-  if (has.openai) return "openai";
-  return null;
+  if ((forced === "google" || forced === "anthropic" || forced === "openai") && has[forced]) order.unshift(...order.splice(order.indexOf(forced), 1));
+  return order.filter((p) => has[p]);
+}
+
+/** The provider that answers first (null when none is set up). */
+export function textProvider(env: Record<string, string | undefined> = process.env): TextProvider | null {
+  return textProviders(env)[0] ?? null;
 }
 
 export class NoTextProviderError extends Error {
   constructor() {
-    super("No AI key is set — add ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY to .env.local.");
+    super("No AI is set up — add the GOOGLE_* variables, ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY to .env.local.");
   }
 }
 
+/** The Google credit check, without letting a broken check (or no request context) switch Google off. */
+async function googleUsable(): Promise<boolean> {
+  if (!googleConfigured()) return false;
+  try {
+    return await googleCreditsOk();
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Runs one text job on the first provider that answers. Throws
+ * NoTextProviderError when none is set up, else — only when every provider
+ * failed — an Error listing each one's reason.
+ */
+async function runText<T>(jobs: { google: (onSpend: SpendSink) => Promise<T>; anthropic: () => Promise<T>; openai: () => Promise<T> }): Promise<T> {
+  const order = textProviders(process.env, await googleUsable());
+  if (order.length === 0) throw new NoTextProviderError();
+  const errors: string[] = [];
+  for (const provider of order) {
+    try {
+      if (provider === "google") {
+        const spends: Promise<void>[] = [];
+        try {
+          return await jobs.google((spend) => spends.push(recordGoogleTextSpend(spend)));
+        } finally {
+          await Promise.all(spends);
+        }
+      }
+      return await (provider === "anthropic" ? jobs.anthropic() : jobs.openai());
+    } catch (err) {
+      errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      if (order.length > 1) console.warn(`[textAi] ${provider} failed, trying the next provider:`, errors.at(-1));
+    }
+  }
+  throw new Error(errors.join(" · "));
+}
+
 export async function planBookWithAi(description: string, lang: "el" | "en"): Promise<BookPlan> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudePlanBook(description, lang) : openAiPlanBook(description, lang);
+  return runText({
+    google: (s) => geminiPlanBook(description, lang, s),
+    anthropic: () => claudePlanBook(description, lang),
+    openai: () => openAiPlanBook(description, lang),
+  });
 }
 
 export async function editorCommandWithAi(command: string, summary: PageSummary, lang: "el" | "en"): Promise<CommandResult> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudeEditorCommand(command, summary, lang) : openAiEditorCommand(command, summary, lang);
+  return runText({
+    google: (s) => geminiEditorCommand(command, summary, lang, s),
+    anthropic: () => claudeEditorCommand(command, summary, lang),
+    openai: () => openAiEditorCommand(command, summary, lang),
+  });
 }
 
 export async function listingIdeasWithAi(input: ListingIdeasInput): Promise<ListingIdeas> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudeListingIdeas(input) : parseListingIdeas(await openAiJson(buildListingIdeasPrompt(input), "listing request", 1200));
+  return runText({
+    google: (s) => geminiListingIdeas(input, s),
+    anthropic: () => claudeListingIdeas(input),
+    openai: async () => parseListingIdeas(await openAiJson(buildListingIdeasPrompt(input), "listing request", 1200)),
+  });
 }
 
 export async function translateWithAi(texts: string[], target: TranslateCode): Promise<string[]> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudeTranslate(texts, target) : parseTranslations(await openAiJson(buildTranslatePrompt(texts, target), "translation request", 8000), texts);
+  return runText({
+    google: (s) => geminiTranslate(texts, target, s),
+    anthropic: () => claudeTranslate(texts, target),
+    openai: async () => parseTranslations(await openAiJson(buildTranslatePrompt(texts, target), "translation request", 8000), texts),
+  });
 }
 
 export async function planStoryWithAi(idea: string, lang: StoryLanguage): Promise<StoryPlan> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudePlanStory(idea, lang) : parseStoryPlan(await openAiJson(buildStoryPrompt(idea, lang), "story request", 3000));
+  return runText({
+    google: (s) => geminiPlanStory(idea, lang, s),
+    anthropic: () => claudePlanStory(idea, lang),
+    openai: async () => parseStoryPlan(await openAiJson(buildStoryPrompt(idea, lang), "story request", 3000)),
+  });
 }
 
 export async function nicheIdeasWithAi(req: NicheRequest): Promise<NicheIdea[]> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudeNicheIdeas(req) : parseNicheIdeas(await openAiJson(buildNichePrompt(req), "niche request", 3000));
+  return runText({
+    google: (s) => geminiNicheIdeas(req, s),
+    anthropic: () => claudeNicheIdeas(req),
+    openai: async () => parseNicheIdeas(await openAiJson(buildNichePrompt(req), "niche request", 3000)),
+  });
 }
 
 export async function pageSpecWithAi(instructions: string, lang: "el" | "en", mode: PageMode = "lineart"): Promise<PageSpec> {
-  const provider = textProvider();
-  if (!provider) throw new NoTextProviderError();
-  return provider === "anthropic" ? claudePageSpec(instructions, lang, mode) : parsePageSpec(await openAiJson(buildPageSpecPrompt(instructions, lang, mode), "page request", 4000), mode);
+  return runText({
+    google: (s) => geminiPageSpec(instructions, lang, mode, s),
+    anthropic: () => claudePageSpec(instructions, lang, mode),
+    openai: async () => parsePageSpec(await openAiJson(buildPageSpecPrompt(instructions, lang, mode), "page request", 4000), mode),
+  });
+}
+
+/** Subjects for the ready-made page library (supervisors, /studio/admin). */
+export async function libraryIdeasWithAi(category: string, count: number, avoid: string[] = []): Promise<string[]> {
+  const prompt = buildLibraryIdeasPrompt(category, count, avoid);
+  return runText({
+    google: async (s) => parseLibraryIdeas(await geminiJson(prompt, LIBRARY_IDEAS_SCHEMA, "fast", s), count),
+    anthropic: async () => parseLibraryIdeas(await claudeJson(prompt, LIBRARY_IDEAS_SCHEMA, "low"), count),
+    openai: async () => parseLibraryIdeas(await openAiJson(prompt, "library ideas request", 3000), count),
+  });
+}
+
+/** A picture book's story, cast and page plan (services/pictureBook.ts). */
+export async function planPictureBookWithAi(request: PictureBookRequest): Promise<PictureBookPlan> {
+  const prompt = buildPictureBookPrompt(request);
+  return runText({
+    google: async (s) => parsePictureBookPlan(await geminiJson(prompt, PICTURE_BOOK_SCHEMA, "smart", s)),
+    anthropic: async () => parsePictureBookPlan(await claudeJson(prompt, PICTURE_BOOK_SCHEMA, "medium")),
+    openai: async () => parsePictureBookPlan(await openAiJson(prompt, "picture book request", 12000)),
+  });
+}
+
+/** One page's words rewritten (simpler, funnier, in rhyme…). */
+export async function rewriteWithAi(input: { text: string; action: RewriteAction; lang: StoryLanguage; age?: AgeValue; refrain?: string; context?: string }): Promise<string> {
+  const prompt = buildRewritePrompt(input);
+  return runText({
+    google: async (s) => parseRewrite(await geminiJson(prompt, REWRITE_SCHEMA, input.action === "rhyme" ? "smart" : "fast", s)),
+    anthropic: async () => parseRewrite(await claudeJson(prompt, REWRITE_SCHEMA, "low")),
+    openai: async () => parseRewrite(await openAiJson(prompt, "rewrite request", 1500)),
+  });
 }

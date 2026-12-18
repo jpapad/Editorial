@@ -57,6 +57,7 @@ export interface StampData extends Placeable {
   src: string; // image src — a data URI for built-in/uploaded SVG or PNG art
   filter?: StampFilter;
   threshold?: number; // 0-1, only meaningful when filter is "lineArt"
+  pastMargin?: boolean; // runs past the safe margin on purpose (a full-bleed picture-book illustration, a soft glow behind words) — not flagged
   isFrame?: boolean; // a page frame from the Frames picker — at most one per page, always kept at the back
   frameId?: string; // which frameLibrary frame, so the picker can show it as selected
   label?: string; // what the picture shows (AI pictures carry their subject) — lets later AI commands refer to it
@@ -90,6 +91,9 @@ export interface TextData extends Placeable {
   arc?: number; // degrees the line of text is bent: > 0 arches up, < 0 sags (absent/0 = straight)
   dashed?: boolean; // tracing letters: a dashed outline only (worksheets)
   lang?: string; // the language the text is written in (e.g. "el", "de"), for reading it aloud
+  emphasis?: string[]; // words printed in `emphasisColor` (a picture book's key words) — see utils/richText.ts
+  emphasisColor?: string;
+  lineHeight?: number; // line spacing as a multiple of fontSize (default 1, Konva's)
 }
 
 // Everything a user can click-select, resize, rotate, and reorder on a page.
