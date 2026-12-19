@@ -1,7 +1,9 @@
 // One picture-book picture (services/pictureBook.ts):
-//   kind "sheet": a character's model sheet (from words, or from a photo of a
-//                 child — looked at by the photo safety check first, and
-//                 refused when that check can't run);
+//   kind "sheet": a character's model sheet, from words only. A photo of a
+//                 child is refused with 403 before anything else (privacy
+//                 containment, d9ea839), whatever FEATURES.photoHero says;
+//                 the photo path further down stays unreachable until that
+//                 guard is removed in a reviewed change;
 //   kind "page":  a story page drawn from the cast's model sheets;
 //   kind "final": a page repainted over its approved draft (the Pro model, 4K).
 //
@@ -38,6 +40,7 @@ import { composeBibleArt, type BibleArtRequest } from "@/services/bibleArt";
 import { compositionGeometry, DIRECTION_PROMPT_VERSION } from "@/lib/artDirection";
 import { loadApprovedStoryboard, verifyBibleVersion, type VersionReader } from "@/lib/approvedVersions";
 
+const PHOTO_HERO_OFF = "Drawing a character from a photo is turned off. Describe the child in words instead.";
 const RATIOS = new Set(GOOGLE_RATIOS.map(([w, h]) => `${w}:${h}`));
 /** References go to the model as JPEGs this small: plenty to keep a character, and a request stays light. */
 const SHEET_REF = { maxBytes: 1_500_000, maxSide: 1024 };
@@ -62,6 +65,12 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return fail("Request body must be valid JSON", 400);
+  }
+  // Privacy containment: a character drawn from a photo of a child is turned off.
+  // Refused before any credit, safety check, AI call or upload — also for older
+  // clients that still send one. Words-only heroes keep working.
+  if (body.photo !== undefined) {
+    return NextResponse.json({ error: PHOTO_HERO_OFF, photoDisabled: true }, { status: 403 });
   }
   const kind = body.kind === "sheet" || body.kind === "final" ? body.kind : body.kind === "page" ? "page" : null;
   if (!kind) return fail("kind must be sheet, page or final", 400);

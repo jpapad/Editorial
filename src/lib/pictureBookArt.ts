@@ -98,9 +98,9 @@ async function reference(a: PicArt, maxSide: number, quality = 0.88): Promise<{ 
   return id ? { asset: id } : { src: await toJpegDataUrl(a.src, maxSide, quality) };
 }
 
-/** A character's model sheet — from words, or from a photo of the child (JPEG/PNG data URL, with the guardian's consent). */
-export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction, call: ArtCall & { photo?: string; consent?: boolean } = {}): Promise<PicArt> {
-  return art({ kind: "sheet", member, photo: call.photo, consent: call.photo ? call.consent === true : undefined, ratio: "3:2", ...look }, t, call);
+/** A character's model sheet, from words only (photos of children are turned off for privacy: d9ea839). */
+export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction, call: ArtCall = {}): Promise<PicArt> {
+  return art({ kind: "sheet", member, ratio: "3:2", ...look }, t, call);
 }
 
 export interface PageArtInput {
