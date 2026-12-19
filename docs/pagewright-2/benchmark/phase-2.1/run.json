@@ -1,0 +1,69 @@
+{
+  "run": "edmxu6eu6m",
+  "books": {
+    "classic": "d28e0fa4-b8e1-46d0-95e2-bd8072b34393",
+    "immersive": "215c072a-4668-4ddd-b2cf-1d06437e32c7",
+    "legacyCopy": "5f46a2c0-791b-446d-91ed-405079731575",
+    "modernAndColoring": "9dc59018-3581-45b0-b151-b19f7efab3f5"
+  },
+  "pictures": {
+    "N1": {
+      "sha": "f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N1-directed.png"
+    },
+    "N2": {
+      "sha": "ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N2-directed.png"
+    },
+    "N3": {
+      "sha": "2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4",
+      "size": "1024x1024",
+      "file": "final/live/originals/N3-directed.png"
+    },
+    "N4": {
+      "sha": "e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e",
+      "size": "1344x768",
+      "file": "final/live/originals/N4-directed.png"
+    },
+    "N5": {
+      "sha": "2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N5-directed.png"
+    },
+    "N6": {
+      "sha": "85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N6-directed.png"
+    },
+    "LINE": {
+      "sha": "d3612fb8181ad745b26a8cef13e254b6d1a2b0051b44c389d214c3277089436e",
+      "size": "1200x1200",
+      "file": "stampLibrary.ts ANIMAL_SVG (rasterised)"
+    }
+  },
+  "themes": {
+    "classic": "classic-storybook",
+    "immersive": "immersive",
+    "modern": "modern-clean"
+  },
+  "exports": {
+    "el-classic": {
+      "pages": 12,
+      "bytes": 59870371
+    },
+    "el-immersive": {
+      "pages": 12,
+      "bytes": 73909410
+    },
+    "modern": {
+      "pages": 8,
+      "bytes": 36481262
+    }
+  },
+  "legacyPdfBytes": 68470398,
+  "fontRequests": 159,
+  "blocked": 0,
+  "at": "2026-12-19T08:52:35.831Z"
+}

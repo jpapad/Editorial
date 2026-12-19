@@ -1,0 +1,671 @@
+{
+ "note": "Synthetic, mocked: prompt and reference manifests only. No picture was drawn; this is not evidence of model-level visual consistency.",
+ "bible": {
+  "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+  "version": 1,
+  "fingerprint": "c00c05e4a79dc443"
+ },
+ "digest": "bac7f1d9ce5994f3",
+ "manifests": [
+  {
+   "scene": {
+    "pageNumber": 1,
+    "scene": "Pip waves goodbye at the door of the cottage in the morning sun",
+    "cast": [
+     "pip"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 1,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage",
+      "label": "night"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "promptSha256": "61bd4f36ddd03975"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 1,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage",
+      "label": "night"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "31633174d9416dc2"
+   }
+  },
+  {
+   "scene": {
+    "pageNumber": 2,
+    "scene": "Pip and Moss fly a kite in the meadow at noon",
+    "cast": [
+     "pip",
+     "moss"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 2,
+    "characters": [
+     "pip",
+     "moss"
+    ],
+    "outsideBible": [],
+    "location": "meadow",
+    "props": [
+     "kite"
+    ],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/6d02f7d61e02…",
+      "entityId": "meadow",
+      "label": "wide"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "promptSha256": "18c43d526360ba3f"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 2,
+    "characters": [
+     "pip",
+     "moss"
+    ],
+    "outsideBible": [],
+    "location": "meadow",
+    "props": [
+     "kite"
+    ],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/6d02f7d61e02…",
+      "entityId": "meadow",
+      "label": "wide"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "024307c8f448bca5"
+   }
+  },
+  {
+   "scene": {
+    "pageNumber": 3,
+    "scene": "Pip hops across the stepping stones of the creek",
+    "cast": [
+     "pip"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 3,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "creek",
+    "props": [],
+    "states": [],
+    "exceptions": [
+     "muddy"
+    ],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": false,
+    "promptSha256": "5d73cdafe257d864"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 3,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "creek",
+    "props": [],
+    "states": [],
+    "exceptions": [
+     "muddy"
+    ],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "d585abba42d45a3b"
+   }
+  },
+  {
+   "scene": {
+    "pageNumber": 4,
+    "scene": "At dusk Moss hands Pip the lantern under the old oak",
+    "cast": [
+     "moss",
+     "pip"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 4,
+    "characters": [
+     "moss",
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": null,
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "promptSha256": "b9d137b02f1bb89d"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 4,
+    "characters": [
+     "moss",
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": null,
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "a84efd644126d39b"
+   }
+  },
+  {
+   "scene": {
+    "pageNumber": 5,
+    "scene": "In the rain Pip carries the lantern back through the meadow",
+    "cast": [
+     "pip"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 5,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "meadow",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/6d02f7d61e02…",
+      "entityId": "meadow",
+      "label": "wide"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "promptSha256": "68931a36931b90d3"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 5,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "meadow",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/6d02f7d61e02…",
+      "entityId": "meadow",
+      "label": "wide"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "496700525225a874"
+   }
+  },
+  {
+   "scene": {
+    "pageNumber": 6,
+    "scene": "At night the cottage windows glow as Pip and Moss and Wren share soup by the lantern",
+    "cast": [
+     "pip",
+     "moss",
+     "wren"
+    ]
+   },
+   "draft": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 6,
+    "characters": [
+     "pip",
+     "moss",
+     "wren"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage"
+     }
+    ],
+    "missing": [
+     {
+      "entityId": "wren",
+      "reason": "none"
+     }
+    ],
+    "cap": 5,
+    "overRecommended": true,
+    "promptSha256": "3b144d0142bf685b"
+   },
+   "final": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "final",
+    "category": "picture-book",
+    "pageNumber": 6,
+    "characters": [
+     "pip",
+     "moss",
+     "wren"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage",
+      "label": "night"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [
+     {
+      "entityId": "wren",
+      "reason": "none"
+     }
+    ],
+    "cap": 13,
+    "overRecommended": false,
+    "promptSha256": "4e4efb0d3d2dc5eb"
+   }
+  }
+ ]
+}

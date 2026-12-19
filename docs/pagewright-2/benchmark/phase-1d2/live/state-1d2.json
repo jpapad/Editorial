@@ -1,0 +1,35 @@
+{
+ "run": "lbmxthbrpbp",
+ "bible": {
+  "bibleId": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+  "version": 3,
+  "fingerprint": "44b86d81574d574b"
+ },
+ "previous": {
+  "version": 2,
+  "fingerprint": "719f082e8dc88a00"
+ },
+ "source": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/f167d4a73a8e3e2812b609d8cfa00cfda807e34197be2232a449e9970d175790.png",
+ "request": {
+  "jobKey": "lbmxthbrpbp:edit:pip:0",
+  "imageAsset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/f167d4a73a8e3e2812b609d8cfa00cfda807e34197be2232a449e9970d175790.png",
+  "instruction": "correct only two details of the fox Pip, in all three views. 1) Cut a small, clearly visible V-shaped notch into the tip of Pip's own LEFT ear: in the front view it is the ear on the viewer's right, in the side view the near ear, in the back view the ear on the viewer's left; the other ear stays whole. 2) Make the scarf's neck wrap solid teal with no stripes; its hanging end keeps exactly three cream bands",
+  "ratio": "3:2",
+  "style": "color",
+  "quality": "print",
+  "size": "2K",
+  "guard": {
+   "bible": {
+    "bibleId": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+    "version": 3,
+    "fingerprint": "44b86d81574d574b"
+   },
+   "pageNumber": 0,
+   "scene": "",
+   "cast": [
+    "pip"
+   ]
+  }
+ },
+ "result": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+}

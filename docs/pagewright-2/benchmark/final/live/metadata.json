@@ -1,0 +1,544 @@
+{
+ "calls": [
+  {
+   "id": "N1-directed",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 3141,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 4431,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1335
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039642,
+   "providerMs": 8822,
+   "promptSha": "556165cb815de617",
+   "error": null,
+   "file": "originals/N1-directed.png",
+   "bytes": 1861888,
+   "sha256": "f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03964,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:51:54.640Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L1-legacy",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 2286,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3576,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 480
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039386,
+   "providerMs": 9029,
+   "promptSha": "50dfaae9568cf414",
+   "error": null,
+   "file": "originals/L1-legacy.png",
+   "bytes": 1896068,
+   "sha256": "99c62ac0778e36f1ec3c6f4bd502045a5293cd47284480d0d9c288740fed1c55",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/99c62ac0778e36f1ec3c6f4bd502045a5293cd47284480d0d9c288740fed1c55.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03939,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:52:11.904Z"
+   }
+  },
+  {
+   "id": "N2-directed",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 3056,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 4346,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1250
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039617,
+   "providerMs": 8438,
+   "promptSha": "43bdde085df868ee",
+   "error": null,
+   "file": "originals/N2-directed.png",
+   "bytes": 1872685,
+   "sha256": "ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03962,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:52:28.595Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L2-legacy",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 2287,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3577,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 481
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039386,
+   "providerMs": 9227,
+   "promptSha": "90305eb1e799f086",
+   "error": null,
+   "file": "originals/L2-legacy.png",
+   "bytes": 1613966,
+   "sha256": "c45457ddef0cda196be5907a9889cb3448d148a031ac4702595110fc6a7fcf0f",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/c45457ddef0cda196be5907a9889cb3448d148a031ac4702595110fc6a7fcf0f.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03939,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:52:46.045Z"
+   }
+  },
+  {
+   "id": "N3-directed",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 2,
+   "sentInputs": 2,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 1962,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3252,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1446
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 516
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039289,
+   "providerMs": 7251,
+   "promptSha": "a50ea7abd2f89a3f",
+   "error": null,
+   "file": "originals/N3-directed.png",
+   "bytes": 1789051,
+   "sha256": "2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03929,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:53:01.592Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L3-legacy",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 2,
+   "sentInputs": 2,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 1046,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 2336,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 530
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 516
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039014,
+   "providerMs": 10150,
+   "promptSha": "c52b0d14614016f8",
+   "error": null,
+   "file": "originals/L3-legacy.png",
+   "bytes": 1762416,
+   "sha256": "49d8cc734ff94eed562c494fd3892a15ec94a00ed9c35dbc5334490e4a897738",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/49d8cc734ff94eed562c494fd3892a15ec94a00ed9c35dbc5334490e4a897738.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03901,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:53:20.045Z"
+   }
+  },
+  {
+   "id": "N4-directed",
+   "attempted": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "16:9",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "16:9"
+   },
+   "usage": {
+    "promptTokenCount": 3088,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 4378,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 1282
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039626,
+   "providerMs": 8511,
+   "promptSha": "25be0228d1a5b6b6",
+   "error": null,
+   "file": "originals/N4-directed.png",
+   "bytes": 1906499,
+   "sha256": "e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e",
+   "measured": "1344x768",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1344,
+    "height": 768,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03963,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T22:53:36.797Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L4-legacy",
+   "attempted": true,
+   "httpStatus": 502,
+   "providerStatus": 429,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "16:9",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "16:9"
+   },
+   "usage": null,
+   "estimatedUsd": null,
+   "providerMs": 348,
+   "promptSha": "42ae9b2487c3cf75",
+   "error": "Resource exhausted. Please try again later. Please refer to https://cloud.google.com/vertex-ai/generative-ai/docs/error-code-429 for more details."
+  },
+  {
+   "id": "N5-directed",
+   "attempted": true,
+   "httpStatus": 502,
+   "providerStatus": 429,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": null,
+   "estimatedUsd": null,
+   "providerMs": 357,
+   "promptSha": "11d65d0d350ca9bf",
+   "error": "Resource exhausted. Please try again later. Please refer to https://cloud.google.com/vertex-ai/generative-ai/docs/error-code-429 for more details."
+  },
+  {
+   "id": "L5-legacy",
+   "attempted": false,
+   "httpStatus": null,
+   "providerStatus": null,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1
+  },
+  {
+   "id": "N6-directed",
+   "attempted": false,
+   "httpStatus": null,
+   "providerStatus": null,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 3
+  },
+  {
+   "id": "L6-legacy",
+   "attempted": false,
+   "httpStatus": null,
+   "providerStatus": null,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 3
+  },
+  {
+   "id": "F2-final",
+   "attempted": false,
+   "httpStatus": null,
+   "providerStatus": null,
+   "model": "gemini-3-pro-image",
+   "ratio": "1:1",
+   "plannedInputs": 2
+  },
+  {
+   "id": "F6-final",
+   "attempted": false,
+   "httpStatus": null,
+   "providerStatus": null,
+   "model": "gemini-3-pro-image",
+   "ratio": "1:1",
+   "plannedInputs": 4
+  }
+ ],
+ "attempted": 9,
+ "images": 7,
+ "estimatedUsd": 0.27596
+}

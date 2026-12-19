@@ -1,0 +1,245 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "trim": "8.5x8.5",
+ "scenes": [
+  {
+   "page": 1,
+   "kind": "establishing",
+   "purpose": "opening",
+   "camera": "high",
+   "composition": "leading-lines",
+   "depth": "deep",
+   "shot": "wide",
+   "layout": "full",
+   "textPlace": "top",
+   "focal": "Bramble Cottage",
+   "geometry": {
+    "ratio": "1:1",
+    "orientation": "square",
+    "safe": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.912
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 0.333
+    },
+    "subjectZone": {
+     "x": 0.044,
+     "y": 0.333,
+     "w": 0.912,
+     "h": 0.623
+    },
+    "focal": {
+     "x": 0.5,
+     "y": 0.645
+    },
+    "fold": null
+   }
+  },
+  {
+   "page": 2,
+   "kind": "portrait",
+   "purpose": "setup",
+   "camera": "eye-level",
+   "composition": "thirds",
+   "depth": "shallow",
+   "shot": "close",
+   "layout": "full",
+   "textPlace": "bottom",
+   "focal": "Pip's face",
+   "geometry": {
+    "ratio": "1:1",
+    "orientation": "square",
+    "safe": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.912
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0.667,
+     "w": 1,
+     "h": 0.333
+    },
+    "subjectZone": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.623
+    },
+    "focal": {
+     "x": 0.5,
+     "y": 0.356
+    },
+    "fold": null
+   }
+  },
+  {
+   "page": 3,
+   "kind": "interaction",
+   "purpose": "problem",
+   "camera": "eye-level",
+   "composition": "symmetrical",
+   "depth": "medium",
+   "shot": "medium",
+   "layout": "full",
+   "textPlace": "top",
+   "focal": "Moss and Pip",
+   "geometry": {
+    "ratio": "1:1",
+    "orientation": "square",
+    "safe": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.912
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 0.333
+    },
+    "subjectZone": {
+     "x": 0.044,
+     "y": 0.333,
+     "w": 0.912,
+     "h": 0.623
+    },
+    "focal": {
+     "x": 0.5,
+     "y": 0.645
+    },
+    "fold": null
+   }
+  },
+  {
+   "page": 4,
+   "kind": "action",
+   "purpose": "turning",
+   "camera": "eye-level",
+   "composition": "diagonal",
+   "depth": "medium",
+   "shot": "medium",
+   "layout": "spread",
+   "textPlace": "left",
+   "focal": "Pip",
+   "geometry": {
+    "ratio": "16:9",
+    "orientation": "landscape",
+    "safe": {
+     "x": 0.022,
+     "y": 0.039,
+     "w": 0.956,
+     "h": 0.922
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0,
+     "w": 0.333,
+     "h": 1
+    },
+    "subjectZone": {
+     "x": 0.333,
+     "y": 0.039,
+     "w": 0.645,
+     "h": 0.922
+    },
+    "focal": {
+     "x": 0.667,
+     "y": 0.5
+    },
+    "fold": {
+     "x": 0.44,
+     "y": 0,
+     "w": 0.12,
+     "h": 1
+    }
+   }
+  },
+  {
+   "page": 5,
+   "kind": "climax",
+   "purpose": "climax",
+   "camera": "eye-level",
+   "composition": "diagonal",
+   "depth": "deep",
+   "shot": "wide",
+   "layout": "full",
+   "textPlace": "top",
+   "focal": "Pip",
+   "geometry": {
+    "ratio": "1:1",
+    "orientation": "square",
+    "safe": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.912
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 0.333
+    },
+    "subjectZone": {
+     "x": 0.044,
+     "y": 0.333,
+     "w": 0.912,
+     "h": 0.623
+    },
+    "focal": {
+     "x": 0.5,
+     "y": 0.645
+    },
+    "fold": null
+   }
+  },
+  {
+   "page": 6,
+   "kind": "closing",
+   "purpose": "closing",
+   "camera": "high",
+   "composition": "frame",
+   "depth": "deep",
+   "shot": "wide",
+   "layout": "full",
+   "textPlace": "top",
+   "focal": "Pip, Moss, Wren together",
+   "geometry": {
+    "ratio": "1:1",
+    "orientation": "square",
+    "safe": {
+     "x": 0.044,
+     "y": 0.044,
+     "w": 0.912,
+     "h": 0.912
+    },
+    "textZone": {
+     "x": 0,
+     "y": 0,
+     "w": 1,
+     "h": 0.333
+    },
+    "subjectZone": {
+     "x": 0.044,
+     "y": 0.333,
+     "w": 0.912,
+     "h": 0.623
+    },
+    "focal": {
+     "x": 0.5,
+     "y": 0.645
+    },
+    "fold": null
+   }
+  }
+ ]
+}

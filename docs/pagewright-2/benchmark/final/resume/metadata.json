@@ -1,0 +1,440 @@
+{
+ "calls": [
+  {
+   "id": "L4-legacy",
+   "attempted": true,
+   "reattempt": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "16:9",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "16:9"
+   },
+   "usage": {
+    "promptTokenCount": 2299,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3589,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 493
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.03939,
+   "upperUsd": 0.045,
+   "providerMs": 8899,
+   "promptSha": "42ae9b2487c3cf75",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/L4-legacy.png",
+   "bytes": 1274556,
+   "sha256": "7d38dc0307159aec3dd01157daa05abe48db97ef9b83e0eacd56b798cea5f191",
+   "measured": "1344x768",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/7d38dc0307159aec3dd01157daa05abe48db97ef9b83e0eacd56b798cea5f191.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1344,
+    "height": 768,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03939,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T23:07:19.296Z"
+   }
+  },
+  {
+   "id": "N5-directed",
+   "attempted": true,
+   "reattempt": true,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 3128,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 4418,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1322
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039638,
+   "upperUsd": 0.045,
+   "providerMs": 9076,
+   "promptSha": "11d65d0d350ca9bf",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/N5-directed.png",
+   "bytes": 1708764,
+   "sha256": "2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03964,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T23:08:28.644Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L5-legacy",
+   "attempted": true,
+   "reattempt": false,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 1,
+   "sentInputs": 1,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 2287,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3577,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 481
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1806
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039386,
+   "upperUsd": 0.045,
+   "providerMs": 9563,
+   "promptSha": "b8fa4ffba69d9577",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/L5-legacy.png",
+   "bytes": 1700477,
+   "sha256": "12f389fe903d666b7dfe7c25f60c01d7096279e89f61ca823ba83acf504ae238",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/12f389fe903d666b7dfe7c25f60c01d7096279e89f61ca823ba83acf504ae238.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.03939,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T23:09:38.482Z"
+   }
+  },
+  {
+   "id": "N6-directed",
+   "attempted": true,
+   "reattempt": false,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 3,
+   "sentInputs": 3,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 2335,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 3625,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 774
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 1561
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.0394,
+   "upperUsd": 0.045,
+   "providerMs": 8898,
+   "promptSha": "5edd80865090ef6c",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/N6-directed.png",
+   "bytes": 2084337,
+   "sha256": "85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.0394,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+    ],
+    "createdAt": "2026-12-18T23:10:47.757Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "L6-legacy",
+   "attempted": true,
+   "reattempt": false,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-2.5-flash-image",
+   "ratio": "1:1",
+   "plannedInputs": 3,
+   "sentInputs": 3,
+   "imageConfig": {
+    "aspectRatio": "1:1"
+   },
+   "usage": {
+    "promptTokenCount": 1317,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 2607,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 543
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 774
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "estimatedUsd": 0.039095,
+   "upperUsd": 0.045,
+   "providerMs": 13546,
+   "promptSha": "bcd03e299b7e22ee",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/L6-legacy.png",
+   "bytes": 1682705,
+   "sha256": "a6c50816b772d43cc11f8087f385bf08c79dcd91122cf0ff954b01a187b38b1d",
+   "measured": "1024x1024",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a6c50816b772d43cc11f8087f385bf08c79dcd91122cf0ff954b01a187b38b1d.png",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-2.5-flash-image",
+    "width": 1024,
+    "height": 1024,
+    "requestedQuality": "draft",
+    "deliveredSize": "1K",
+    "costUsd": 0.0391,
+    "promptVersion": "pb-2026.12.1",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+    ],
+    "createdAt": "2026-12-18T23:12:01.622Z"
+   }
+  },
+  {
+   "id": "F2-final",
+   "attempted": true,
+   "reattempt": false,
+   "httpStatus": 200,
+   "providerStatus": 200,
+   "model": "gemini-3-pro-image",
+   "ratio": "1:1",
+   "plannedInputs": 2,
+   "sentInputs": 2,
+   "imageConfig": {
+    "aspectRatio": "1:1",
+    "imageSize": "4K"
+   },
+   "usage": {
+    "promptTokenCount": 2215,
+    "candidatesTokenCount": 2000,
+    "totalTokenCount": 4460,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1095
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 2000
+     }
+    ],
+    "thoughtsTokenCount": 245
+   },
+   "estimatedUsd": 0.24737,
+   "upperUsd": 0.3,
+   "providerMs": 51583,
+   "promptSha": "124a56d3fdfdc369",
+   "retryAfter": null,
+   "error": null,
+   "file": "originals/F2-final.png",
+   "bytes": 25233468,
+   "sha256": "ac336d9286abfa3afbfae71cfe8866e29bcd836fbd77582024e250c3363b9daa",
+   "measured": "4096x4096",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/499d8bdb135618919ea3f00f238ce40ed932a28cebec6acb1076dcdfb99986c3.jpg",
+   "meta": {
+    "provider": "google",
+    "model": "gemini-3-pro-image",
+    "width": 4096,
+    "height": 4096,
+    "requestedQuality": "print",
+    "requestedSize": "4K",
+    "deliveredSize": "4K",
+    "costUsd": 0.24737,
+    "promptVersion": "pb-direction-2026.12.2",
+    "referenceIds": [
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c.png",
+     "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+    ],
+    "createdAt": "2026-12-18T23:13:53.618Z",
+    "bible": {
+     "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+     "version": 4,
+     "fingerprint": "f025e27443f7c059"
+    },
+    "missingReferences": [],
+    "droppedReferences": [],
+    "direction": {
+     "id": "43e1512e-d7be-49c7-bb70-11ab60905821",
+     "version": 2,
+     "fingerprint": "fbf2ea443e548ddc"
+    }
+   }
+  },
+  {
+   "id": "F6-final",
+   "attempted": true,
+   "reattempt": false,
+   "httpStatus": 502,
+   "providerStatus": 504,
+   "model": "gemini-3-pro-image",
+   "ratio": "1:1",
+   "plannedInputs": 4,
+   "sentInputs": 4,
+   "imageConfig": {
+    "aspectRatio": "1:1",
+    "imageSize": "4K"
+   },
+   "usage": null,
+   "estimatedUsd": null,
+   "upperUsd": 0.3,
+   "providerMs": 183208,
+   "promptSha": "cd8b3acb25a6296f",
+   "retryAfter": null,
+   "error": "Deadline expired before operation could complete."
+  }
+ ],
+ "attempted": 7,
+ "images": 6,
+ "estimatedUsd": 0.444279,
+ "failedCountedAtUpperUsd": 0.3
+}

@@ -1,0 +1,333 @@
+{
+ "calls": [
+  {
+   "id": "N1-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 1,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L1-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 1,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "N2-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 2,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L2-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 2,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "N3-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 3,
+   "cast": [
+    "moss",
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 2,
+   "references": [
+    "moss: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L3-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 3,
+   "cast": [
+    "moss",
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 2,
+   "references": [
+    "moss: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "N4-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 4,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "16:9",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L4-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 4,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "16:9",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "N5-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 5,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L5-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 5,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 1,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "N6-directed",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "new",
+   "scene": 6,
+   "cast": [
+    "pip",
+    "moss",
+    "wren"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 3,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+    "moss: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+    "wren: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.045
+  },
+  {
+   "id": "L6-legacy",
+   "model": "gemini-2.5-flash-image",
+   "kind": "page",
+   "arm": "legacy",
+   "scene": 6,
+   "cast": [
+    "pip",
+    "moss",
+    "wren"
+   ],
+   "ratio": "1:1",
+   "size": "~1K (Flash: no size parameter)",
+   "quality": "draft",
+   "inputs": 3,
+   "references": [
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+    "moss: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+    "wren: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+   ],
+   "bible": null,
+   "storyboard": null,
+   "upperUsd": 0.045
+  },
+  {
+   "id": "F2-final",
+   "model": "gemini-3-pro-image",
+   "kind": "final",
+   "arm": "new",
+   "scene": 2,
+   "cast": [
+    "pip"
+   ],
+   "ratio": "1:1",
+   "size": "4K (Pro, imageSize)",
+   "quality": "print",
+   "inputs": 2,
+   "references": [
+    "draft N2",
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.3
+  },
+  {
+   "id": "F6-final",
+   "model": "gemini-3-pro-image",
+   "kind": "final",
+   "arm": "new",
+   "scene": 6,
+   "cast": [
+    "pip",
+    "moss",
+    "wren"
+   ],
+   "ratio": "1:1",
+   "size": "4K (Pro, imageSize)",
+   "quality": "print",
+   "inputs": 4,
+   "references": [
+    "draft N6",
+    "pip: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+    "moss: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+    "wren: book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+   ],
+   "bible": "v4",
+   "storyboard": "v2",
+   "upperUsd": 0.3
+  }
+ ],
+ "plannedUpperUsd": 1.14,
+ "earlierEstimatedUsd": 0.334899,
+ "newCapUsd": 1.5,
+ "totalCapUsd": 3,
+ "references": [
+  {
+   "id": "pip",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/3597e44c43040dcec7b475c9022d4b3dead3021210f353350c502462fa5c8192.png",
+   "bytes": 5653603,
+   "sha16": "3597e44c43040dce",
+   "contentAddressed": true,
+   "approved": true
+  },
+  {
+   "id": "moss",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png",
+   "bytes": 1572585,
+   "sha16": "e2ea5f9669ddcf9a",
+   "contentAddressed": true,
+   "approved": true
+  },
+  {
+   "id": "wren",
+   "asset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png",
+   "bytes": 1444625,
+   "sha16": "a9670bb99affb6e6",
+   "contentAddressed": true,
+   "approved": true
+  }
+ ],
+ "storyboardScenesIdenticalToOriginal": true
+}

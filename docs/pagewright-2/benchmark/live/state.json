@@ -1,0 +1,519 @@
+{
+ "run": "lbmxthbrpb",
+ "user": "alice",
+ "bible": {
+  "bibleId": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+  "version": 1,
+  "fingerprint": "b07e08d9ee634884",
+  "content": {
+   "schema": 1,
+   "name": "Pip's Woodland (live benchmark)",
+   "identity": {
+    "style": null,
+    "medium": "",
+    "palette": "",
+    "colorRules": [
+     "Pip's scarf is always teal with three cream stripes",
+     "night scenes stay blue-violet, never black"
+    ],
+    "lighting": "",
+    "texture": "",
+    "composition": [
+     "clear silhouettes",
+     "one focal point"
+    ],
+    "atmosphere": "cosy and safe",
+    "lineWeight": "",
+    "detailLevel": "",
+    "must": [
+     "friendly expressions"
+    ],
+    "avoid": [
+     "sharp teeth",
+     "scary shadows"
+    ],
+    "negativeSpace": "leave calm sky or ground for the words",
+    "typography": "keep the top quarter calm for the title"
+   },
+   "characters": [
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "hero",
+     "kind": "small red fox",
+     "age": "young",
+     "proportions": "big head, short legs, bushy tail as long as the body",
+     "face": "white muzzle, round black eyes, one ear with a notch",
+     "surface": "orange-red fur, white tail tip",
+     "clothing": "a teal knitted scarf with three cream stripes",
+     "accessories": "",
+     "colors": [
+      "orange-red",
+      "teal",
+      "cream"
+     ],
+     "personality": "curious, brave, a little clumsy",
+     "expressions": "wide-eyed wonder, big grin",
+     "fixed": [
+      "the notched left ear",
+      "the striped teal scarf"
+     ],
+     "mayVary": [
+      "scarf blowing in the wind"
+     ],
+     "references": []
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "role": "friend",
+     "kind": "round hedgehog",
+     "age": "older",
+     "proportions": "round as a ball, tiny feet",
+     "face": "pointed nose, round spectacles",
+     "surface": "brown spines with lighter tips",
+     "clothing": "a yellow raincoat",
+     "accessories": "a tiny satchel",
+     "colors": [
+      "brown",
+      "yellow"
+     ],
+     "personality": "calm, wise",
+     "expressions": "warm smile",
+     "fixed": [
+      "the round spectacles"
+     ],
+     "mayVary": [
+      "raincoat hood up or down"
+     ],
+     "references": []
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "neighbour",
+     "kind": "small brown bird",
+     "age": "",
+     "proportions": "",
+     "face": "",
+     "surface": "",
+     "clothing": "",
+     "accessories": "",
+     "colors": [
+      "brown"
+     ],
+     "personality": "",
+     "expressions": "",
+     "fixed": [],
+     "mayVary": [],
+     "references": []
+    }
+   ],
+   "locations": [
+    {
+     "id": "cottage",
+     "name": "Bramble Cottage",
+     "description": "a crooked woodland cottage built into the roots of an old oak",
+     "architecture": "round green door, thatched roof, chimney of river stones",
+     "landscape": "ferns and toadstools around the roots",
+     "landmarks": [
+      "a crooked mailbox shaped like an acorn"
+     ],
+     "colors": [
+      "moss green door",
+      "golden thatch"
+     ],
+     "details": [
+      "the acorn mailbox",
+      "smoke from the chimney"
+     ],
+     "mayVary": [
+      "time of day",
+      "weather",
+      "season"
+     ],
+     "tags": [
+      "cottage",
+      "home"
+     ],
+     "references": []
+    },
+    {
+     "id": "meadow",
+     "name": "Buttercup Meadow",
+     "description": "a wide meadow of buttercups sloping to a creek",
+     "architecture": "",
+     "landscape": "",
+     "landmarks": [],
+     "colors": [],
+     "details": [],
+     "mayVary": [
+      "time of day",
+      "weather"
+     ],
+     "tags": [
+      "meadow",
+      "field"
+     ],
+     "references": []
+    },
+    {
+     "id": "creek",
+     "name": "Pebble Creek",
+     "description": "a shallow creek with stepping stones",
+     "architecture": "",
+     "landscape": "",
+     "landmarks": [],
+     "colors": [],
+     "details": [],
+     "mayVary": [],
+     "tags": [
+      "creek",
+      "stream"
+     ],
+     "references": []
+    }
+   ],
+   "props": [
+    {
+     "id": "lantern",
+     "name": "Glow Lantern",
+     "kind": "magical",
+     "description": "a small brass lantern with a round glass belly and a curled handle",
+     "colors": [
+      "brass",
+      "warm amber glow when lit"
+     ],
+     "mayVary": [
+      "lit or unlit"
+     ],
+     "tags": [
+      "lantern"
+     ],
+     "references": []
+    },
+    {
+     "id": "kite",
+     "name": "Red Kite",
+     "kind": "toy",
+     "description": "a diamond kite with a ribbon tail",
+     "colors": [],
+     "mayVary": [],
+     "tags": [
+      "kite"
+     ],
+     "references": []
+    }
+   ],
+   "continuity": {
+    "identity": true,
+    "proportions": true,
+    "costume": true,
+    "style": true,
+    "environment": true,
+    "rules": [
+     "Pip is always smaller than Moss"
+    ],
+    "exceptions": [
+     {
+      "id": "muddy",
+      "pages": [
+       3
+      ],
+      "entityId": "pip",
+      "note": "Pip's paws are muddy after the creek",
+      "approved": true
+     },
+     {
+      "id": "no-scarf",
+      "pages": [
+       5
+      ],
+      "entityId": "pip",
+      "note": "Pip without the scarf",
+      "approved": false
+     }
+    ],
+    "states": [
+     {
+      "id": "lantern-lit",
+      "entityId": "lantern",
+      "fromPage": 4,
+      "state": "lit, glowing warm amber",
+      "approved": true
+     }
+    ]
+   }
+  }
+ },
+ "session": "43e1512e-d7be-49c7-bb70-11ab60905821",
+ "storyboard": {
+  "version": 1,
+  "fingerprint": "9f98c1aaa27c3d26",
+  "content": {
+   "schema": 1,
+   "category": "picture-book",
+   "trim": "8.5x8.5",
+   "bible": {
+    "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+    "version": 1,
+    "fingerprint": "b07e08d9ee634884"
+   },
+   "scenes": [
+    {
+     "page": 1,
+     "purpose": "opening",
+     "kind": "establishing",
+     "summary": "Morning at Bramble Cottage: Pip steps out of the round green door into the ferns, the woods glowing beyond",
+     "tone": "warm and inviting",
+     "characters": [
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": ""
+      }
+     ],
+     "interaction": "",
+     "location": "cottage",
+     "props": [],
+     "variations": [],
+     "time": "morning",
+     "weather": "",
+     "camera": "high",
+     "composition": "leading-lines",
+     "focal": "Bramble Cottage",
+     "foreground": "soft framing elements at the edges",
+     "middleground": "Pip",
+     "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+     "lighting": "fresh, clear morning light",
+     "depth": "deep",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "wide",
+      "layout": "full",
+      "textPlace": "top"
+     }
+    },
+    {
+     "page": 2,
+     "purpose": "setup",
+     "kind": "portrait",
+     "summary": "Pip's eyes fill with tears as Pip holds the Glow Lantern, its glass dark and cold",
+     "tone": "tearful",
+     "characters": [
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": "tearful, a little sad"
+      }
+     ],
+     "interaction": "",
+     "location": null,
+     "props": [
+      "lantern"
+     ],
+     "variations": [],
+     "time": "",
+     "weather": "",
+     "camera": "eye-level",
+     "composition": "thirds",
+     "focal": "Pip's face",
+     "foreground": "",
+     "middleground": "Pip",
+     "background": "",
+     "lighting": "",
+     "depth": "shallow",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "close",
+      "layout": "full",
+      "textPlace": "bottom"
+     }
+    },
+    {
+     "page": 3,
+     "purpose": "problem",
+     "kind": "interaction",
+     "summary": "Beside Bramble Cottage Moss hands Pip a box of matches and they share a warm hug",
+     "tone": "uneasy, wondering what to do",
+     "characters": [
+      {
+       "id": "moss",
+       "pose": "",
+       "expression": ""
+      },
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": ""
+      }
+     ],
+     "interaction": "they face each other; their gestures connect them",
+     "location": "cottage",
+     "props": [],
+     "variations": [
+      "muddy"
+     ],
+     "time": "",
+     "weather": "",
+     "camera": "eye-level",
+     "composition": "symmetrical",
+     "focal": "Moss and Pip",
+     "foreground": "",
+     "middleground": "Moss, Pip",
+     "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+     "lighting": "",
+     "depth": "medium",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "medium",
+      "layout": "full",
+      "textPlace": "top"
+     }
+    },
+    {
+     "page": 4,
+     "purpose": "turning",
+     "kind": "action",
+     "summary": "Pip leaps across the stepping stones of Pebble Creek, the Glow Lantern swinging in one paw",
+     "tone": "tense but safe",
+     "characters": [
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": ""
+      }
+     ],
+     "interaction": "",
+     "location": "creek",
+     "props": [
+      "lantern"
+     ],
+     "variations": [
+      "lantern-lit"
+     ],
+     "time": "",
+     "weather": "",
+     "camera": "eye-level",
+     "composition": "diagonal",
+     "focal": "Pip",
+     "foreground": "",
+     "middleground": "Pip",
+     "background": "Pebble Creek",
+     "lighting": "",
+     "depth": "medium",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "medium",
+      "layout": "spread",
+      "textPlace": "left"
+     }
+    },
+    {
+     "page": 5,
+     "purpose": "climax",
+     "kind": "climax",
+     "summary": "At dusk on the hill above Buttercup Meadow, Pip lifts the Glow Lantern high and lost fireflies follow its light",
+     "tone": "thrilling and triumphant",
+     "characters": [
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": ""
+      }
+     ],
+     "interaction": "",
+     "location": "meadow",
+     "props": [
+      "lantern"
+     ],
+     "variations": [
+      "lantern-lit"
+     ],
+     "time": "dusk",
+     "weather": "",
+     "camera": "eye-level",
+     "composition": "diagonal",
+     "focal": "Pip",
+     "foreground": "",
+     "middleground": "Pip",
+     "background": "Buttercup Meadow",
+     "lighting": "a warm, low sunset glow with soft blue shadows",
+     "depth": "deep",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "wide",
+      "layout": "full",
+      "textPlace": "top"
+     }
+    },
+    {
+     "page": 6,
+     "purpose": "closing",
+     "kind": "closing",
+     "summary": "At night inside Bramble Cottage, Pip and Moss and Wren share soup by the Glow Lantern, sleepy and warm",
+     "tone": "peaceful and cosy",
+     "characters": [
+      {
+       "id": "pip",
+       "pose": "",
+       "expression": ""
+      },
+      {
+       "id": "moss",
+       "pose": "",
+       "expression": ""
+      },
+      {
+       "id": "wren",
+       "pose": "",
+       "expression": ""
+      }
+     ],
+     "interaction": "",
+     "location": "cottage",
+     "props": [
+      "lantern"
+     ],
+     "variations": [
+      "lantern-lit"
+     ],
+     "time": "night",
+     "weather": "",
+     "camera": "high",
+     "composition": "frame",
+     "focal": "Pip, Moss, Wren together",
+     "foreground": "soft framing elements at the edges",
+     "middleground": "Pip, Moss, Wren",
+     "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+     "lighting": "cool, gentle moonlight with warm pools of lamplight",
+     "depth": "deep",
+     "restrictions": [],
+     "repeatOk": false,
+     "status": "approved",
+     "frame": {
+      "shot": "wide",
+      "layout": "full",
+      "textPlace": "top"
+     }
+    }
+   ]
+  }
+ },
+ "sheets": {
+  "pip": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/0c677a20e94c764a5f96eccdb69f7ce795a3f2d6cd6b7f5cd345fe49f9ba642a.png",
+  "moss": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/53bf1d8b2a993e42f409a83daf04b1bc9c96a8f0784f51bec4e56d6a0d8f180d.png",
+  "wren": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png"
+ },
+ "drafts": {}
+}

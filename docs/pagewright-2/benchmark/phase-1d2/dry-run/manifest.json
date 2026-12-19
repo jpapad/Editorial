@@ -1,0 +1,78 @@
+{
+ "phase": "1D.2 dry run (no network)",
+ "route": "POST /api/edit-picture (ledgered, jobKey)",
+ "request": {
+  "jobKey": "<run>p:edit:pip:0",
+  "imageAsset": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/f167d4a73a8e3e2812b609d8cfa00cfda807e34197be2232a449e9970d175790.png",
+  "instruction": "correct only two details of the fox Pip, in all three views. 1) Cut a small, clearly visible V-shaped notch into the tip of Pip's own LEFT ear: in the front view it is the ear on the viewer's right, in the side view the near ear, in the back view the ear on the viewer's left; the other ear stays whole. 2) Make the scarf's neck wrap solid teal with no stripes; its hanging end keeps exactly three cream bands",
+  "ratio": "3:2",
+  "style": "color",
+  "quality": "print",
+  "size": "2K",
+  "guard": {
+   "bible": "46bbcd3e-f02e-455a-b71b-36a516a90b91 v3 (next approval)",
+   "pageNumber": 0,
+   "scene": "",
+   "cast": [
+    "pip"
+   ]
+  }
+ },
+ "bible": {
+  "v2": {
+   "version": 2,
+   "fingerprint": "719f082e8dc88a00",
+   "recomputed": "719f082e8dc88a00"
+  },
+  "v3": {
+   "fingerprint": "44b86d81574d574b",
+   "refinement": {
+    "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+    "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly three cream bands",
+    "fixed": [
+     "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+     "the teal scarf: solid teal neck wrap, exactly three cream bands on the hanging end, no other stripes"
+    ],
+    "scarfRule": "Pip's scarf is teal: the neck wrap is solid teal with no stripes, and the hanging end has exactly three cream bands"
+   }
+  }
+ },
+ "provider": {
+  "host": "aiplatform.googleapis.com",
+  "model": "gemini-3-pro-image",
+  "method": "generateContent",
+  "responseModalities": [
+   "IMAGE"
+  ],
+  "imageConfig": {
+   "aspectRatio": "3:2",
+   "imageSize": "2K"
+  },
+  "inputPictures": 1,
+  "inputPicture": "R1b-sheet-pip.png (sha-256 f167d4a73a8e3e28…, 1248×832)"
+ },
+ "keepLines": [
+  "Apart from the requested change, keep this book's approved look exactly: [pip] Pip (hero): small red fox, age young; proportions: big head, short legs, bushy tail as long as the body; face: white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left); fur/hair/skin: orange-red fur, white tail tip; wears a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly three cream bands; colors: orange-red, teal, cream. never changes: the small V-shaped notch at the tip of the left ear (the character's own left ear only); the teal scarf: solid teal neck wrap, exactly three cream bands on the hanging end, no other stripes. may vary: scarf blowing in the wind. personality: curious, brave, a little clumsy. expressions: wide-eyed wonder, big grin | Rule for [pip] Pip: Pip's scarf is teal: the neck wrap is solid teal with no stripes, and the hanging end has exactly three cream bands.",
+  "Keep the composition, framing, positions and the calm empty area for the words as they are."
+ ],
+ "promptChars": 1820,
+ "cost": {
+  "imageOut": {
+   "tokens": 1120,
+   "usd": 0.1344
+  },
+  "inputUpper": {
+   "tokens": 2060,
+   "usd": 0.00412,
+   "note": "one input picture (560 tokens) + prompt text (≤ 1,500 tokens)"
+  },
+  "thinkingUpper": {
+   "tokens": 2000,
+   "usd": 0.024
+  },
+  "upperUsd": 0.1625,
+  "gateUpperUsd": 0.17,
+  "expectedUsd": 0.1375,
+  "capUsd": 0.2
+ }
+}

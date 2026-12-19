@@ -1,0 +1,211 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "scenes": [
+  {
+   "page": 1,
+   "references": [
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/9b8d90b82219…",
+     "entityId": "cottage",
+     "label": "front view"
+    },
+    {
+     "asset": "book-images/<user>/f0d0c4b25b1b…",
+     "entityId": "cottage",
+     "label": "night"
+    }
+   ],
+   "missing": [],
+   "dropped": []
+  },
+  {
+   "page": 2,
+   "references": [
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/c5220b3c4266…",
+     "entityId": "lantern",
+     "label": "unlit"
+    }
+   ],
+   "missing": [],
+   "dropped": []
+  },
+  {
+   "page": 3,
+   "references": [
+    {
+     "asset": "book-images/<user>/e69d7d7dde4e…",
+     "entityId": "moss",
+     "label": "turnaround"
+    },
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/9b8d90b82219…",
+     "entityId": "cottage",
+     "label": "front view"
+    },
+    {
+     "asset": "book-images/<user>/f0d0c4b25b1b…",
+     "entityId": "cottage",
+     "label": "night"
+    }
+   ],
+   "missing": [],
+   "dropped": []
+  },
+  {
+   "page": 4,
+   "references": [
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/c5220b3c4266…",
+     "entityId": "lantern",
+     "label": "unlit"
+    }
+   ],
+   "missing": [],
+   "dropped": []
+  },
+  {
+   "page": 5,
+   "references": [
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/6d02f7d61e02…",
+     "entityId": "meadow",
+     "label": "wide"
+    },
+    {
+     "asset": "book-images/<user>/c5220b3c4266…",
+     "entityId": "lantern",
+     "label": "unlit"
+    }
+   ],
+   "missing": [],
+   "dropped": []
+  },
+  {
+   "page": 6,
+   "references": [
+    {
+     "asset": "book-images/<user>/b3db28cb0045…",
+     "entityId": "pip",
+     "label": "sheet"
+    },
+    {
+     "asset": "book-images/<user>/3dd14d6117ce…",
+     "entityId": "pip",
+     "label": "scarf close-up"
+    },
+    {
+     "asset": "book-images/<user>/e69d7d7dde4e…",
+     "entityId": "moss",
+     "label": "turnaround"
+    },
+    {
+     "asset": "book-images/<user>/9b8d90b82219…",
+     "entityId": "cottage",
+     "label": "front view"
+    },
+    {
+     "asset": "book-images/<user>/c5220b3c4266…",
+     "entityId": "lantern",
+     "label": "unlit"
+    }
+   ],
+   "missing": [
+    {
+     "entityId": "wren",
+     "reason": "none"
+    }
+   ],
+   "dropped": [
+    {
+     "asset": "book-images/<user>/f0d0c4b25b1b…",
+     "entityId": "cottage"
+    }
+   ]
+  }
+ ],
+ "final6": {
+  "references": [
+   {
+    "asset": "book-images/<user>/b3db28cb0045…",
+    "entityId": "pip",
+    "label": "sheet"
+   },
+   {
+    "asset": "book-images/<user>/3dd14d6117ce…",
+    "entityId": "pip",
+    "label": "scarf close-up"
+   },
+   {
+    "asset": "book-images/<user>/e69d7d7dde4e…",
+    "entityId": "moss",
+    "label": "turnaround"
+   },
+   {
+    "asset": "book-images/<user>/9b8d90b82219…",
+    "entityId": "cottage",
+    "label": "front view"
+   },
+   {
+    "asset": "book-images/<user>/f0d0c4b25b1b…",
+    "entityId": "cottage",
+    "label": "night"
+   },
+   {
+    "asset": "book-images/<user>/c5220b3c4266…",
+    "entityId": "lantern",
+    "label": "unlit"
+   }
+  ]
+ }
+}

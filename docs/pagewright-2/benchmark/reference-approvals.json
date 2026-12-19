@@ -1,0 +1,111 @@
+{
+ "benchmark": "Pagewright 2.0 live visual benchmark (run lbmxthbrpb, staging only)",
+ "bible": {
+  "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+  "versions": [
+   {
+    "version": 1,
+    "fingerprint": "b07e08d9ee634884",
+    "note": "original run; rules unowned (the 1D.1 defect)"
+   },
+   {
+    "version": 2,
+    "fingerprint": "719f082e8dc88a00",
+    "note": "Phase 1D.1: rules owned by entity id; no identity change"
+   },
+   {
+    "version": 3,
+    "fingerprint": "44b86d81574d574b",
+    "note": "Phase 1D.2: Pip-only refinement approved by the owner (V-notch at the tip of the anatomical left ear; solid teal neck wrap; exactly three cream bands on the hanging end). Moss, Wren and everything else byte-identical to v2"
+   },
+   {
+    "version": 4,
+    "fingerprint": "f025e27443f7c059",
+    "note": "FINAL benchmark identity. Owner-approved artistic design revision of Pip's scarf only: exactly two cream bands on the hanging end, no fringe, solid teal neck wrap; the left-ear notch unchanged. Not a retroactive pass of v3's three-band specification (R1c failed that: 2 bands). v3 is kept."
+   }
+  ]
+ },
+ "references": [
+  {
+   "character": "moss",
+   "file": "phase-1d1/live/originals/R2b-sheet-moss.png",
+   "sha256_16": "e2ea5f9669ddcf9a",
+   "size": "1248x832",
+   "status": "approved",
+   "scope": "current benchmark",
+   "decidedBy": "owner (human visual review of comparison-contact-sheet.png)",
+   "concerns": [
+    "satchel strap not shown in the rear view (minor continuity)"
+   ]
+  },
+  {
+   "character": "wren",
+   "file": "live/originals/R3-sheet-wren.png",
+   "sha256_16": "a9670bb99affb6e6",
+   "size": "1248x832",
+   "status": "approved",
+   "scope": "current benchmark",
+   "decidedBy": "owner (human visual review of comparison-contact-sheet.png)",
+   "concerns": []
+  },
+  {
+   "character": "pip",
+   "file": "phase-1d1/live/originals/R1b-sheet-pip.png",
+   "sha256_16": "f167d4a73a8e3e28",
+   "size": "1248x832",
+   "status": "superseded",
+   "scope": "source design for R1c; not a reference",
+   "decidedBy": "owner",
+   "concerns": [
+    "no ear notch",
+    "striped neck wrap"
+   ]
+  },
+  {
+   "character": "pip",
+   "file": "phase-1d2/live/originals/R1c-edit-pip.png",
+   "sha256_16": "3597e44c43040dce",
+   "size": "2528x1696",
+   "status": "approved",
+   "scope": "current benchmark, canonical Pip reference under Bible v4 (design refinement)",
+   "decidedBy": "owner (human visual review of pip-comparison-contact-sheet.png)",
+   "concerns": [
+    "measured against v3 it FAILED the three-band specification (2 bands) and lost the fringe; the owner adopted that design as v4 rather than regenerating",
+    "aspect 1.4906:1 vs 1.5:1"
+   ]
+  },
+  {
+   "character": "pip",
+   "file": "live/originals/R1-sheet-pip.png",
+   "sha256_16": "0c677a20e94c764a",
+   "size": "1248x832",
+   "status": "rejected",
+   "scope": "original run",
+   "decidedBy": "reference gate + owner",
+   "concerns": [
+    "no ear notch",
+    "many stripes"
+   ]
+  },
+  {
+   "character": "moss",
+   "file": "live/originals/R2-sheet-moss.png",
+   "sha256_16": "53bf1d8b2a993e42",
+   "size": "1248x832",
+   "status": "rejected",
+   "scope": "original run",
+   "decidedBy": "reference gate + owner",
+   "concerns": [
+    "wears Pip's scarf",
+    "spectacles missing in view 3"
+   ]
+  }
+ ],
+ "finalReferences": {
+  "pip": "phase-1d2/live/originals/R1c-edit-pip.png",
+  "moss": "phase-1d1/live/originals/R2b-sheet-moss.png",
+  "wren": "live/originals/R3-sheet-wren.png",
+  "bibleVersion": 4,
+  "decided": "2026-12-19"
+ }
+}
