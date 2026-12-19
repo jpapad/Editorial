@@ -305,5 +305,195 @@ check(await fails(alice, "insert into public.book_series (name, look) values ('x
 await as(bob, "delete from public.book_series");
 check((await as(alice, "select count(*)::int n from public.book_series"))[0].n === 1, "others can't delete it");
 
+// Unfinished picture books (sql/17): only ever the owner's.
+await as(alice, `insert into public.picture_book_sessions (title, state) values ('Η Λένα', '{"v":1,"step":"story"}')`);
+check((await as(alice, "select user_id = auth.uid() mine, status from public.picture_book_sessions"))[0]?.mine === true && (await as(alice, "select status from public.picture_book_sessions"))[0].status === "active", "a session is saved as the user's own, active");
+check((await as(bob, "select count(*)::int n from public.picture_book_sessions"))[0].n === 0, "others don't see it");
+check(await fails(bob, `insert into public.picture_book_sessions (user_id, title) values ('${alice}', 'forged')`), "can't start a session as someone else");
+check(await fails(alice, "insert into public.picture_book_sessions (title, state) values ('x', '[]')") && await fails(alice, "insert into public.picture_book_sessions (title, status) values ('x', 'published')"), "a session's state is an object, its status one of three");
+await as(bob, "update public.picture_book_sessions set status = 'cancelled'");
+check((await as(alice, "select status from public.picture_book_sessions"))[0].status === "active", "others can't close it");
+check(await fails(alice, `insert into public.picture_book_sessions (title, state) values ('big', jsonb_build_object('x', repeat('a', 600000)))`), "a session can't hold pictures (its state stays small)");
+
+// The picture-job ledger (sql/17): one row per user and key, only the owner's.
+await as(alice, "insert into public.ai_image_jobs (job_key, status) values ('s:page:p0:0', 'running')");
+check(await fails(alice, "insert into public.ai_image_jobs (job_key, status) values ('s:page:p0:0', 'running')"), "a key is claimed once (a second claim fails)");
+await as(bob, "insert into public.ai_image_jobs (job_key, status) values ('s:page:p0:0', 'running')");
+check((await as(bob, "select count(*)::int n from public.ai_image_jobs"))[0].n === 1, "the same key in another account is a separate job");
+await as(bob, "update public.ai_image_jobs set status = 'done', result = '{\"asset\":{}}'");
+check((await as(alice, "select status from public.ai_image_jobs"))[0].status === "running", "others can't mark your job done");
+check(await fails(alice, "update public.ai_image_jobs set status = 'paid'") && await fails(alice, `insert into public.ai_image_jobs (user_id, job_key, status) values ('${bob}', 'x', 'done')`), "only the three statuses, and never as someone else");
+
+// ---- ledger: the request a key was claimed for (phase 1A.1)
+await as(alice, "update public.ai_image_jobs set request_hash = 'abc123'");
+check((await as(alice, "select request_hash from public.ai_image_jobs"))[0].request_hash === "abc123", "a job remembers the request it was claimed for");
+
+// ---- 18: style library
+await as(alice, `insert into public.user_styles (id, name, style) values ('custom-abcd1234', 'Θάλασσα', '{"masterPrompt":"soft sea light"}')`);
+check((await as(alice, "select version, user_id = auth.uid() mine from public.user_styles"))[0]?.mine === true, "a style is saved as the user's own");
+check((await as(bob, "select count(*)::int n from public.user_styles"))[0].n === 0, "others don't see your styles");
+check(await fails(bob, `insert into public.user_styles (user_id, id, name, style) values ('${alice}', 'custom-zzzz1111', 'x', '{}')`), "can't save a style as someone else");
+await as(bob, "update public.user_styles set name = 'stolen'");
+await as(bob, "delete from public.user_styles");
+check((await as(alice, "select name from public.user_styles"))[0]?.name === "Θάλασσα", "others can't change or delete your style");
+await as(alice, "update public.user_styles set version = version + 1, style = '{\"masterPrompt\":\"warmer\"}'");
+check((await as(alice, "select version from public.user_styles"))[0].version === 2, "saving again bumps the version");
+check(await fails(alice, "insert into public.user_styles (id, name, style) values ('magical-watercolor', 'x', '{}')"), "a user's style can't take a library preset's id");
+check(await fails(alice, "insert into public.user_styles (id, name, style) values ('custom-big00001', 'x', '[]')") && await fails(alice, `insert into public.user_styles (id, name, style) values ('custom-big00002', 'x', jsonb_build_object('x', repeat('a', 20000)))`), "a style is a small object");
+check(await fails(alice, "insert into public.user_styles (id, name, style) values ('custom-noname01', '', '{}')"), "a style has a name");
+await as(alice, "insert into public.style_favorites (style_id) values ('paper-craft')");
+check(await fails(alice, "insert into public.style_favorites (style_id) values ('paper-craft')"), "a style is a favorite once");
+check((await as(bob, "select count(*)::int n from public.style_favorites"))[0].n === 0, "others don't see your favorites");
+check(await fails(bob, `insert into public.style_favorites (user_id, style_id) values ('${alice}', 'clay-illustration')`), "can't star for someone else");
+await as(bob, "delete from public.style_favorites");
+check((await as(alice, "select count(*)::int n from public.style_favorites"))[0].n === 1, "others can't remove your favorites");
+
+// sql/19: Visual Style Bibles — a draft plus immutable approved versions.
+const fp = "0123456789abcdef";
+const [{ id: bible }] = await as(alice, `insert into public.visual_bibles (name, draft) values ('Fox Bible', '{"name":"Fox Bible","characters":[{"id":"fenn","name":"Fenn"}]}') returning id`);
+check((await as(alice, "select user_id = auth.uid() mine, latest_version v from public.visual_bibles"))[0]?.mine === true, "a Visual Bible is saved as the user's own, with no version yet");
+check((await as(bob, "select count(*)::int n from public.visual_bibles"))[0].n === 0, "others don't see your Visual Bibles");
+check(await fails(bob, `insert into public.visual_bibles (user_id, name) values ('${alice}', 'forged')`), "can't create a Visual Bible as someone else");
+check(await fails(alice, "insert into public.visual_bibles (name, draft) values ('x', '[]')") && await fails(alice, `insert into public.visual_bibles (name, draft) values ('x', jsonb_build_object('x', repeat('a', 300000)))`), "a Bible's draft is an object under 256 KB");
+const [{ id: bobSeries }] = await as(bob, "insert into public.book_series (name) values ('Bob series') returning id");
+check(await fails(alice, `update public.visual_bibles set series_id = '${bobSeries}' where id = '${bible}'`), "a Bible can't be linked to someone else's series");
+const [{ id: aliceSeries }] = await as(alice, "select id from public.book_series limit 1");
+await as(alice, `update public.visual_bibles set series_id = '${aliceSeries}' where id = '${bible}'`);
+check((await as(alice, "select series_id::text s from public.visual_bibles"))[0].s === aliceSeries, "a Bible links to the user's own series");
+
+const v1 = (await as(alice, `select public.approve_visual_bible('${bible}', '{"name":"Fox Bible","v":1}', '${fp}') v`))[0].v;
+const v2 = (await as(alice, `select public.approve_visual_bible('${bible}', '{"name":"Fox Bible","v":2}', '${fp}') v`))[0].v;
+check(v1 === 1 && v2 === 2, "approving numbers the versions 1, 2", `${v1}, ${v2}`);
+check((await as(alice, "select latest_version v, draft->>'v' d from public.visual_bibles"))[0].v === 2, "the Bible knows its latest version");
+check(await fails(bob, `select public.approve_visual_bible('${bible}', '{"x":1}', '${fp}')`), "someone else can't approve your Bible");
+check(await fails(null, `select public.approve_visual_bible('${bible}', '{"x":1}', '${fp}')`), "signed out can't approve");
+check(await fails(alice, `select public.approve_visual_bible('${bible}', '[]', '${fp}')`) && await fails(alice, `select public.approve_visual_bible('${bible}', '{}', 'not-a-fingerprint')`), "approve checks the content and the fingerprint");
+check(await fails(alice, `update public.visual_bible_versions set content = '{"hacked":true}'`), "an approved version can't be changed (no update)");
+check(await fails(alice, `insert into public.visual_bible_versions (bible_id, version, user_id, content, fingerprint) values ('${bible}', 99, '${alice}', '{}', '${fp}')`), "versions are added only by approving");
+check(await fails(alice, "delete from public.visual_bible_versions"), "an approved version can't be deleted on its own");
+check((await as(alice, "select content->>'v' v from public.visual_bible_versions where version = 1"))[0].v === "1", "version 1 is still what was approved");
+check((await as(bob, "select count(*)::int n from public.visual_bible_versions"))[0].n === 0, "others don't see your versions");
+await as(alice, `update public.visual_bibles set draft = '{"name":"Fox Bible","v":"draft"}'`);
+check((await as(alice, "select string_agg(content->>'v', ',' order by version) v from public.visual_bible_versions"))[0].v === "1,2", "editing the draft leaves the approved versions alone");
+await as(bob, "delete from public.visual_bibles");
+check((await as(alice, "select count(*)::int n from public.visual_bibles"))[0].n === 1, "others can't delete your Bible");
+await as(alice, "delete from public.book_series");
+check((await as(alice, "select series_id from public.visual_bibles"))[0].series_id === null, "deleting the series keeps the Bible (unlinked)");
+await as(alice, "delete from public.visual_bibles");
+check((await as(alice, "select count(*)::int n from public.visual_bible_versions"))[0].n === 0, "deleting the Bible removes its versions");
+
+// sql/20: art direction storyboards — immutable approved versions per book session.
+console.log("── sql/20 art_direction_versions");
+const [{ id: pbSession }] = await as(alice, `insert into public.picture_book_sessions (title, state) values ('Pip', '{"v":1,"step":"story"}') returning id`);
+const [{ id: bobSession }] = await as(bob, `insert into public.picture_book_sessions (title, state) values ('Bob', '{"v":1,"step":"story"}') returning id`);
+const sbfp = "0123456789abcdef";
+const d1 = (await as(alice, `select public.approve_art_direction('${pbSession}', '{"scenes":[],"v":1}', '${sbfp}') v`))[0].v;
+const d2 = (await as(alice, `select public.approve_art_direction('${pbSession}', '{"scenes":[],"v":2}', '${sbfp}') v`))[0].v;
+check(d1 === 1 && d2 === 2, "approving a storyboard numbers its versions 1, 2…", `${d1}, ${d2}`);
+check((await as(alice, `select public.approve_art_direction('${pbSession}', '{"v":3}', '${sbfp}') v`))[0].v === 3 && (await as(bob, `select public.approve_art_direction('${bobSession}', '{"v":1}', '${sbfp}') v`))[0].v === 1, "each book numbers its own storyboard versions");
+check(await fails(bob, `select public.approve_art_direction('${pbSession}', '{"x":1}', '${sbfp}')`), "someone else can't approve your storyboard");
+check(await fails(null, `select public.approve_art_direction('${pbSession}', '{"x":1}', '${sbfp}')`), "signed out can't approve a storyboard");
+check(await fails(alice, `select public.approve_art_direction('${pbSession}', '[]', '${sbfp}')`) && await fails(alice, `select public.approve_art_direction('${pbSession}', '{}', 'nope')`) && await fails(alice, `select public.approve_art_direction('${pbSession}', jsonb_build_object('x', repeat('a', 300000)), '${sbfp}')`), "approve checks the content (an object under 256 KB) and the fingerprint");
+check(await fails(alice, `select public.approve_art_direction('${bobSession}', '{"x":1}', '${sbfp}')`), "you can't approve a storyboard into someone else's book");
+check(await fails(alice, `update public.art_direction_versions set content = '{"hacked":true}'`), "an approved storyboard can't be changed (no update)");
+check(await fails(alice, `insert into public.art_direction_versions (session_id, version, user_id, content, fingerprint) values ('${pbSession}', 99, '${alice}', '{}', '${sbfp}')`), "storyboard versions are added only by approving");
+check(await fails(alice, "delete from public.art_direction_versions"), "an approved storyboard can't be deleted on its own");
+check((await as(alice, "select string_agg(content->>'v', ',' order by version) v from public.art_direction_versions"))[0].v === "1,2,3", "the user sees their own versions, unchanged");
+check((await as(bob, "select count(*)::int n from public.art_direction_versions"))[0].n === 1, "others see only their own storyboards");
+await as(alice, `update public.picture_book_sessions set state = '{"v":1,"step":"drafts"}' where id = '${pbSession}'`);
+check((await as(alice, "select count(*)::int n from public.art_direction_versions"))[0].n === 3, "editing the book's session leaves the approved storyboards alone");
+await as(alice, `delete from public.picture_book_sessions where id = '${pbSession}'`);
+check((await as(alice, "select count(*)::int n from public.art_direction_versions"))[0].n === 0, "deleting the book's session removes its storyboards");
+
+// sql/21: picture quality reviews — tied to one picture (id + sha256), state moved only by decisions, append-only log.
+console.log("── sql/21 image_quality_reviews");
+const sha = "a".repeat(64), sha2 = "b".repeat(64);
+const aliceAsset = `book-images/${alice}/${sha}.png`;
+const findings = (extra = []) => JSON.stringify([
+  { code: "tech.decode", category: "technical", result: "passed", severity: "info", method: "automatic", message: "ok" },
+  { code: "char.pip.mark", category: "character", result: "not_evaluated", severity: "major", method: "manual", message: "Pip's notch" },
+  ...extra,
+]).replaceAll("'", "''");
+const ins = (uid, asset, sha_, f = findings(), state = "") => as(uid, `insert into public.image_quality_reviews (subject, asset_id, image_sha256, category, engine_version, findings${state ? ", state" : ""}) values ('page:1', '${asset}', '${sha_}', 'picture-book', 'qc-test', '${f}'${state ? `, '${state}'` : ""}) returning id, state`);
+const [rv] = await ins(alice, aliceAsset, sha);
+check(rv && rv.state === "needs_review", "a review of the user's own picture is recorded; an open manual item makes it 'needs review'", JSON.stringify(rv));
+check(await fails(alice, `insert into public.image_quality_reviews (subject, asset_id, image_sha256, category, engine_version, state) values ('page:1', '${aliceAsset.replace(sha, sha2)}', '${sha2}', 'picture-book', 'qc-test', 'approved')`), "a review can't be created already approved (state isn't writable)");
+check(await fails(alice, `insert into public.image_quality_reviews (subject, asset_id, image_sha256, category, engine_version) values ('page:2', '${aliceAsset.replace(sha, sha2)}', '${sha}', 'picture-book', 'qc-test')`), "the recorded hash must be the hash in the picture's id");
+check(await fails(alice, `insert into public.image_quality_reviews (subject, asset_id, image_sha256, category, engine_version) values ('page:3', 'book-images/${bob}/${sha}.png', '${sha}', 'picture-book', 'qc-test')`), "no review of a picture in someone else's folder");
+check(await fails(alice, `insert into public.image_quality_reviews (subject, asset_id, image_sha256, category, engine_version) values ('page:1', '${aliceAsset}', '${sha}', 'picture-book', 'qc-test')`), "one review per picture per engine version");
+check((await as(bob, "select count(*)::int n from public.image_quality_reviews"))[0].n === 0, "others don't see your reviews");
+check(await fails(alice, `update public.image_quality_reviews set state = 'approved' where id = '${rv.id}'`), "the state can't be set directly — only a decision moves it");
+check(await fails(alice, `update public.image_quality_reviews set asset_id = '${aliceAsset.replace(sha, sha2)}', image_sha256 = '${sha2}' where id = '${rv.id}'`), "a review can't be moved to another picture");
+const decide = (uid, d, cols = "", vals = "") => as(uid, `insert into public.image_review_decisions (review_id, decision${cols ? ", " + cols : ""}) values ('${rv.id}', '${d}'${vals ? ", " + vals : ""}) returning resulting_state`);
+check(await fails(alice, `insert into public.image_review_decisions (review_id, decision) values ('${rv.id}', 'approve')`), "approving with an open item and no reason is refused");
+check(await fails(bob, `insert into public.image_review_decisions (review_id, decision, reason) values ('${rv.id}', 'approve', 'looks fine')`), "someone else can't decide on your review");
+const [ann] = await decide(alice, "annotate", "finding_code, annotation", `'char.pip.mark', '{"answer":"obscured","note":"ear behind the leaf"}'`);
+const afterAnn = (await as(alice, `select f from public.image_quality_reviews r, jsonb_array_elements(r.findings) f where r.id = '${rv.id}' and f->>'code' = 'char.pip.mark'`))[0].f;
+check(ann.resulting_state === "needs_review" && afterAnn.human.answer === "obscured" && afterAnn.result === "not_evaluated", "a manual answer 'obscured' is recorded — and stays undecided (obscured is not missing)", JSON.stringify(afterAnn));
+await decide(alice, "annotate", "finding_code, annotation", `'char.pip.mark', '{"answer":"missing"}'`);
+check((await as(alice, `select f->>'result' r from public.image_quality_reviews q, jsonb_array_elements(q.findings) f where q.id = '${rv.id}' and f->>'code' = 'char.pip.mark'`))[0].r === "failed", "'missing' fails the item");
+check(await fails(alice, `insert into public.image_review_decisions (review_id, decision, finding_code, annotation) values ('${rv.id}', 'annotate', 'tech.decode', '{"answer":"present"}')`), "an automatic finding can't be 'answered' by hand");
+check(await fails(alice, `insert into public.image_review_decisions (review_id, decision, finding_code) values ('${rv.id}', 'override', 'char.pip.mark')`), "an override without a reason is refused");
+const [ov] = await decide(alice, "override", "finding_code, reason", `'char.pip.mark', 'the notch is hidden by the pose in this shot'`);
+check(ov.resulting_state === "needs_review", "an override with a reason is recorded");
+const [ap] = await decide(alice, "approve");
+check(ap.resulting_state === "approved" && (await as(alice, `select state from public.image_quality_reviews where id = '${rv.id}'`))[0].state === "approved", "with nothing left open, approve works without a reason");
+const [rc] = await decide(alice, "request_correction", "reason", `'Pip''s left-ear notch'`);
+check(rc.resulting_state === "correction_requested", "a correction can be requested later (the log keeps every step)");
+check(await fails(alice, "update public.image_review_decisions set decision = 'approve'") && await fails(alice, "delete from public.image_review_decisions"), "decisions can't be changed or deleted (append-only)");
+check((await as(alice, `select string_agg(resulting_state, ',' order by id) s from public.image_review_decisions where review_id = '${rv.id}'`))[0].s === "needs_review,needs_review,needs_review,approved,correction_requested", "the log keeps the state after each decision");
+// A hard technical failure: never approved, never overridden.
+const [hard] = await ins(alice, aliceAsset.replace(sha, sha2), sha2, findings([{ code: "tech.blank", category: "technical", result: "failed", severity: "critical", method: "automatic", message: "empty", hard: true }]));
+check(await fails(alice, `insert into public.image_review_decisions (review_id, decision, reason) values ('${hard.id}', 'approve', 'I like it anyway')`), "a hard technical failure can't be approved, even with a reason");
+check(await fails(alice, `insert into public.image_review_decisions (review_id, decision, finding_code, reason) values ('${hard.id}', 'override', 'tech.blank', 'ignore it')`), "a hard technical failure can't be overridden");
+check((await as(alice, `insert into public.image_review_decisions (review_id, decision) values ('${hard.id}', 'reject') returning resulting_state`))[0].resulting_state === "rejected", "it can be rejected");
+await as(alice, `delete from public.image_quality_reviews where id = '${hard.id}'`);
+check((await as(alice, `select count(*)::int n from public.image_review_decisions where review_id = '${hard.id}'`))[0].n === 0, "deleting a review removes its decisions with it");
+
+// sql/22: a share link and a classroom never carry a private picture's reference (owner id, path, signed link).
+console.log("── sql/22 private references redacted from shares");
+{
+  const sha22 = "d".repeat(64);
+  const tok = `pw-private:book-private/${alice}/${sha22}.png`;
+  const signed = `http://127.0.0.1:54321/storage/v1/object/sign/book-private/${alice}/${sha22}.png?token=abc.def`;
+  const pages22 = JSON.stringify([{ id: "s1", objects: [{ type: "image", src: tok }], background: { image: signed } }, { id: "s2", objects: [{ type: "image", src: "https://cdn.example/public.png" }], background: { image: `http://127.0.0.1:54321/storage/v1/object/public/book-images/${alice}/${sha22}.png` } }]);
+  const [{ id: book22 }] = await as(alice, `insert into public.books (user_id, title, pages) values ('${alice}', 'Private', '${pages22}') returning id`);
+  const [{ token: tok22 }] = await as(alice, `insert into public.book_shares (book_id) values ('${book22}') returning token`);
+  const out = (await as(null, `select public.get_shared_book('${tok22}') r`))[0].r;
+  const text = JSON.stringify(out);
+  check(!text.includes(alice) || text.includes(`book-images/${alice}`), "the share link names no owner through a private reference");
+  check(!text.includes(`book-private/${alice}`) && !text.includes("token=abc") && !text.includes("/object/sign/"), "no private path and no signed link in the share's data", text.slice(0, 300));
+  const zero = "pw-private:book-private/00000000-0000-0000-0000-000000000000/" + "0".repeat(64) + ".png";
+  check(out.pages[0].objects[0].src === zero && out.pages[0].background.image === zero, "private references become the one redacted token (the viewer shows its placeholder)");
+  check(out.pages[1].objects[0].src === "https://cdn.example/public.png" && out.pages[1].background.image.includes("/object/public/book-images/"), "public pictures are untouched");
+  check((await as(alice, `select pages->0->'objects'->0->>'src' s from public.books where id = '${book22}'`))[0].s === tok, "the book itself keeps its token (only what leaves is redacted)");
+  check(await fails(alice, `select public.redact_private_refs('{}'::jsonb)`), "the redaction helper isn't callable directly");
+  // the classroom path: a fresh child token for a group given this book
+  const [{ id: g22 }] = await as(alice, "insert into public.kid_groups (name) values ('Redaction class') returning id");
+  const [{ id: m22, token: k22 }] = await as(alice, `insert into public.kid_members (group_id, name) values ('${g22}', 'Kid') returning id, token`);
+  await as(alice, `insert into public.kid_group_books (group_id, book_id) values ('${g22}', '${book22}')`);
+  const kb22 = JSON.stringify((await as(null, `select public.kid_book('${k22}', '${book22}') r`))[0].r);
+  check(kb22.includes('"pages"') && !kb22.includes(`book-private/${alice}`) && !kb22.includes("/object/sign/"), "a classroom's copy carries no private reference either", kb22.slice(0, 200));
+  void m22;
+}
+
+// sql/23: a book's editorial design — one nullable jsonb column, covered by the books' own row policies.
+console.log("── sql/23 books.design");
+{
+  const design = JSON.stringify({ version: 1, preset: "classic-storybook", styles: { body: { fontFamily: "Literata", fontSize: 24 } }, colors: { paper: "#fbf6ec" } });
+  const [{ id: b23 }] = await as(alice, `insert into public.books (user_id, title, pages) values ('${alice}', 'Designed', '[]') returning id`);
+  check((await as(alice, `select design from public.books where id = '${b23}'`))[0].design === null, "a book has no design until one is applied (old rows untouched)");
+  await as(alice, `update public.books set design = '${design}' where id = '${b23}'`);
+  check((await as(alice, `select design->>'preset' p from public.books where id = '${b23}'`))[0].p === "classic-storybook", "the owner saves a design");
+  check((await as(bob, `select design from public.books where id = '${b23}'`)).length === 0, "another user can't read it (the books policies cover the column)");
+  await as(bob, `update public.books set design = '{"version":1,"preset":"x"}' where id = '${b23}'`);
+  check((await as(alice, `select design->>'preset' p from public.books where id = '${b23}'`))[0].p === "classic-storybook", "…nor change it");
+  check(await fails(alice, `update public.books set design = '[1,2]' where id = '${b23}'`), "a design must be a JSON object");
+  check(await fails(alice, `update public.books set design = jsonb_build_object('version', 1, 'blob', repeat('x', 70000)) where id = '${b23}'`), "a design is at most 64 KB");
+  const shared23 = (await as(alice, `insert into public.book_shares (book_id) values ('${b23}') returning token`))[0].token;
+  const out23 = (await as(null, `select public.get_shared_book('${shared23}') r`))[0].r;
+  check(!("design" in out23) && Array.isArray(out23.pages), "a share link's data is unchanged (pages only; no design needed to render them)");
+}
+
 console.log(failures ? `${failures} FAILED` : "ALL PASSED");
 process.exit(failures ? 1 : 0);
