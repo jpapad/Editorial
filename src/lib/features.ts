@@ -23,3 +23,13 @@ export const FEATURES = {
   /** The visual style library and gallery (phase 1B). NEXT_PUBLIC_PAGEWRIGHT_STYLE_LIBRARY=0 brings back the plain style buttons. */
   styleLibrary: flag(process.env.NEXT_PUBLIC_PAGEWRIGHT_STYLE_LIBRARY, true),
 } as const;
+
+/**
+ * Photo to coloring page (AI Studio, /api/photo-to-line-art): temporarily
+ * OFF for privacy. A plain constant, not an environment flag, so no setting
+ * can turn it back on: the server refuses every request with 403 before it
+ * reads the body (no credit, safety check, AI call or storage), and the AI
+ * Studio hides the panel. The implementation stays for a later, reviewed
+ * restore — see docs/pagewright-2/photo-features-restore-requirements.md.
+ */
+export const PHOTO_TO_LINE_ART_ENABLED: boolean = false;
