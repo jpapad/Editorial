@@ -6,11 +6,12 @@ Each box is one step. Each lettered gate needs its own explicit owner approval b
 
 ## 0. State now (2026-12-19)
 
-- **Production:** `main` = `d9ea839`, the privacy hotfix, live on Vercel Production (deployment 8690357887).
-  - A child's photo is refused with 403 by `/api/picture-book-art`.
-  - The picture-book dialog has no photo picker.
+- **Production:** `main` = **`874510c`**, live on Vercel Production (deployment 8690765378), with both privacy hotfixes:
+  - `d9ea839`: a child's photo is refused with 403 by `/api/picture-book-art`, and the picture-book dialog has no photo picker;
+  - `874510c`: `/api/photo-to-line-art` refuses every request with 403, and the AI Studio panel is gone (it is not in the production bundle).
+- **Approved rollback baseline: `874510c`** (deployment 8690765378).
 - **Release branch:** `pagewright-phase1a`, local only, never pushed.
-  - It is 7 commits ahead of `origin/main` and 0 behind.
+  - It contains `origin/main` (874510c) and is 0 commits behind.
   - `c0d38bb` merged the hotfix: the photo-hero guard runs first, whatever `FEATURES.photoHero` says.
   - The commit after it **turns off photo to coloring page**:
     - `/api/photo-to-line-art` returns 403 before reading the body;
@@ -31,7 +32,7 @@ Each box is one step. Each lettered gate needs its own explicit owner approval b
 
 - [ ] The second privacy audit is run and is still all zero. If it is not, stop and use the containment plan from Checkpoint B.
 - [x] Photo-to-line-art decision: **switched off** in the release branch (section 6).
-- [ ] Decide whether to also switch it off in production **before** Pagewright ships. That would be a second isolated hotfix on `main`, the same shape as `d9ea839`. Until then, production still allows it: the audit found zero uses, but the feature is live.
+- [x] Switched off in production too: hotfix `874510c`, deployed 2026-12-19 and verified with 403 on production.
 - [ ] Review the diff `origin/main...pagewright-phase1a`: 274 files, mostly new; `src/` and `sql/17–23` matter most.
 
 ## Gate B: production backup (the owner runs these; Claude gets no credentials)
@@ -52,7 +53,7 @@ Each box is one step. Each lettered gate needs its own explicit owner approval b
   - `book-private` exists with `public = false`, and has 3 policies;
   - `redact_private_refs` returns the all-zero token for the real-shaped test token;
   - RLS is on for the 6 new tables.
-- Why this comes first: everything is additive, so production on `d9ea839` keeps working on the new schema. SQL 22 must be live before any private picture can exist.
+- Why this comes first: everything is additive, so production on `874510c` keeps working on the new schema. SQL 22 must be live before any private picture can exist.
 
 ## Gate D: push and review, avoiding a production-connected Preview
 
@@ -68,7 +69,7 @@ The Vercel GitHub integration builds a Preview for every pushed branch, and Prev
 
 ## Gate E: deploy
 
-- [ ] `origin/main` is still `d9ea839`, or contains it. Re-merge and re-test if `main` moved.
+- [ ] `origin/main` is still `874510c`, or contains it. Re-merge and re-test if `main` moved.
 - [ ] Merge the PR with a normal merge, so Vercel deploys Production.
 - [ ] Check with `gh api` that the Production deployment of the merge commit is `success`.
 - [ ] **Privacy re-check on production,** with synthetic payloads only:
@@ -78,16 +79,14 @@ The Vercel GitHub integration builds a Preview for every pushed branch, and Prev
 - [ ] Smoke tests from `release-plan.md` §4 step 9, with no paid AI calls unless separately approved.
 - [ ] Watch `app_errors` and the AI spend counter for 24–48 h.
 
-## Rollback (changed by the hotfix)
+## Rollback (changed by the hotfixes)
 
-- **Promote the `d9ea839` deployment (8690357887), never an older one.**
-  - `c4ea624` and every deployment before `d9ea839` still contain the photo-hero feature.
-  - They are behind Vercel Authentication (401 on their URLs), but promoting one would re-expose the feature publicly.
-  - Instant Rollback lists them, so pick carefully.
-- ⚠️ **`d9ea839` still allows photo to coloring page.** Its panel is visible and `/api/photo-to-line-art` works, storing results in the public `book-images` bucket. Rolling back to it re-enables that feature until a fix ships. If a rollback is needed and time allows, prefer one of these:
-  - a revert commit on `main` that keeps both photo guards;
-  - a production hotfix that switches off photo-to-line-art first (see Gate A), which then becomes the safe rollback target.
-- The schema stays as it is: 17–23 are backward compatible with `d9ea839`.
+- **Approved rollback baseline: `874510c` (deployment 8690765378). Promote it, never an older deployment.**
+  - It has both photo features off.
+  - `d9ea839` (8690357887) still allows photo to coloring page.
+  - `c4ea624` and everything before it also allow photo-hero.
+  - The older deployments are behind Vercel Authentication (401 on their URLs), but promoting one would re-expose a photo feature publicly. Instant Rollback lists them, so pick carefully.
+- The schema stays as it is: 17–23 are backward compatible with `874510c`.
 - The SQL rollback of individual migrations is unchanged (`release-plan.md` §5).
 - Re-running the old 22 definitions re-opens the share-link disclosure. Do it only while no private picture exists.
 
@@ -98,7 +97,7 @@ The Vercel GitHub integration builds a Preview for every pushed branch, and Prev
   - The implementation and existing user assets are untouched.
   - Text-to-coloring, sketch cleanup, change picture, series and every other tool are unchanged.
   - Tests: `tests/unit/photo-to-line-art-off.test.mts`. It fails if the switch is turned on.
-- **Production (`d9ea839`) and the rollback target:** still **on** (see Rollback and Gate A).
+- **Production (`874510c`) and the rollback baseline:** **off** as well (second hotfix, 2026-12-19).
 - **Why it is off:**
   - the UI invites family pictures (children);
   - there is no guardian consent;
