@@ -41,9 +41,9 @@ async function art(body: Record<string, unknown>, t: TFunction): Promise<Art> {
   return { src: data.src, ...size };
 }
 
-/** A character's model sheet — from words, or from a photo of the child (JPEG/PNG data URL). */
-export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction, photo?: string): Promise<Art> {
-  return art({ kind: "sheet", member, photo, ratio: "3:2", ...look }, t);
+/** A character's model sheet, from words only (photos of children are turned off for privacy). */
+export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction): Promise<Art> {
+  return art({ kind: "sheet", member, ratio: "3:2", ...look }, t);
 }
 
 export interface PageArtInput {

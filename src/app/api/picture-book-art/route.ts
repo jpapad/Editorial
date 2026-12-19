@@ -1,6 +1,6 @@
 // One picture-book picture (services/pictureBook.ts):
-//   kind "sheet": a character's model sheet (from words, or from a photo of a
-//                 child — looked at by the photo safety check first);
+//   kind "sheet": a character's model sheet, from words only (a photo of a
+//                 child is refused with 403 — turned off for privacy);
 //   kind "page":  a story page drawn from the cast's model sheets;
 //   kind "final": a page repainted over its approved draft (the Pro model, 4K).
 // One AI image credit, refunded on failure; Google's cost goes on the counter.
@@ -16,6 +16,7 @@ import { checkPhotoSafety } from "@/services/photoSafety";
 import { buildFinalPrompt, buildPagePrompt, buildSheetPrompt, MAX_CAST, type ArtLook, type PageArtRequest } from "@/services/pictureBook";
 import { artStyle, pageLayout, palette, shot, textPlace } from "@/lib/pictureBookStyles";
 
+const PHOTO_HERO_OFF = "Drawing a character from a photo is turned off. Describe the child in words instead.";
 const RATIOS = new Set(GOOGLE_RATIOS.map(([w, h]) => `${w}:${h}`));
 /** Model sheets and drafts go along as small JPEGs, so a whole request stays well under hosting body limits. */
 const MAX_REF_BYTES = 1_500_000;
@@ -36,6 +37,12 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
+  }
+  // Privacy containment: a character drawn from a photo of a child is turned off.
+  // Refused before any credit, safety check, AI call or upload — also for older
+  // clients that still send one. Words-only heroes keep working.
+  if (body.photo !== undefined) {
+    return NextResponse.json({ error: PHOTO_HERO_OFF, photoDisabled: true }, { status: 403 });
   }
   const kind = body.kind === "sheet" || body.kind === "final" ? body.kind : body.kind === "page" ? "page" : null;
   if (!kind) return NextResponse.json({ error: "kind must be sheet, page or final" }, { status: 400 });

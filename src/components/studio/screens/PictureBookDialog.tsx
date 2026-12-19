@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Bookmark, Camera, CheckCircle2, Circle, Library, Loader2, PenLine, RefreshCw, Search, Sparkles, Wand2, X, XCircle } from "lucide-react";
+import { BookOpen, Bookmark, CheckCircle2, Circle, Library, Loader2, PenLine, RefreshCw, Search, Sparkles, Wand2, X, XCircle } from "lucide-react";
 import Button from "@/components/studio/ui/Button";
 import MetaLabel from "@/components/studio/ui/MetaLabel";
 import Toggle from "@/components/studio/ui/Toggle";
@@ -89,8 +89,6 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const [heroOn, setHeroOn] = useState(false);
   const [heroName, setHeroName] = useState("");
   const [heroLook, setHeroLook] = useState("");
-  // Only ever used to draw the hero's model sheet, then dropped.
-  const [heroPhoto, setHeroPhoto] = useState<string | null>(null);
   // The book
   const [plan, setPlan] = useState<PictureBookPlan | null>(null);
   const [rewriting, setRewriting] = useState<number | null>(null);
@@ -147,7 +145,6 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
 
   const look = { style: styleId, palette: paletteId, age: plan?.ageGroup ?? age };
   const creditsLeft = usage && usage.limit !== null ? Math.max(0, usage.limit - usage.used) + (usage.extra ?? 0) : null;
-  const heroId = plan && heroOn && heroName.trim() ? (plan.cast.find((c) => c.name.toLowerCase().includes(heroName.trim().toLowerCase()))?.id ?? plan.cast[0]?.id) : undefined;
 
   // ---- writing
   async function write() {
@@ -212,11 +209,10 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   async function makeSheet(member: CastMember) {
     setSheetJobs((j) => ({ ...j, [member.id]: { status: "running" } }));
     try {
-      const photo = member.id === heroId && heroPhoto ? heroPhoto : undefined;
-      const art = await drawSheet(member, look, t, photo);
+      // Photos of children are turned off (privacy): every sheet is drawn from words.
+      const art = await drawSheet(member, look, t);
       setSheets((s) => ({ ...s, [member.id]: art }));
       setSheetJobs((j) => ({ ...j, [member.id]: { status: "done" } }));
-      if (photo) setHeroPhoto(null);
       return art;
     } catch (err) {
       setSheetJobs((j) => ({ ...j, [member.id]: { status: "failed", error: err instanceof Error ? err.message : t("Generation failed") } }));
@@ -378,18 +374,6 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
     return out;
   }
 
-  async function pickPhoto(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 12_000_000) return setError(t("That photo is too big."));
-    const url = URL.createObjectURL(file);
-    try {
-      setHeroPhoto(await toJpegDataUrl(url, 1024, 0.9));
-    } catch {
-      setError(t("This picture can't be read."));
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
 
   const input = "rounded-row-sm border border-hairline bg-panel px-3 py-2 text-body text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent";
   const select = cn(input, "h-9 py-0");
@@ -580,12 +564,6 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                       <input value={heroLook} onChange={(e) => setHeroLook(e.target.value)} maxLength={200} className={select} placeholder={t("curly brown hair, green eyes, yellow raincoat")} />
                     </Field>
                   </div>
-                  <label className="flex w-fit cursor-pointer items-center gap-2 text-helper font-semibold text-accent">
-                    <Camera size={14} aria-hidden />
-                    {heroPhoto ? t("Photo ready ✓ (change)") : t("Or use a photo (optional)")}
-                    <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => void pickPhoto(e.target.files?.[0])} />
-                  </label>
-                  <p className="text-helper text-ink-muted">{t("A photo is checked for safety, used only once to draw the child's storybook character, and not kept. Describing them in words works too.")}</p>
                 </>
               )}
             </div>
@@ -698,7 +676,7 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                   <li key={c.id} className="flex flex-col gap-1.5 rounded-row-sm border border-hairline p-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-body font-semibold text-ink">
-                        {c.name} {c.id === heroId && heroPhoto && <span className="text-helper font-normal text-ink-muted">({t("from the photo")})</span>}
+                        {c.name}
                       </span>
                       <StatusIcon status={job?.status} />
                     </div>
