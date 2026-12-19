@@ -31,6 +31,8 @@ export type BookRow = {
   bleed?: boolean;
   paper?: PaperType;
   cover?: CoverDesign | null;
+  // sql/23_book_design.sql — absent until it runs (lib/typography.ts BookDesign, stored as given).
+  design?: Record<string, unknown> | null;
 };
 
 /** sql/04_book_shares.sql */
@@ -247,6 +249,8 @@ export type Database = {
       kid_home: { Args: { kid_token: string }; Returns: Json };
       kid_book: { Args: { kid_token: string; book: string }; Returns: Json };
       kid_save: { Args: { kid_token: string; book: string; page: string; page_fill: string | null; page_thumb: string | null; done: boolean }; Returns: boolean };
+      approve_visual_bible: { Args: { target: string; content: Json; content_fingerprint: string }; Returns: number };
+      approve_art_direction: { Args: { target: string; content: Json; content_fingerprint: string }; Returns: number };
     };
   };
 };

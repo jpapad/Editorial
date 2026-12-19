@@ -1,0 +1,159 @@
+{
+  "magical-watercolor": {
+    "src": "/style-previews/magical-watercolor@v1.webp",
+    "styleVersion": 1,
+    "model": "gemini-2.5-flash-image",
+    "width": 1184,
+    "height": 864,
+    "createdAt": "2026-12-18T07:25:01.387Z",
+    "promptSha": "ad91b89d22e22b01",
+    "ratio": "4:3",
+    "originalMime": "image/png",
+    "inputTokens": 246,
+    "outputTokens": 1290,
+    "costUsd": 0.03877,
+    "original": "docs/pagewright-2/benchmark/magical-watercolor@v1.png",
+    "review": {
+      "status": "approved",
+      "by": "human",
+      "at": "2026-12-18",
+      "note": "Approved as a style preview only — not for final print resolution or cross-page character consistency."
+    }
+  },
+  "cinematic-3d": {
+    "src": "/style-previews/cinematic-3d@v1.webp",
+    "styleVersion": 1,
+    "model": "gemini-2.5-flash-image",
+    "width": 1184,
+    "height": 864,
+    "createdAt": "2026-12-18T07:25:10.330Z",
+    "promptSha": "c3b8538bd0072552",
+    "ratio": "4:3",
+    "originalMime": "image/png",
+    "inputTokens": 263,
+    "outputTokens": 1290,
+    "costUsd": 0.03878,
+    "original": "docs/pagewright-2/benchmark/cinematic-3d@v1.png",
+    "review": {
+      "status": "approved",
+      "by": "human",
+      "at": "2026-12-18",
+      "note": "Approved as a style preview only — not for final print resolution or cross-page character consistency."
+    }
+  },
+  "bold-easy-coloring": {
+    "src": "/style-previews/bold-easy-coloring@v1-r2.webp",
+    "styleVersion": 1,
+    "model": "gemini-2.5-flash-image",
+    "width": 1184,
+    "height": 864,
+    "createdAt": "2026-12-18T07:56:07.101Z",
+    "promptSha": "a5ca2f5fa633bf4b",
+    "ratio": "4:3",
+    "originalMime": "image/png",
+    "inputTokens": 226,
+    "outputTokens": 1290,
+    "costUsd": 0.03877,
+    "original": "docs/pagewright-2/benchmark/bold-easy-coloring@v1-r2.png",
+    "review": {
+      "status": "failed-check",
+      "by": "automatic",
+      "at": "2026-12-18T07:56:07.102Z",
+      "reasons": [
+        "Lines ≈2.1 px (0.18% of the long side) — not bold",
+        "122 tiny areas to color"
+      ]
+    },
+    "check": {
+      "passed": false,
+      "problems": [
+        "Lines ≈2.1 px (0.18% of the long side) — not bold",
+        "122 tiny areas to color"
+      ],
+      "metrics": {
+        "width": 1184,
+        "height": 864,
+        "colorShare": 0,
+        "grayShare": 0,
+        "inkShare": 0.05188684778528529,
+        "strokePx": 2.1,
+        "strokeRel": 0.0017605685191150662,
+        "solidBlackShare": 0,
+        "enclosedRegions": 373,
+        "tinyRegions": 122,
+        "largeRegions": 20,
+        "borderSides": 0,
+        "edgeInkShare": 0,
+        "margins": [
+          0.1261574074074074,
+          0.17905405405405406,
+          0.09953703703703703,
+          0.17989864864864866
+        ],
+        "dHash": "9ee8f0f8c8c4d431"
+      }
+    },
+    "history": [
+      {
+        "src": "/style-previews/bold-easy-coloring@v1.webp",
+        "styleVersion": 1,
+        "model": "gemini-2.5-flash-image",
+        "width": 1184,
+        "height": 864,
+        "createdAt": "2026-12-18T07:25:15.837Z",
+        "promptSha": "6cc3a4b22922d7f0",
+        "ratio": "4:3",
+        "originalMime": "image/png",
+        "inputTokens": 205,
+        "outputTokens": 1290,
+        "costUsd": 0.03876,
+        "original": "docs/pagewright-2/benchmark/bold-easy-coloring@v1.png",
+        "check": {
+          "passed": false,
+          "problems": [
+            "Color found in 2.69% of the page",
+            "Gray areas away from the lines: 0.64%",
+            "Lines ≈2 px (0.17% of the long side) — not bold",
+            "269 tiny areas to color",
+            "A frame around the page (4 sides)"
+          ],
+          "metrics": {
+            "width": 1184,
+            "height": 864,
+            "colorShare": 0.026871598160660662,
+            "grayShare": 0.006428303303303303,
+            "inkShare": 0.044869087837837836,
+            "strokePx": 2,
+            "strokeRel": 0.0017269257140518027,
+            "solidBlackShare": 0,
+            "enclosedRegions": 386,
+            "tinyRegions": 269,
+            "largeRegions": 16,
+            "borderSides": 4,
+            "edgeInkShare": 0,
+            "margins": [
+              0.05787037037037037,
+              0.04222972972972973,
+              0.056712962962962965,
+              0.04222972972972973
+            ],
+            "dHash": "96795d7171697170"
+          }
+        },
+        "review": {
+          "status": "rejected",
+          "by": "human",
+          "at": "2026-12-18",
+          "reasons": [
+            "Unwanted blue color",
+            "Insufficiently bold outlines",
+            "Excessive small details",
+            "Unwanted decorative border",
+            "Fails coloring-book requirements"
+          ],
+          "note": "Kept as a benchmark failure example for regression and quality-control development."
+        }
+      }
+    ]
+  }
+}

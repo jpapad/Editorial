@@ -42,6 +42,9 @@ export const FONT_OPTIONS: FontOption[] = [
 export const STORY_FONTS = FONT_OPTIONS.filter((f) => f.use === "story");
 export const TITLE_FONTS = FONT_OPTIONS.filter((f) => f.use);
 
+/** The one Google Fonts stylesheet with every face above — the digital PDF export reads the same files from it (utils/digitalPdfCapture.ts). */
+export const KID_FONTS_STYLESHEET = `https://fonts.googleapis.com/css2?${FONT_OPTIONS.flatMap((f) => (f.google ? [`family=${f.google}`] : [])).join("&")}&display=swap`;
+
 let loading: Promise<void> | null = null;
 
 /** Letters that make the browser fetch a font's Greek part (with the accents). */
@@ -52,10 +55,9 @@ export function ensureKidFonts(): Promise<void> {
   if (typeof document === "undefined") return Promise.resolve();
   if (loading) return loading;
 
-  const families = FONT_OPTIONS.flatMap((f) => (f.google ? [`family=${f.google}`] : [])).join("&");
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+  link.href = KID_FONTS_STYLESHEET;
   // The @font-face rules only exist once the stylesheet has loaded; asking
   // document.fonts.load() before that finds nothing to load.
   const sheetReady = new Promise<void>((resolve) => {

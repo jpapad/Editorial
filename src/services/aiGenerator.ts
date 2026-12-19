@@ -27,7 +27,9 @@
 // failure there falls through to Fal / OpenAI.
 
 import { generateGoogleImage } from "@/services/googleImage";
+import { classifyProviderError, withFailure, type ProviderFailure } from "@/lib/providerFailure";
 import { realKey } from "@/services/googleClient";
+import { imageDimensions } from "@/lib/imageAsset";
 import { imageProviderOrder, printImageSize, type GoogleSpend, type ImageProvider, type ImageQuality } from "@/lib/googleCost";
 
 export interface LineArtRequest {
@@ -45,6 +47,12 @@ export interface LineArtRequest {
   age?: "3-5" | "6-8" | "9+";
   /** A redraw after the AI check found problems (lib/pageProblems.ts avoidFor): what must not happen again. */
   avoid?: string[];
+  /**
+   * A library style's art direction (lib/styleLibrary.ts composeStylePrompt).
+   * Added to the base rules, never replacing them: a coloring page keeps its
+   * black-outlines-on-white requirements whatever the style says.
+   */
+  styleNote?: string;
 }
 
 /** Line weight and amount of detail per age group — the same on every page of a book. */
@@ -57,6 +65,7 @@ export const AGE_STYLE: Record<NonNullable<LineArtRequest["age"]>, string> = {
 /** The age and "avoid" clauses every picture prompt ends with. */
 function extraClauses(request: LineArtRequest): string[] {
   return [
+    request.styleNote ? `Drawing style for the whole book: ${request.styleNote.replace(/\s*\n\s*/g, " ")}` : "",
     request.age && request.style !== "color" ? AGE_STYLE[request.age] : "",
     request.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${request.avoid.slice(0, 6).join("; ")}.` : "",
   ];
@@ -240,11 +249,13 @@ export function buildGooglePrompt(request: LineArtRequest, refs: { character: bo
 }
 
 /** Changing a picture in words (/api/edit-picture): the change, and everything else kept as it is. */
-export function buildEditPrompt(instruction: string, style: "lineart" | "color"): string {
+export function buildEditPrompt(instruction: string, style: "lineart" | "color", keep?: readonly string[]): string {
   return [
     style === "color" ? "This is a full-color illustration from a children's book." : "This is a black-and-white coloring book page.",
     `Change it like this: ${instruction.trim().slice(0, 500)}.`,
     "Keep everything else exactly as it is — the same drawing, characters, composition, size and position, and the same style and line thickness.",
+    // A picture-book page drawn with a Visual Bible (phase 1D): its approved identities, spelled out (absent: the prompt is as before).
+    ...(keep?.length ? keep : []),
     style === "color"
       ? "It must stay a bright, friendly children's illustration on the same background. No text or watermark unless the change asks for it."
       : "It must stay a coloring page: bold black outlines on pure white, closed shapes, no shading, no gray, no color. No text or watermark unless the change asks for it.",
@@ -481,6 +492,25 @@ function availableProviders(googleReady: boolean) {
 const NO_PROVIDER = "No image provider is set up — add the GOOGLE_* variables, FAL_KEY or OPENAI_API_KEY to .env.local (see .env.local.example).";
 
 /**
+ * After one provider failed: may the next one be tried without asking
+ * (phase 1E.1)? Only when the failed one certainly did no work — a refusal,
+ * a 429, "unavailable". A timeout or a dropped connection may have drawn
+ * (and billed) the picture, so it stops here and says so; the caller
+ * records the outcome as unknown and only the user can ask again.
+ */
+function stopUnlessSafe(err: unknown, errors: string[]): void {
+  const failure = classifyProviderError(err);
+  if (!failure.fallbackAllowed) throw withFailure(new Error(errors.join(" · ")), failure);
+}
+
+/** Every provider failed: one error with each reason, carrying the last one's classification. */
+function allFailed(errors: string[], last: unknown): Error {
+  const failure: ProviderFailure | null = last === undefined ? null : classifyProviderError(last);
+  const err = new Error(errors.join(" · "));
+  return failure ? withFailure(err, failure) : err;
+}
+
+/**
  * One picture from the first provider that delivers: Google (Nano Banana)
  * while `googleReady`, then the preferred provider, then any other with a
  * key. A character reference goes to Google (Pro model, the best at keeping
@@ -497,6 +527,7 @@ export async function generateLineArtWithFallback(
   // A finished page to match in style: only Google takes it (alongside the character, which comes first).
   const styleRef = options.styleRef ?? null;
   const errors: string[] = [];
+  let last: unknown;
   for (const provider of order) {
     try {
       if (provider === "google") {
@@ -509,9 +540,11 @@ export async function generateLineArtWithFallback(
       return await generateViaFal(buildLineArtPrompt(request), request.aspectRatio);
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
 }
 
 /** Photo → coloring page from the first provider that can (Google, then OpenAI). Same contract as above. */
@@ -519,6 +552,7 @@ export async function photoToLineArtWithFallback(photo: { data: Buffer; mimeType
   const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
   if (order.length === 0) throw new Error(NO_PROVIDER);
   const errors: string[] = [];
+  let last: unknown;
   for (const provider of order) {
     try {
       if (provider === "google") {
@@ -529,9 +563,11 @@ export async function photoToLineArtWithFallback(photo: { data: Buffer; mimeType
       return await photoToLineArt(photo, note);
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
 }
 
 export interface CoverArtRequest {
@@ -565,6 +601,7 @@ export async function generateCoverArtWithFallback(request: CoverArtRequest, opt
   if (order.length === 0) throw new Error(NO_PROVIDER);
   const prompt = buildCoverPrompt(request);
   const errors: string[] = [];
+  let last: unknown;
   for (const provider of order) {
     try {
       if (provider === "google") {
@@ -576,9 +613,11 @@ export async function generateCoverArtWithFallback(request: CoverArtRequest, opt
       return { dataUri: uri, width: 1024, height: 1536, provider };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
 }
 
 type ImageInput = { data: Buffer; mimeType: string };
@@ -591,26 +630,29 @@ type ImageInput = { data: Buffer; mimeType: string };
 export async function editPictureWithFallback(
   picture: ImageInput,
   instruction: string,
-  options: { googleReady: boolean; style: "lineart" | "color"; ratio: string; quality?: ImageQuality }
-): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend?: GoogleSpend }> {
+  options: { googleReady: boolean; style: "lineart" | "color"; ratio: string; quality?: ImageQuality; keep?: readonly string[]; size?: "2K" }
+): Promise<PictureBookArtResult> {
   const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
   if (order.length === 0) throw new Error(NO_PROVIDER);
-  const prompt = buildEditPrompt(instruction, options.style);
+  const prompt = buildEditPrompt(instruction, options.style, options.keep);
   const errors: string[] = [];
+  let last: unknown;
   for (const provider of order) {
     try {
       if (provider === "google") {
-        const r = await generateGoogleImage({ prompt, images: [picture], quality: options.quality, ratio: options.ratio, size: printImageSize(options.style) });
-        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend: r.spend };
+        const r = await generateGoogleImage({ prompt, images: [picture], quality: options.quality, ratio: options.ratio, size: options.size ?? printImageSize(options.style) });
+        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, model: r.model, requestedSize: r.requestedSize, spend: r.spend };
       }
-      const size = openAiSize(options.ratio);
-      const [w, h] = size.split("x").map(Number);
-      return { dataUri: await openAiImageEdit([picture], prompt, size), width: w, height: h, provider };
+      const dataUri = await openAiImageEdit([picture], prompt, openAiSize(options.ratio));
+      // Measured, not assumed from the size asked for.
+      return { dataUri, ...measureDataUri(dataUri, "OpenAI"), provider, model: OPENAI_IMAGE_MODEL };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
 }
 
 /**
@@ -630,6 +672,7 @@ export async function storePhotoWithFallback(
   const prompt = buildStorePhotoPrompt(scene, withPage);
   const images = withPage && page ? [coverImage, page] : [coverImage];
   const errors: string[] = [];
+  let last: unknown;
   const spend: GoogleSpend[] = [];
   for (const provider of order) {
     if (provider === "google") {
@@ -640,6 +683,9 @@ export async function storePhotoWithFallback(
           return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend };
         } catch (err) {
           errors.push(err instanceof Error ? err.message : "Google failed");
+          last = err;
+          // A Pro timeout may have drawn (and billed) it: the fast model isn't asked in its place.
+          stopUnlessSafe(err, errors);
         }
       }
       continue;
@@ -648,9 +694,32 @@ export async function storePhotoWithFallback(
       return { dataUri: await openAiImageEdit(images, prompt, "1024x1024"), width: 1024, height: 1024, provider, spend };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
+}
+
+/** A data URI's real pixel size, read from its bytes. Throws when it isn't a readable picture. */
+export function measureDataUri(dataUri: string, provider: string): { width: number; height: number } {
+  const comma = dataUri.indexOf(",");
+  const size = comma > 0 && /;base64$/.test(dataUri.slice(0, comma)) ? imageDimensions(Buffer.from(dataUri.slice(comma + 1), "base64")) : null;
+  if (!size) throw new Error(`${provider} returned a picture that can't be read.`);
+  return { width: size.width, height: size.height };
+}
+
+export interface PictureBookArtResult {
+  dataUri: string;
+  /** Measured from the bytes. */
+  width: number;
+  height: number;
+  provider: ImageProvider;
+  /** The model that really drew it (after any fallback). */
+  model: string;
+  /** The pixel size asked of the model, when it has a size choice (Google Pro). */
+  requestedSize?: "1K" | "2K" | "4K";
+  spend?: GoogleSpend;
 }
 
 /**
@@ -658,30 +727,30 @@ export async function storePhotoWithFallback(
  * character's model sheet, a page drawn from the sheets, or a page's final
  * repaint over its draft. Google first (the Pro model at 4K for "print"),
  * then OpenAI — its edit endpoint when pictures go along. Fal can't take
- * the sheets, so it isn't tried.
+ * the sheets, so it isn't tried. What comes back says which provider and
+ * model drew it and its real size, so a fallback picture is never passed
+ * off as the 4K that was asked for.
  */
-export async function pictureBookArtWithFallback(
-  prompt: string,
-  images: ImageInput[],
-  options: { googleReady: boolean; ratio: string; quality: ImageQuality }
-): Promise<{ dataUri: string; width: number; height: number; provider: ImageProvider; spend?: GoogleSpend }> {
+export async function pictureBookArtWithFallback(prompt: string, images: ImageInput[], options: { googleReady: boolean; ratio: string; quality: ImageQuality }): Promise<PictureBookArtResult> {
   const order = imageProviderOrder(availableProviders(options.googleReady), { preferred: "openai", photo: true });
   if (order.length === 0) throw new Error(NO_PROVIDER);
   const errors: string[] = [];
+  let last: unknown;
   for (const provider of order) {
     try {
       if (provider === "google") {
         const r = await generateGoogleImage({ prompt, images: images.length ? images : undefined, quality: options.quality, ratio: options.ratio, size: printImageSize("color") });
-        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, spend: r.spend };
+        return { dataUri: r.dataUri, width: r.width, height: r.height, provider, model: r.model, requestedSize: r.requestedSize, spend: r.spend };
       }
       const size = openAiSize(options.ratio);
       const [w, h] = size.split("x").map(Number);
-      if (images.length) return { dataUri: await openAiImageEdit(images.slice(0, 4), prompt, size), width: w, height: h, provider };
-      const r = await generateViaOpenAi(prompt, size === "1024x1024" ? "square" : w > h ? "landscape" : "portrait");
-      return { dataUri: /href="([^"]+)"/.exec(r.svgMarkup)?.[1] ?? "", width: w, height: h, provider };
+      const dataUri = images.length ? await openAiImageEdit(images.slice(0, 4), prompt, size) : (/href="([^"]+)"/.exec((await generateViaOpenAi(prompt, size === "1024x1024" ? "square" : w > h ? "landscape" : "portrait")).svgMarkup)?.[1] ?? "");
+      return { dataUri, ...measureDataUri(dataUri, "OpenAI"), provider, model: OPENAI_IMAGE_MODEL };
     } catch (err) {
       errors.push(err instanceof Error ? err.message : `${provider} failed`);
+      last = err;
+      stopUnlessSafe(err, errors);
     }
   }
-  throw new Error(errors.join(" · "));
+  throw allFailed(errors, last);
 }

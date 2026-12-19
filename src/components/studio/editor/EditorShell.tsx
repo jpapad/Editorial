@@ -33,6 +33,8 @@ import ColorPreviewModal from "@/components/studio/editor/ColorPreviewModal";
 import type { PixelBuffer } from "@/components/studio/editor/rasterFloodFill";
 import PrintAtHomeDialog, { type PrintAtHomeRequest } from "@/components/studio/editor/PrintAtHomeDialog";
 import DigitalPackDialog from "@/components/studio/editor/DigitalPackDialog";
+import DigitalExportDialog, { type DigitalExportChoice } from "@/components/studio/editor/DigitalExportDialog";
+import { downloadPdf, exportDigitalPdf, ExportError } from "@/utils/digitalPdfCapture";
 import BookVideoDialog from "@/components/studio/editor/BookVideoDialog";
 import { videoFrames } from "@/utils/bookVideo";
 import InstructionsPageDialog from "@/components/studio/editor/InstructionsPageDialog";
@@ -98,6 +100,8 @@ import TeamDialog from "@/components/studio/editor/TeamDialog";
 import { computeStampDimensions, coverGuides, cropImage, logExport, renumber, slugify, waitForNextPaint, waitForPageAssets } from "@/components/studio/editor/editorHelpers";
 import { useBookComments } from "@/components/studio/editor/useBookComments";
 import { useBookAutosave } from "@/components/studio/editor/useBookAutosave";
+import DesignPanel from "@/components/studio/editor/DesignPanel";
+import type { BookDesign } from "@/lib/typography";
 import { useUndoHistory } from "@/components/studio/editor/useUndoHistory";
 import { clampObjectsToMargin, pagesNeededForMultipleOf4, runEditorPreflightCheck, thickenThinStrokes, type EditorPreflightIssue } from "@/utils/editorPreflight";
 import { alignDeltas, distributeDeltas, flippedHorizontally, flippedVertically, objectBounds, unionBounds, type AlignEdge } from "@/utils/objectGeometry";
@@ -198,6 +202,8 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const space: PageSpace = interiorSpace(trimSizeId, bleed);
   const [pages, setPages] = useState<BookPage[]>(initialBook && initialBook.pages.length > 0 ? initialBook.pages : [createPageFromTemplate(1, space)]);
   const [coverDesign, setCoverDesign] = useState<CoverDesign | null>(initialBook?.cover ?? null);
+  // Phase 2: the book's editorial design (fonts, colours, frame) — undefined until the user picks one; saved with the book.
+  const [bookDesign, setBookDesign] = useState<BookDesign | null | undefined>(initialBook?.design ?? undefined);
   // Pictures already uploaded this session: embedded data → its link.
   const uploadedImagesRef = useRef(new Map<string, string>());
   const [bookStatus, setBookStatus] = useState<BookStatus>(initialBook?.status ?? "draft");
@@ -228,6 +234,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const [isExporting, setIsExporting] = useState(false);
   const [previewImages, setPreviewImages] = useState<string[] | null>(null);
   const [showPreflight, setShowPreflight] = useState(false);
+  const [showDigitalExport, setShowDigitalExport] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const { user, loading: sessionLoading } = useSession();
   // Someone else's book that I may only read — a supervisor, or a viewer
@@ -236,7 +243,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const sharedEditor = initialRole === "editor";
   const reviewMode = Boolean(user && initialBook?.ownerId && initialBook.ownerId !== user.id && !sharedEditor);
   const [showTeam, setShowTeam] = useState(false);
-  const [sidePanel, setSidePanel] = useState<"default" | "ai" | "comments">("default");
+  const [sidePanel, setSidePanel] = useState<"default" | "ai" | "comments" | "design">("default");
   const [showListing, setShowListing] = useState(false);
   const [showPublishTemplate, setShowPublishTemplate] = useState(false);
   const [showWorksheets, setShowWorksheets] = useState(false);
@@ -297,7 +304,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const { conflict, saveNow } = useBookAutosave({
     enabled: Boolean(bookId && !sessionLoading && user && !reviewMode),
     initialUpdatedAt: initialBook?.updatedAt ?? null,
-    draft: { id: bookId, title, pages, status: bookStatus, trimSize: trimSizeId, bleed, paper, cover: coverDesign, createdAt: createdAt },
+    draft: { id: bookId, title, pages, status: bookStatus, trimSize: trimSizeId, bleed, paper, cover: coverDesign, createdAt: createdAt, ...(bookDesign !== undefined ? { design: bookDesign } : {}) },
     // Big pictures are uploaded once and saved as links (imageStore.ts); whatever can't be uploaded is saved embedded, as before.
     prepare: (p, c) => externalize(p, c, uploadBookImage, uploadedImagesRef.current),
     t,
@@ -1324,9 +1331,58 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
     }
   }
 
+  /** The digital PDF (phase 3): each page shown in turn so its words and drawn parts can be read from the canvas. */
+  async function runDigitalExport(choice: DigitalExportChoice, progress: (text: string) => void) {
+    if (isExporting) throw new Error(t("An export is already running."));
+    setIsExporting(true);
+    setSelectedIds([]);
+    const originalActivePageId = activePageId;
+    const originalMode = mode;
+    if (mode === "cover" || mode === "assemble") setMode("draw");
+    const chosen = choice.skipBlankBacks ? pages.filter((p) => !p.isBlankBack) : pages;
+    const thumbnails: Record<string, string> = {};
+    try {
+      await waitForNextPaint();
+      const { bytes, report } = await exportDigitalPdf({
+        pages: chosen,
+        size: { width: space.width, height: space.height },
+        profile: choice.profile,
+        meta: { title: choice.title, author: choice.author, lang: choice.lang },
+        showPage: async (page) => {
+          setActivePageId(page.id);
+          await waitForNextPaint();
+          await waitForPageAssets(stageRef.current, page);
+          const stage = stageRef.current;
+          if (stage) thumbnails[page.id] = captureStage(stage, THUMBNAIL_PIXEL_RATIO);
+          return stage;
+        },
+        progress: (step, n, total) => progress(step === "pictures" ? t("Preparing pictures… {n} of {total}", { n, total }) : step === "page" ? t("Setting page {n} of {total}…", { n, total }) : t("Writing the PDF…")),
+      });
+      setPages((prev) => prev.map((p) => (thumbnails[p.id] ? { ...p, thumbnailDataUrl: thumbnails[p.id] } : p)));
+      const fileName = `${slugify(choice.title || title)}${choice.profile === "high" ? "-high-quality" : ""}.pdf`;
+      downloadPdf(bytes, fileName);
+      logExport("export_pdf");
+      return { fileName, report };
+    } catch (err) {
+      console.error("Digital PDF export failed", err);
+      if (err instanceof ExportError && err.page) throw new Error(t("Page {n} could not be drawn. Open it, check its pictures, and try again.", { n: err.page }));
+      if (err instanceof ExportError) throw new Error(t("A picture could not be loaded. Check your connection and try again."));
+      throw new Error(t("The PDF could not be made. Nothing was downloaded — try again."));
+    } finally {
+      setActivePageId(originalActivePageId);
+      setMode(originalMode);
+      setIsExporting(false);
+    }
+  }
+
   /** Export's real gate: blocking preflight issues stop export outright; any issue at all (blocking or warning) surfaces the modal first. */
   function handleExport() {
     if (isExporting || pages.length === 0) return;
+    // A book without bleed is a digital book: the digital PDF (no saddle-stitch page-count rule). With bleed it is set up for print.
+    if (!bleed) {
+      setShowDigitalExport(true);
+      return;
+    }
     const issues = runEditorPreflightCheck(pages);
     if (issues.length === 0) {
       void runExport();
@@ -1434,7 +1490,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keyHandlerRef.current = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target) || showPreflight || previewImages) return;
+      if (isTypingTarget(e.target) || showPreflight || showDigitalExport || previewImages) return;
       const key = e.key.toLowerCase();
       const mod = isPrimaryModifier(e);
 
@@ -1534,6 +1590,8 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
         commentCount={Object.values(openCommentCounts).reduce((a, b) => a + b, 0)}
         commentsActive={sidePanel === "comments"}
         onToggleComments={() => setSidePanel((v) => (v === "comments" ? "default" : "comments"))}
+        designActive={sidePanel === "design"}
+        onToggleDesign={() => setSidePanel((v) => (v === "design" ? "default" : "design"))}
         onShare={user && !reviewMode && !sharedEditor ? () => setShowShare(true) : undefined}
         onTeam={user && initialRole ? () => setShowTeam(true) : undefined}
         onExport={handleExport}
@@ -1680,6 +1738,29 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
         />
       )}
 
+      {sidePanel === "design" && (
+        <DesignPanel
+          pages={pages}
+          activePageId={activePageId}
+          space={space}
+          age={ageGroup}
+          design={bookDesign ?? null}
+          readOnly={reviewMode}
+          onDesignChange={setBookDesign}
+          onCommit={(next, selectId) => {
+            pushHistory();
+            setPages(next);
+            // No thumbnail capture here: the stage still shows the old layout (the new page's snapshot is taken on the next page switch).
+            if (selectId && next.some((p) => p.id === selectId)) {
+              setActivePageId(selectId);
+              setSelectedIds([]);
+            }
+          }}
+          onSelectPage={(id) => pages.some((p) => p.id === id) && handleSelectPage(id)}
+          onClose={() => setSidePanel("default")}
+        />
+      )}
+
       {sidePanel === "ai" && mode !== "assemble" && (
         <AiStudioPanel
           onClose={() => setSidePanel("default")}
@@ -1804,6 +1885,19 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
         />
       )}
 
+      {showDigitalExport && (
+        <DigitalExportDialog
+          pageCount={pages.length}
+          blankBacks={pages.filter((p) => p.isBlankBack).length}
+          title={title}
+          author={pages.map((p) => p.editorial?.content?.author?.trim()).find(Boolean) ?? ""}
+          lang={pages.some((p) => p.objects.some((o) => o.kind === "text" && /[\u0370-\u03ff\u1f00-\u1fff]/.test(o.text))) ? "el" : (pages.flatMap((p) => p.objects).find((o) => o.kind === "text" && o.lang) as { lang?: string } | undefined)?.lang ?? ""}
+          thumbnails={pages.map((p) => p.thumbnailDataUrl)}
+          onPreview={() => void handlePreview()}
+          onExport={runDigitalExport}
+          onClose={() => setShowDigitalExport(false)}
+        />
+      )}
       {previewImages && <BookPreviewModal images={previewImages} onClose={() => setPreviewImages(null)} />}
 
       {showShortcuts && <ShortcutsModal onClose={() => setShowShortcuts(false)} />}

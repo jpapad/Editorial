@@ -10,6 +10,7 @@
 // Fal / OpenAI take over when Google isn't set up, is out of credit or fails.
 
 import { NextResponse } from "next/server";
+import { cleanSnapshot, composeStylePrompt } from "@/lib/styleLibrary";
 import { generateLineArtWithFallback, imageProvider, type LineArtRequest } from "@/services/aiGenerator";
 import { googleImageConfigured } from "@/services/googleImage";
 import { reserveCredits } from "@/lib/aiCredits";
@@ -28,6 +29,8 @@ interface GenerateRequestBody extends LineArtRequest {
   styleRef?: string;
   /** After the AI check found problems: what this redraw must avoid (lib/pageProblems.ts). */
   avoid?: string[];
+  /** A library style snapshot (lib/styleLibrary.ts), cleaned before use. */
+  styleSpec?: unknown;
 }
 
 interface GenerateResultItem {
@@ -53,6 +56,12 @@ export async function POST(request: Request) {
 
   const count = Math.min(Math.max(body.count ?? MAX_COUNT, 1), MAX_COUNT);
 
+  // A library style: line-art styles only for coloring pages, color styles only for color pages.
+  const styleSpec = body.styleSpec === undefined ? null : cleanSnapshot(body.styleSpec);
+  if (body.styleSpec !== undefined && (!styleSpec || styleSpec.output !== (body.style === "color" ? "color" : "lineart"))) {
+    return NextResponse.json({ error: "styleSpec doesn't fit this kind of picture" }, { status: 400 });
+  }
+
   // One credit per image, reserved before any provider call; failures are refunded below.
   const grant = await reserveCredits("ai_image", count);
   if (!grant.ok) return NextResponse.json({ error: grant.error, used: grant.used, limit: grant.limit }, { status: grant.status });
@@ -65,6 +74,7 @@ export async function POST(request: Request) {
     style: body.style === "color" ? "color" : "lineart",
     age: ageValue(body.age),
     avoid: Array.isArray(body.avoid) ? body.avoid.filter((a): a is string => typeof a === "string" && a.trim() !== "").slice(0, 6).map((a) => a.slice(0, 240)) : undefined,
+    styleNote: styleSpec ? composeStylePrompt(styleSpec) : undefined,
   };
   // With a reference picture of the character, every page is drawn from it.
   const reference = imageFromDataUrl(body.characterRef);

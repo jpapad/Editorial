@@ -45,6 +45,9 @@ interface Placeable {
   // "pageBackground": a background scene drawn as outlines to color (utils/pageBackground.ts) — locked, at the back, edge to edge.
   role?: "pageBackground" | "pageNumber" | "coverLayout" | "storyText";
   repeatId?: string; // copies of one element repeated on every page share this (utils/pageNumbers.ts)
+  // Phase 2: which slot of the page's editorial layout placed this object ("art", "text", "title"…) — see lib/editorialLayouts.ts.
+  // Objects without a slot are the user's own and are never touched by a layout.
+  slot?: string;
 }
 
 // "lineArt" runs Konva's Grayscale + Threshold filter pipeline on the image
@@ -61,6 +64,8 @@ export interface StampData extends Placeable {
   isFrame?: boolean; // a page frame from the Frames picker — at most one per page, always kept at the back
   frameId?: string; // which frameLibrary frame, so the picker can show it as selected
   label?: string; // what the picture shows (AI pictures carry their subject) — lets later AI commands refer to it
+  // Phase 2: the part of the source picture shown, in source pixels (Konva's own crop) — non-destructive: `src` never changes.
+  crop?: CropRect;
 }
 
 // Every kind is drawn inside its own width x height box (see
@@ -74,6 +79,8 @@ export interface ShapeData extends Placeable {
   fill: string;
   stroke: string;
   strokeWidth: number;
+  /** Phase 3: a top-to-bottom fade instead of the flat fill — [offset 0–1, CSS colour (rgba for see-through)] stops. Rectangles only. */
+  gradient?: [number, string][];
 }
 
 export type TextAlign = "left" | "center" | "right";
@@ -94,6 +101,53 @@ export interface TextData extends Placeable {
   emphasis?: string[]; // words printed in `emphasisColor` (a picture book's key words) — see utils/richText.ts
   emphasisColor?: string;
   lineHeight?: number; // line spacing as a multiple of fontSize (default 1, Konva's)
+  // Phase 2 editorial typography. Text carrying any of these is set by utils/typeset.ts (the same routine the checks use);
+  // text without them renders exactly as before.
+  textStyle?: TextStyleRole; // the book design style it follows (lib/typography.ts)
+  fontWeight?: number; // 100–900
+  italic?: boolean;
+  letterSpacing?: number; // points after each character
+  paragraphSpacing?: number; // points between paragraphs
+  padding?: number; // points inside the box
+  verticalAlign?: "top" | "middle" | "bottom"; // within the box's height
+}
+
+/** A book design's text roles (lib/typography.ts). */
+export type TextStyleRole = "title" | "subtitle" | "heading" | "body" | "caption" | "pageNumber";
+
+/** A part of a source picture, in its own pixels. */
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Phase 2: the editorial layout a page was laid out with (lib/editorialLayouts.ts). Absent on every page made
+ * before phase 2 (they render exactly as before). `placed` records each slot's box as the layout placed it, so a
+ * later re-layout can tell an object the user moved (kept) from one still where the layout put it (replaced).
+ */
+export interface PageEditorial {
+  layout: string;
+  version: number;
+  params?: Record<string, string | number | boolean>;
+  placed?: Record<string, { x: number; y: number; width: number; height: number }>;
+  /** The words and picture the layout's slots hold — the source the layout is re-applied from. */
+  content?: EditorialContent;
+}
+
+export interface EditorialContent {
+  text?: string;
+  emphasis?: string[];
+  heading?: string;
+  title?: string;
+  subtitle?: string;
+  author?: string;
+  series?: string;
+  lang?: string;
+  /** The picture: its source and natural size in pixels. */
+  art?: { src: string; width: number; height: number; label?: string };
 }
 
 // Everything a user can click-select, resize, rotate, and reorder on a page.
@@ -128,6 +182,7 @@ export interface BookPage {
   isBlankBack?: boolean; // an intentionally empty reverse side (single-sided coloring pages) — inserted/removed as a set by the filmstrip's "Blank backs" action
   background?: PageBackground; // color / gradient / picture under everything (pattern and objects included)
   inColor?: boolean; // a finished color page (not for coloring in) — prints with color ink, see ProfitDialog
+  editorial?: PageEditorial; // phase 2: the editorial layout this page follows (absent: a free page, as before)
   thumbnailDataUrl?: string; // Low-res snapshot of the full rendered page (ink + fills + objects), captured on page-switch/export — real preview art for Library/Assemble instead of the striped placeholder
 }
 

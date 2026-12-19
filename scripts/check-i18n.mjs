@@ -55,9 +55,14 @@ const DYNAMIC = [
   "src/utils/storyPack.ts",
   "src/data/fairyTales.ts",
   "src/components/studio/editor/InstructionsPageDialog.tsx",
+  // Phase 2: layout families and design presets (label/description shown through t()), the design panel's option lists.
+  "src/lib/editorialLayouts.ts",
+  "src/lib/typography.ts",
+  "src/components/studio/editor/DesignPanel.tsx",
 ];
 const EXTRA = [
   // One-off keys passed to t() through variables.
+  "Standard digital", "High quality digital", "Smaller file for reading and sharing. Pictures sized for screens.", "Larger file. Keeps the pictures at their full source detail.", "Greek", "English", "Not set",
   "My Coloring Book", "All books", "Drafts", "Published", "Shared with me", "Loose pages", "Templates", "Saddle stitch",
   "This link doesn't work any more. Ask your teacher for a new one.", "Sharing isn't set up yet.", "Something went wrong. Try again in a moment.",
   "Comments aren't set up yet — run the page_comments migration in Supabase.", "Sharing isn't set up yet — run the book_shares migration in Supabase.",
@@ -84,6 +89,17 @@ const EXTRA = [
   "Too many requests — wait a moment and try again.", "This book is too big to export in one go. Try fewer pages.",
   // Page-from-instructions errors from the server (shown through t(body.error)).
   "Nothing on the page could be understood.", "Describe the page first.",
+  // Phase 2 front/back matter and coloring families (matter()/coloring() arguments) and their placeholders (translated via LayoutInput.translate).
+  "Title page", "The title, an optional subtitle and small picture, and the author's name — as you write them.",
+  "Dedication", "A short dedication, centred, with room around it.",
+  "Copyright and publication details", "Your own copyright and publication text, small, at the foot of the page. Nothing is filled in for you — no names, years, ISBNs or legal wording.",
+  "Closing page", "The closing words (\"The End\" or your own), with an optional small picture.", "Closing words",
+  "About the author", "A heading and your own words about the author.", "A few words about the author",
+  "More books in the series", "A heading and the titles you list, one per line.", "Titles, one per line", "Title",
+  "Coloring page", "The outline picture as large as it fits inside wide white margins — nothing else on the page.",
+  "Coloring page with a title", "A short title or instruction in plain black letters above the outline picture, wide white margins.",
+  // DesignPanel field and row labels (rendered via t(label)).
+  "Subtitle", "Author's name", "Series name", "Heading", "Words", "Story text", "Titles", "Paper", "Text", "Accent",
   "Rectangle", "Circle", "Triangle", "Star", "Heart", "Hexagon", "Line", "Arrow", "Left", "Center", "Right",
 ];
 
@@ -123,6 +139,11 @@ for (const rel of DYNAMIC) {
   const f = path.join(root, rel);
   const src = fs.readFileSync(f, "utf8");
   for (const m of src.matchAll(/\b(?:label|hint|title|description|name):\s*"((?:[^"\\]|\\.)*)"/g)) add(JSON.parse(`"${m[1]}"`), f);
+}
+// The design panel's explanations, keyed by finding code ("layout.contrast": "…").
+{
+  const f = path.join(root, "src/components/studio/editor/DesignPanel.tsx");
+  for (const m of fs.readFileSync(f, "utf8").matchAll(/^\s*"[a-z_.]+":\s*"((?:[^"\\]|\\.)*)",?$/gm)) add(JSON.parse(`"${m[1]}"`), f);
 }
 for (const k of EXTRA) add(k, "(extra)");
 

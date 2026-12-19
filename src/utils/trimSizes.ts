@@ -27,7 +27,18 @@ export const TRIM_SIZES: TrimSize[] = [
   { id: "8.5x8.5", label: "8.5 × 8.5 in (square)", widthPt: 612, heightPt: 612 },
   { id: "8.25x8.25", label: "8.25 × 8.25 in (square)", widthPt: 594, heightPt: 594 },
   { id: "8.25x6", label: "8.25 × 6 in (landscape)", widthPt: 594, heightPt: 432 },
+  // Phase 2 (digital PDF first): A4 — the same 595×842 pt the editor's legacy canvas always used (210 × 297 mm,
+  // rounded to whole points: 0.1 mm off) — and the landscape forms of A4 and US Letter.
+  { id: "a4", label: "A4 (210 × 297 mm)", widthPt: 595, heightPt: 842 },
+  { id: "a4-landscape", label: "A4 landscape (297 × 210 mm)", widthPt: 842, heightPt: 595 },
+  { id: "11x8.5", label: "11 × 8.5 in (US Letter landscape)", widthPt: 792, heightPt: 612 },
 ];
+
+/** Portrait, landscape or square — from the trim itself. */
+export function trimOrientation(id: string | undefined): "portrait" | "landscape" | "square" {
+  const t = getTrimSize(id);
+  return t.widthPt === t.heightPt ? "square" : t.widthPt > t.heightPt ? "landscape" : "portrait";
+}
 
 export const DEFAULT_TRIM_SIZE_ID = "8.5x11";
 

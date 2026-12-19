@@ -9,6 +9,7 @@
 import { STORY_LANGUAGES, type StoryLanguage } from "@/services/storyBook";
 import { artStyle, pageLayout, palette, shot, textPlace, type PageLayout, type Shot, type TextPlace } from "@/lib/pictureBookStyles";
 import type { AgeValue } from "@/lib/imageInput";
+import { composeStylePrompt, presetById, snapshotOf, type StyleSnapshot } from "@/lib/styleLibrary";
 
 export const PICTURE_BOOK_PAGES = [12, 16, 24, 32] as const;
 export const MAX_PICTURE_BOOK_PAGES = 32;
@@ -248,12 +249,27 @@ export interface ArtLook {
   style: string;
   palette: string;
   age?: AgeValue;
+  /**
+   * The book's frozen style (lib/styleLibrary.ts): when present it is the
+   * whole art direction — a library preset as it was when the book began,
+   * or the user's own style, with the book's overrides.
+   */
+  spec?: StyleSnapshot;
 }
 
-const NO_TEXT = "Absolutely no text, letters, words, numbers, labels or signatures anywhere in the picture.";
+export const NO_TEXT = "Absolutely no text, letters, words, numbers, labels or signatures anywhere in the picture.";
 
-function lookClauses(look: ArtLook): string[] {
-  return [artStyle(look.style).prompt, palette(look.palette).prompt, look.age === "3-5" ? "For little children: simple, readable shapes and clear expressions." : ""].filter(Boolean);
+/**
+ * The style lines for a picture. `colorless` (a coloring page drawn with a
+ * Visual Bible) leaves out the palette, lighting and texture.
+ */
+export function lookClauses(look: ArtLook, colorless = false): string[] {
+  const forLittleOnes = look.age === "3-5" ? "For little children: simple, readable shapes and clear expressions." : "";
+  // A library style without a snapshot (an older client) is composed from the preset as it is now.
+  const library = presetById(look.style);
+  const spec = look.spec ?? (library && library.family !== "classic" ? snapshotOf(library, { paletteId: look.palette }) : undefined);
+  if (spec) return [composeStylePrompt(colorless ? { ...spec, palette: "", lighting: "", texture: "" } : spec), forLittleOnes].filter(Boolean);
+  return [artStyle(look.style).prompt, colorless ? "" : palette(look.palette).prompt, forLittleOnes].filter(Boolean);
 }
 
 /** The character model sheet: one character, several views, on white. */
@@ -273,13 +289,13 @@ export function buildSheetPrompt(member: Pick<CastMember, "name" | "look">, look
     .join("\n");
 }
 
-const SHOT_HOW: Record<Shot, string> = {
+export const SHOT_HOW: Record<Shot, string> = {
   wide: "Wide shot: the whole setting, the characters small to medium in it.",
   medium: "Medium shot: the characters from head to knees or full body, filling a good part of the picture.",
   close: "Close-up: the main character's face and hands large, showing the feeling clearly.",
 };
 
-const TEXT_SPACE: Record<TextPlace, string> = {
+export const TEXT_SPACE: Record<TextPlace, string> = {
   top: "Keep the top third calm and simple (soft sky, plain wall or faded background) with nothing important in it — the words are printed there.",
   bottom: "Keep the bottom third calm and simple (soft grass, floor, water or ground) with nothing important in it — the words are printed there.",
   left: "Keep the left third calm and simple with nothing important in it — the words are printed there; put the action on the right.",
@@ -291,29 +307,46 @@ export interface PageArtRequest {
   shot: Shot;
   layout: PageLayout;
   textPlace: TextPlace;
-  /** The cast members in the picture, in the order their model sheets are attached. */
-  cast: Pick<CastMember, "name" | "look">[];
+  /**
+   * The cast members in the picture. `sheet: false` — their model sheet is
+   * not attached (not drawn yet), so they are drawn from words alone; the
+   * attached sheets follow the order of the members with `sheet` true (or
+   * unset). Matched by id upstream, never by position.
+   */
+  cast: (Pick<CastMember, "name" | "look"> & { id?: string; sheet?: boolean })[];
   avoid?: string[];
 }
 
+/** How the picture sits on the page. */
+export function layoutLine(layout: PageLayout): string {
+  return layout === "spread"
+    ? "A wide double-page panorama: it is printed across two facing pages, so keep every face and the key action away from the vertical center line (the fold)."
+    : layout === "spot"
+      ? "A vignette: the scene on plain white paper with soft faded edges and lots of white around it — no full background, no frame."
+      : "Full-bleed artwork that runs to every edge — no border, frame or white margin.";
+}
+
+/** The members whose model sheets are attached, in attachment order. */
+export const withSheets = (cast: PageArtRequest["cast"]) => cast.filter((c) => c.sheet !== false);
+
 /** A story page, drawn from the cast's model sheets (attached in `cast` order). */
 export function buildPagePrompt(page: PageArtRequest, look: ArtLook): string {
-  const sheets = page.cast.length
+  const attached = withSheets(page.cast);
+  const unattached = page.cast.filter((c) => c.sheet === false);
+  const sheets = attached.length
     ? [
-        `The attached image${page.cast.length > 1 ? "s are model sheets" : " is the model sheet"} for this book's characters, in this order: ${page.cast.map((c, i) => `image ${i + 1} — ${c.name}`).join("; ")}.`,
+        `The attached image${attached.length > 1 ? "s are model sheets" : " is the model sheet"} for this book's characters, in this order: ${attached.map((c, i) => `image ${i + 1} — ${c.name}`).join("; ")}.`,
         "Draw every one of them EXACTLY as on their sheet — same species, proportions, colors, clothes and accessories — but in a brand-new scene and pose. Do not copy the sheets' layout, white background or poses.",
-        ...page.cast.map((c) => `${c.name}: ${c.look}`),
+        ...attached.map((c) => `${c.name}: ${c.look}`),
       ]
     : [];
+  const described = unattached.length ? [`Also in the picture, drawn from this description alone (no sheet is attached for ${unattached.length > 1 ? "them" : "this character"}): ${unattached.map((c) => `${c.name}: ${c.look}`).join("; ")}.`] : [];
   return [
     ...sheets,
+    ...described,
     `The scene: ${page.scene}`,
     SHOT_HOW[page.shot],
-    page.layout === "spread"
-      ? "A wide double-page panorama: it is printed across two facing pages, so keep every face and the key action away from the vertical center line (the fold)."
-      : page.layout === "spot"
-        ? "A vignette: the scene on plain white paper with soft faded edges and lots of white around it — no full background, no frame."
-        : "Full-bleed artwork that runs to every edge — no border, frame or white margin.",
+    layoutLine(page.layout),
     page.layout === "full" || page.layout === "spread" ? TEXT_SPACE[page.textPlace] : "",
     ...lookClauses(look),
     page.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${page.avoid.slice(0, 6).join("; ")}.` : "",
@@ -327,7 +360,7 @@ export function buildPagePrompt(page: PageArtRequest, look: ArtLook): string {
 export function buildFinalPrompt(page: PageArtRequest, look: ArtLook): string {
   return [
     "The first attached image is the approved draft of this picture-book page. Repaint it as the finished, print-quality illustration: keep EXACTLY the same composition, framing, positions, poses, expressions, colors and the same calm empty area for the words — only add finish: cleaner shapes, richer texture and detail, refined light.",
-    page.cast.length ? `The other attached images are the characters' model sheets (${page.cast.map((c) => c.name).join(", ")}): make sure each character matches their sheet.` : "",
+    withSheets(page.cast).length ? `The other attached images are the characters' model sheets, in this order: ${withSheets(page.cast).map((c, i) => `image ${i + 2} — ${c.name}`).join("; ")}. Make sure each character matches their sheet.` : "",
     `The scene: ${page.scene}`,
     ...lookClauses(look),
     NO_TEXT,

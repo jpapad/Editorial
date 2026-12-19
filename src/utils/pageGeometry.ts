@@ -124,3 +124,69 @@ export function convertPages(pages: BookPage[], to: PageSpace): Promise<BookPage
 export function needsConversion(pages: BookPage[], to: PageSpace): boolean {
   return pages.some((p) => !p.space || !sameSpace(p.space, to));
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2 — editorial zones. The page's nested areas, all in page points:
+//   canvas (trim + bleed, print books only) ⊇ trim ⊇ safe ⊇ text
+// and, for a page that faces another (a spread), the gutter band along the
+// inner edge, where the fold eats into the paper and nothing important goes.
+// Digital-only books have no bleed and no gutter unless they ask for them.
+
+/** Words keep this far inside the safe area (0.25 in), so they never touch a frame or the safe line. */
+export const TEXT_MARGIN_PT = 18;
+/** The band either side of a spread's fold kept free of faces and words (0.375 in, KDP's minimum inside margin). */
+export const GUTTER_PT = 27;
+
+export interface PageZones {
+  /** The whole canvas (trim plus bleed, when there is bleed). */
+  canvas: Rect;
+  trim: Rect;
+  safe: Rect;
+  /** Where words go: the safe area minus the text margin (and the gutter, on a facing page). */
+  text: Rect;
+  /** The band along the fold, on a page that faces another; null on a single page. */
+  gutter: Rect | null;
+  bleed: number;
+}
+
+export interface ZoneOptions {
+  /** A facing page in a spread: which side of the fold it is on. Absent: a single page (digital books). */
+  side?: "left" | "right";
+  safeMarginPt?: number;
+  textMarginPt?: number;
+  gutterPt?: number;
+}
+
+export function pageZones(space: PageSpace, options: ZoneOptions = {}): PageZones {
+  const b = space.bleed;
+  const canvas: Rect = { left: 0, top: 0, right: space.width, bottom: space.height };
+  const trim: Rect = { left: b, top: b, right: space.width - b, bottom: space.height - b };
+  const safe = inset(trim, options.safeMarginPt ?? SAFE_MARGIN_PT);
+  let text = inset(safe, options.textMarginPt ?? TEXT_MARGIN_PT);
+  let gutter: Rect | null = null;
+  if (options.side) {
+    const g = options.gutterPt ?? GUTTER_PT;
+    // The fold is the trim's inner edge: the right edge of a left-hand page, the left edge of a right-hand one.
+    gutter = options.side === "left" ? { left: trim.right - g, top: trim.top, right: trim.right, bottom: trim.bottom } : { left: trim.left, top: trim.top, right: trim.left + g, bottom: trim.bottom };
+    text = options.side === "left" ? { ...text, right: Math.min(text.right, gutter.left) } : { ...text, left: Math.max(text.left, gutter.right) };
+  }
+  return { canvas, trim, safe, text, gutter, bleed: b };
+}
+
+export const rectWidth = (r: Rect) => r.right - r.left;
+export const rectHeight = (r: Rect) => r.bottom - r.top;
+/** True when `inner` lies entirely inside `outer` (with a half-point tolerance for rounding). */
+export function rectInside(inner: Rect, outer: Rect, tolerance = 0.5): boolean {
+  return inner.left >= outer.left - tolerance && inner.top >= outer.top - tolerance && inner.right <= outer.right + tolerance && inner.bottom <= outer.bottom + tolerance;
+}
+export function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+/** An object's box (x, y, width, height — scale included, rotation ignored) as a Rect. */
+export function objectRect(o: { x: number; y: number; width: number; height: number; scaleX?: number; scaleY?: number }): Rect {
+  const w = o.width * Math.abs(o.scaleX ?? 1);
+  const h = o.height * Math.abs(o.scaleY ?? 1);
+  const left = (o.scaleX ?? 1) < 0 ? o.x - w : o.x;
+  const top = (o.scaleY ?? 1) < 0 ? o.y - h : o.y;
+  return { left, top, right: left + w, bottom: top + h };
+}

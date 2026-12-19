@@ -47,12 +47,12 @@ export function useBookAutosave({ enabled, initialUpdatedAt, draft, prepare, t }
     });
   }
 
-  const { id, title, pages, status, trimSize, bleed, paper, cover } = draft;
+  const { id, title, pages, status, trimSize, bleed, paper, cover, design } = draft;
   useEffect(() => {
     if (!enabled || conflict) return;
     const timer = setTimeout(() => saveNow(), AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [enabled, conflict, id, title, pages, status, trimSize, bleed, paper, cover]);
+  }, [enabled, conflict, id, title, pages, status, trimSize, bleed, paper, cover, design]);
 
   return { conflict, saveNow };
 }

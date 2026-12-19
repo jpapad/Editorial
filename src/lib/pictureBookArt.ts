@@ -12,12 +12,22 @@ import type { AgeValue } from "@/lib/imageInput";
 import type { StoryLanguage } from "@/services/storyBook";
 import type { CastMember, PictureBookPlan, RewriteAction } from "@/services/pictureBook";
 import type { PageLayout, Shot, TextPlace } from "@/lib/pictureBookStyles";
-import { findCalmArea, type Art, type CalmArea } from "@/utils/pictureBookLayout";
+import { findCalmArea, type CalmArea } from "@/utils/pictureBookLayout";
+import { assetIdFromUrl, parseImageMeta } from "@/lib/imageAsset";
+import { classifyAppResponse } from "@/lib/providerFailure";
+import type { PicArt } from "@/utils/pictureBookSession";
+import type { StyleSnapshot } from "@/lib/styleLibrary";
+import type { BibleOverrides, BibleSnapshot } from "@/lib/visualBible";
+import type { AgeBand, DirectedPage, DirectionCategory, SceneDirection } from "@/lib/artDirection";
 
-async function post<T>(url: string, body: unknown, t: TFunction, fallback: string): Promise<T> {
-  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function post<T>(url: string, body: unknown, t: TFunction, fallback: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
-  if (!response.ok || !data) throw new Error(aiErrorText(t, response.status, data?.error ?? fallback));
+  if (!response.ok || !data) {
+    const d = (data ?? {}) as { authorize?: boolean; userBusy?: boolean; failure?: unknown; providerBilling?: string; reason?: string };
+    // The server's classification travels with the error (phase 1E.1): the studio tells "may have been billed" from "nothing was drawn".
+    throw Object.assign(new Error(aiErrorText(t, response.status, data?.error ? t(data.error) : fallback)), { status: response.status, authorize: d.authorize === true, userBusy: d.userBusy === true, reason: d.reason, failure: classifyAppResponse(response.status, data), providerBilling: d.providerBilling });
+  }
   return data;
 }
 
@@ -33,17 +43,64 @@ export interface ArtLookInput {
   style: string;
   palette: string;
   age?: AgeValue;
+  /** The book's frozen style (lib/styleLibrary.ts) — sent with every picture. */
+  styleSpec?: StyleSnapshot;
+  /** The book's frozen Visual Bible version (phase 1C) and its own overrides — absent: everything as before. */
+  bible?: BibleSnapshot;
+  bibleOverrides?: BibleOverrides;
+  /** The approved storyboard version in force (phase 1D) — only the version: the server reads the storyboard itself. Never for the cover. */
+  direction?: { sessionId: string; version: number };
 }
 
-async function art(body: Record<string, unknown>, t: TFunction): Promise<Art> {
-  const data = await post<{ src: string }>("/api/picture-book-art", body, t, t("Generation failed"));
-  const size = await imageSize(data.src);
-  return { src: data.src, ...size };
+/** Each picture request: its ledger key (lib/imageJobs.ts — the same key is never paid twice) and a way to cancel it. */
+export interface ArtCall {
+  jobKey?: string;
+  signal?: AbortSignal;
+  /**
+   * The user explicitly asked to draw again a picture whose last attempt has
+   * an unknown outcome (a timeout): the server then takes the key over,
+   * knowing the provider may bill twice. Never set automatically.
+   */
+  retryAuthorized?: boolean;
 }
 
-/** A character's model sheet — from words, or from a photo of the child (JPEG/PNG data URL). */
-export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction, photo?: string): Promise<Art> {
-  return art({ kind: "sheet", member, photo, ratio: "3:2", ...look }, t);
+interface ArtAnswer {
+  src: string;
+  width: number;
+  height: number;
+  asset?: { id: string; url: string; private: boolean };
+  meta?: unknown;
+}
+
+/** Waits before trying a request again after its connection dropped (same key: no second charge). */
+const RETRY_WAITS_MS = [1_500, 5_000];
+
+async function art(body: Record<string, unknown>, t: TFunction, call: ArtCall): Promise<PicArt> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const data = await post<ArtAnswer>("/api/picture-book-art", { ...body, jobKey: call.jobKey, ...(call.retryAuthorized ? { retry: "authorized" } : {}) }, t, t("Generation failed"), call.signal);
+      const meta = parseImageMeta(data.meta) ?? undefined;
+      const size = data.width > 0 && data.height > 0 ? { width: data.width, height: data.height } : await imageSize(data.src);
+      return { src: data.src, ...size, ...(data.asset && data.asset.id !== "inline" ? { asset: { id: data.asset.id, private: data.asset.private } } : {}), ...(meta ? { meta } : {}) };
+    } catch (err) {
+      const status = (err as { status?: number }).status;
+      const wait = RETRY_WAITS_MS[attempt];
+      // Retried only with a key (so a picture finished meantime comes back free), and only for a lost connection or "still drawing".
+      if (call.signal?.aborted || !call.jobKey || wait === undefined || !(status === undefined || status === 409)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+}
+
+/** A picture as a reference for the server: its storage id when it has one, else a small JPEG. */
+async function reference(a: PicArt, maxSide: number, quality = 0.88): Promise<{ asset: string } | { src: string }> {
+  const id = a.asset?.id ?? assetIdFromUrl(a.src);
+  return id ? { asset: id } : { src: await toJpegDataUrl(a.src, maxSide, quality) };
+}
+
+/** A character's model sheet — from words, or from a photo of the child (JPEG/PNG data URL, with the guardian's consent). */
+export function drawSheet(member: Pick<CastMember, "name" | "look">, look: ArtLookInput, t: TFunction, call: ArtCall & { photo?: string; consent?: boolean } = {}): Promise<PicArt> {
+  return art({ kind: "sheet", member, photo: call.photo, consent: call.photo ? call.consent === true : undefined, ratio: "3:2", ...look }, t, call);
 }
 
 export interface PageArtInput {
@@ -51,18 +108,27 @@ export interface PageArtInput {
   shot: Shot;
   layout: PageLayout;
   textPlace: TextPlace;
-  cast: Pick<CastMember, "name" | "look">[];
+  /** With their ids: the sheets are matched to them by id. */
+  cast: Pick<CastMember, "id" | "name" | "look">[];
   avoid?: string[];
+  /** 1-based (0: the cover) — sent only with a Visual Bible. */
+  pageNumber?: number;
 }
 
-/** A page's draft, drawn from the cast's model sheets (same order as `page.cast`). */
-export async function drawPage(page: PageArtInput, sheets: string[], look: ArtLookInput, ratio: string, t: TFunction): Promise<Art> {
-  return art({ kind: "page", page, sheets: await Promise.all(sheets.map((s) => toJpegDataUrl(s, 768))), ratio, ...look }, t);
+/** The model sheets of the characters in the picture, by cast id (a character without one is drawn from words). */
+async function sheetRefs(cast: PageArtInput["cast"], sheets: Record<string, PicArt>, maxSide: number) {
+  return Promise.all(cast.filter((c) => sheets[c.id]).map(async (c) => ({ castId: c.id, ...(await reference(sheets[c.id], maxSide)) })));
 }
 
-/** The finished picture, repainted over the approved draft (Google's Pro model, 4K). */
-export async function finishPage(page: PageArtInput, draft: string, sheets: string[], look: ArtLookInput, ratio: string, t: TFunction): Promise<Art> {
-  return art({ kind: "final", page, draft: await toJpegDataUrl(draft, 1280, 0.92), sheets: await Promise.all(sheets.map((s) => toJpegDataUrl(s, 640))), ratio, ...look }, t);
+/** A page's draft, drawn from the cast's model sheets. */
+export async function drawPage(page: PageArtInput, sheets: Record<string, PicArt>, look: ArtLookInput, ratio: string, t: TFunction, call: ArtCall = {}): Promise<PicArt> {
+  return art({ kind: "page", page, sheets: await sheetRefs(page.cast, sheets, 768), ratio, ...look }, t, call);
+}
+
+/** The finished picture, repainted over the approved draft (Google's Pro model, asked for 4K — what arrives is measured). */
+export async function finishPage(page: PageArtInput, draft: PicArt, sheets: Record<string, PicArt>, look: ArtLookInput, ratio: string, t: TFunction, call: ArtCall = {}): Promise<PicArt> {
+  const d = await reference(draft, 1280, 0.92);
+  return art({ kind: "final", page, ...("asset" in d ? { draftAsset: d.asset } : { draft: d.src }), sheets: await sheetRefs(page.cast, sheets, 640), ratio, ...look }, t, call);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -151,4 +217,16 @@ export function measureText(text: string, font: string): number {
   if (!measurer) return text.length * 10;
   measurer.font = `normal ${font}`;
   return measurer.measureText(text).width;
+}
+
+/**
+ * AI-assisted art direction for some storyboard pages (/api/art-direction,
+ * phase 1D): one text request, only ever on the user's click. Invented ids
+ * come back in `rejected`; every scene is a draft to review.
+ */
+export async function suggestDirection(
+  input: { bible: BibleSnapshot; bibleOverrides?: BibleOverrides | null; pages: readonly DirectedPage[]; targets: number[]; category: DirectionCategory; age?: AgeBand; names: Record<string, string> },
+  t: TFunction,
+): Promise<{ scenes: SceneDirection[]; rejected: string[] }> {
+  return post<{ scenes: SceneDirection[]; rejected: string[] }>("/api/art-direction", input, t, t("The suggestion failed"));
 }

@@ -69,8 +69,9 @@ export function useT(): TFunction {
 
 /** User-facing text for an AI route's HTTP error (the server's own message is English). */
 export function aiErrorText(t: TFunction, status: number, fallback: string): string {
-  if (status === 429 && /too many requests/i.test(fallback)) return t("Too many requests — wait a moment and try again.");
-  if (status === 429) return t("You've used all your AI credits for this month. They reset on the 1st — or get more under Plans & credits.");
+  if (status === 429 && /too many requests|πάρα πολλά αιτήματα/i.test(fallback)) return t("Too many requests — wait a moment and try again.");
+  // Only the monthly-credit answer means credits ran out; any other 429 (a picture limit, a busy provider) says what it is (phase 1E.1).
+  if (status === 429 && (/monthly ai limit|μηνιαίο όριο/i.test(fallback) || /^(HTTP 429)?$/.test(fallback.trim()))) return t("You've used all your AI credits for this month. They reset on the 1st — or get more under Plans & credits.");
   if (status === 401) return t("Sign in to use AI features.");
   if (status === 422) return t("This photo can't be turned into a coloring page for children. Try another one.");
   return fallback;

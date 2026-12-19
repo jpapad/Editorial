@@ -9,7 +9,7 @@ import { cn } from "@/utils/cn";
 import { aiErrorText, useLanguage, useT } from "@/lib/i18n";
 import { useAiUsage } from "@/lib/aiUsage";
 import { makeBookPicture } from "@/lib/lineArt";
-import ArtOptions, { pictureNote, useArtOptions } from "@/components/studio/screens/ArtOptions";
+import ArtOptions, { pictureNote, styleFor, useArtOptions } from "@/components/studio/screens/ArtOptions";
 import { addMedia } from "@/lib/mediaStore";
 import { storyPageFromImage } from "@/utils/imagePages";
 import { interiorSpace } from "@/utils/pageGeometry";
@@ -92,7 +92,7 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
       if (stopRef.current) break;
       update(i, { status: "running" });
       try {
-        const picture = await makeBookPicture(story.pages[i].scene, story.theme, t, { character: story.character, characterRef: reference, styleRef, color: inColor, quality: art.quality, age: story.ageGroup, check: art.check });
+        const picture = await makeBookPicture(story.pages[i].scene, story.theme, t, { character: story.character, characterRef: reference, styleRef, color: inColor, quality: art.quality, age: story.ageGroup, check: art.check, styleSpec: styleFor(art, inColor ? "color" : "lineart") });
         const { src, size } = picture;
         if (followFirst && !reference) reference = picture.styleSource ?? undefined;
         else if (!followFirst && art.sameStyle && !styleRef) styleRef = picture.styleSource ?? undefined;
@@ -250,7 +250,7 @@ export default function StoryBookDialog({ onClose, onCreated }: { onClose: () =>
             </ol>
             <Toggle checked={followFirst} onChange={setFollowFirst} label={t("Draw every page from page 1's character")} />
             <Toggle checked={inColor} onChange={setInColor} label={t("A color picture book (not for coloring)")} />
-            <ArtOptions value={art} onChange={setArt} showSameStyle={!followFirst} />
+            <ArtOptions value={art} onChange={setArt} showSameStyle={!followFirst} output={inColor ? "color" : "lineart"} />
             {inColor && <p className="text-helper text-ink-muted">{t("The story's pictures are drawn in full color; the activity pages stay black and white to write and color on. Color pages cost more to print on Amazon KDP.")}</p>}
             <fieldset className="flex flex-col gap-2 rounded-row-sm border border-hairline p-3">
               <legend className="px-1 text-card-title font-semibold text-ink">{t("Story pack: activity pages after the story")}</legend>
