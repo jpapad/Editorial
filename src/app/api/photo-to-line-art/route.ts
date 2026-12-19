@@ -2,6 +2,8 @@
 // URL and returns a line-art PNG data URL from services/aiGenerator.ts's
 // photoToLineArtWithFallback: Google (Nano Banana) while its credit lasts,
 // else OpenAI. Node runtime (the services read their keys from process.env).
+// Temporarily OFF for privacy (lib/features.ts PHOTO_TO_LINE_ART_ENABLED): every
+// request gets 403 before anything else.
 
 import { NextResponse } from "next/server";
 import { photoToLineArtWithFallback } from "@/services/aiGenerator";
@@ -9,11 +11,17 @@ import { googleImageConfigured } from "@/services/googleImage";
 import { reserveCredits } from "@/lib/aiCredits";
 import { googleCreditsOk, recordGoogleSpend, recordGoogleTextSpend } from "@/lib/aiSpend";
 import { checkPhotoSafety } from "@/services/photoSafety";
+import { PHOTO_TO_LINE_ART_ENABLED } from "@/lib/features";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ACCEPTED = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+const PHOTO_TO_LINE_ART_OFF = "Turning a photo into a coloring page is turned off for now. Draw or describe the picture instead.";
+
 export async function POST(request: Request) {
+  // Privacy containment: refused before the body is even read — no credit,
+  // safety check, AI call or upload — so older clients can't get around it.
+  if (!PHOTO_TO_LINE_ART_ENABLED) return NextResponse.json({ error: PHOTO_TO_LINE_ART_OFF, photoDisabled: true }, { status: 403 });
   let body: { photo?: unknown; note?: unknown };
   try {
     body = await request.json();

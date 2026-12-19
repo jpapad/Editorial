@@ -47,9 +47,10 @@ ok(/A personalised book: a child is the hero/.test(dialog) && /How they look/.te
 const helper = fs.readFileSync(new URL("../../src/lib/pictureBookArt.ts", import.meta.url), "utf8");
 ok(!/photo/.test(/export function drawSheet[^\n]*\n[^\n]*/.exec(helper)?.[0] ?? "photo"), "drawSheet no longer takes or sends a photo");
 
-// Photo → coloring page (a different feature) is untouched by this hotfix.
+// Photo → coloring page is a separate feature with its own containment (tests/unit/photo-to-line-art-off.test.mts);
+// its implementation is kept for a reviewed restore.
 const lineArt = fs.readFileSync(new URL("../../src/app/api/photo-to-line-art/route.ts", import.meta.url), "utf8");
-ok(/checkPhotoSafety/.test(lineArt) && !/photoDisabled/.test(lineArt), "photo-to-line-art is unchanged");
+ok(/checkPhotoSafety/.test(lineArt) && /photoToLineArtWithFallback/.test(lineArt), "photo-to-line-art keeps its implementation (switched off separately)");
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
 process.exit(fails ? 1 : 0);

@@ -19,6 +19,7 @@ import ArtOptions, { pictureNote, useArtOptions } from "@/components/studio/scre
 import { fixFor, PAGE_PROBLEMS, type PageProblem } from "@/lib/pageProblems";
 import type { AgeValue } from "@/lib/imageInput";
 import { autoVectorizeOn, setAutoVectorize } from "@/lib/vectorizeImage";
+import { PHOTO_TO_LINE_ART_ENABLED } from "@/lib/features";
 import type { ImageSize } from "@/utils/imagePages";
 
 const MAX_SERIES = 12;
@@ -722,9 +723,12 @@ export default function AiStudioPanel(props: AiStudioPanelProps) {
       <div className="shrink-0">
         <SketchCleanupSection onPickStamp={props.onPickStamp} onPlaceFullPage={props.onPlaceFullPage} />
       </div>
-      <div className="shrink-0">
-        <PhotoToPageSection onPickStamp={props.onPickStamp} onPlaceFullPage={props.onPlaceFullPage} onUsed={refresh} />
-      </div>
+      {/* Photo to coloring page: temporarily off for privacy (lib/features.ts). */}
+      {PHOTO_TO_LINE_ART_ENABLED && (
+        <div className="shrink-0">
+          <PhotoToPageSection onPickStamp={props.onPickStamp} onPlaceFullPage={props.onPlaceFullPage} onUsed={refresh} />
+        </div>
+      )}
       <div className="shrink-0">
         <ChangePictureSection selected={props.selectedPicture} inColor={Boolean(props.pageInColor)} onReplace={props.onReplaceSelected} onUsed={refresh} />
       </div>
