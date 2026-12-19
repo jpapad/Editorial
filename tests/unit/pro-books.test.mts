@@ -61,7 +61,14 @@ process.env.OPENAI_API_KEY = "sk-test";
 const sent: FormData[] = [];
 globalThis.fetch = (async (_url: string, init?: RequestInit) => {
   if (init?.body instanceof FormData) sent.push(init.body);
-  return new Response(JSON.stringify({ data: [{ b64_json: "iVBORw0KGgo=" }] }), { status: 200 });
+  // A real PNG header (1024×1536): what the provider returns is measured, never assumed from the size asked for.
+  const header = Buffer.alloc(24);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(header);
+  header.writeUInt32BE(13, 8);
+  header.write("IHDR", 12, "ascii");
+  header.writeUInt32BE(1024, 16);
+  header.writeUInt32BE(1536, 20);
+  return new Response(JSON.stringify({ data: [{ b64_json: header.toString("base64") }] }), { status: 200 });
 }) as typeof fetch;
 const edited = await editPictureWithFallback(png, "add a hat", { googleReady: true, style: "lineart", ratio: "3:4" });
 ok(edited.provider === "openai" && edited.height > edited.width && String(sent[0]?.get("prompt")).includes("add a hat"), "Google failing → OpenAI makes the change, portrait for a portrait picture");

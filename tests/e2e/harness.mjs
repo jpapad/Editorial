@@ -18,8 +18,44 @@ export function check(cond, name, detail = "") {
   if (!cond) process.exitCode = 1;
 }
 
-/** PW_CHANNEL=msedge (or chrome) uses an installed browser instead of Playwright's own download. */
-export const launch = () => chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+/**
+ * The app's routes that call a PAID provider (AI text, images, read-aloud) or
+ * an external payment service. A test must mock each one it triggers
+ * (`page.route(...)`): an unmocked call is answered here with HTTP 503, never
+ * reaches the dev server (which may hold real credentials), and fails the test.
+ */
+export const PAID_API = /^\/api\/(tts|check-page|edit-picture|editor-command|generate-cover|generate-line-art|listing-ideas|niche-ideas|page-from-instructions|page-library-ideas|photo-to-line-art|picture-book-art|plan-book|plan-picture-book|plan-story|rewrite-page|art-direction|store-photo|translate-texts|billing\/checkout|billing\/portal)(\/|$)/;
+const appOrigin = new URL(BASE).origin;
+const unmockedPaid = [];
+async function guardPaid(context) {
+  // Context-level: a page's own page.route() mock always takes precedence over this.
+  await context.route((url) => url.origin === appOrigin && PAID_API.test(url.pathname), (route) => {
+    const r = route.request();
+    unmockedPaid.push(`${r.method()} ${new URL(r.url()).pathname}`);
+    return route.fulfill({ status: 503, json: { error: "E2E guard: this paid API call is not mocked by the test" } });
+  });
+}
+process.on("exit", () => {
+  for (const call of [...new Set(unmockedPaid)]) check(false, `no unmocked paid API call (blocked: ${call})`);
+});
+
+/** PW_CHANNEL=msedge (or chrome) uses an installed browser instead of Playwright's own download. Every context gets the paid-API guard. */
+export async function launch() {
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...args) => {
+    const context = await newContext(...args);
+    await guardPaid(context);
+    return context;
+  };
+  browser.newPage = async (options) => {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    page.close = (closeOptions) => context.close(closeOptions); // as Browser.newPage's own pages do
+    return page;
+  };
+  return browser;
+}
 
 /**
  * A page with its own error log (`page.errors`). `lang` is written to

@@ -38,6 +38,13 @@ await t.screenshot({ path: shot("groups-teacher.png"), fullPage: true });
 const kidCtx = await b.newContext({ viewport: { width: 1200, height: 900 } });
 const k = await newPage(kidCtx, { lang: null });
 await mockSupabase(k, { signedIn: false, db });
+// Read-aloud (/api/tts, a paid Google call) is mocked as "not set up": the browser's own voice takes over.
+const ttsCalls = [];
+const noTts = (route) => {
+  ttsCalls.push(route.request().postDataJSON());
+  return route.fulfill({ status: 503, json: { error: "Read-aloud isn't set up" } });
+};
+await k.route(`${BASE}/api/tts`, noTts);
 await k.goto(`${BASE}/kids`);
 await k.getByLabel("Κωδικός τάξης").fill(code.toLowerCase());
 await k.getByRole("button", { name: "Πάμε!" }).click();
@@ -78,6 +85,7 @@ check((await k.getByText("1 από 2 σελίδες").count()) === 1, "back home
 // A second tablet: the work is there too.
 const k2 = await newPage(await b.newContext({ viewport: { width: 1200, height: 900 } }), { lang: null });
 await mockSupabase(k2, { signedIn: false, db });
+await k2.route(`${BASE}/api/tts`, noTts);
 await k2.goto(`${BASE}/kids/${code}`);
 await k2.getByRole("button", { name: /Μαρία/ }).click();
 await k2.getByRole("button", { name: names[maria.pin[0]], exact: true }).click();
@@ -109,4 +117,5 @@ await k.reload();
 await k.waitForTimeout(1500);
 check((await k.getByRole("heading", { name: "Ποιος είσαι;" }).count()) === 1, "after 'New pictures' the old tablet has to sign in again");
 noPageErrors(t, k, k2);
+console.log(`read-aloud requests answered by the mock: ${ttsCalls.length}`);
 await b.close();

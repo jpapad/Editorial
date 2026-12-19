@@ -1,0 +1,348 @@
+{
+ "capturedBefore": "phase 1C (2026-12-18), from the unchanged builders",
+ "count": 8200,
+ "total": "68fb703a55f59431d543144c5d07d478",
+ "groups": {
+  "final|bold-easy-coloring": {
+   "n": 96,
+   "sha": "c039c5ae16a9403131c797e1e1d3cefa"
+  },
+  "final|cinematic-3d": {
+   "n": 96,
+   "sha": "1cfe32f4eeb97ed95728ad6d89f79595"
+  },
+  "final|cinematic-fantasy": {
+   "n": 96,
+   "sha": "0f262de5767b02856a453905335a8385"
+  },
+  "final|clay-illustration": {
+   "n": 96,
+   "sha": "04d340b2f2655a539e2da289f6cb64f5"
+  },
+  "final|colored-pencil": {
+   "n": 96,
+   "sha": "2fd0ac9ca4836facbda62ead06a8448c"
+  },
+  "final|crayon": {
+   "n": 96,
+   "sha": "8ce1c6beb3cb8eb5e26fafbcaa4675d2"
+  },
+  "final|culinary-editorial": {
+   "n": 96,
+   "sha": "ff28389cfd09fb1e74ee76b3f280183b"
+  },
+  "final|detailed-coloring": {
+   "n": 96,
+   "sha": "0cdc559992a48210b12e173b5f2fe117"
+  },
+  "final|flat-cartoon": {
+   "n": 96,
+   "sha": "728bec42f22acaa29690fca75a194868"
+  },
+  "final|gouache-storybook": {
+   "n": 96,
+   "sha": "62f6e31b54816ea20ac09d72209202bb"
+  },
+  "final|gouache": {
+   "n": 96,
+   "sha": "5a89f1f56272a9f29e1e9785873cce7f"
+  },
+  "final|historical-illustration": {
+   "n": 96,
+   "sha": "e9998dfb0b3679ba865b2790ac53057f"
+  },
+  "final|magical-watercolor": {
+   "n": 96,
+   "sha": "638ec4ad33875f9b9863b7e9bbef4d7c"
+  },
+  "final|nonexistent": {
+   "n": 48,
+   "sha": "5ace8c02422eafcb7f33da17db993bca"
+  },
+  "final|paper-collage": {
+   "n": 96,
+   "sha": "9d559dcb52d699ddb442078612557428"
+  },
+  "final|paper-craft": {
+   "n": 96,
+   "sha": "704cbab51d3719e7fff5d60474dd1762"
+  },
+  "final|pencil": {
+   "n": 96,
+   "sha": "8f54b07058a95d1011de92a070da2b22"
+  },
+  "final|soft-3d": {
+   "n": 96,
+   "sha": "040ddc060a1caeb76ee125729995d242"
+  },
+  "final|soft-cartoon": {
+   "n": 96,
+   "sha": "ea2c2ee0d0aacc0a683d1c8cf18f8065"
+  },
+  "final|vintage-encyclopedia": {
+   "n": 96,
+   "sha": "efd2ac3d9de64072072fcf535a96d261"
+  },
+  "final|watercolor": {
+   "n": 96,
+   "sha": "ca5bdc0f1cc9c2093cbde82470e354e5"
+  },
+  "page|bold-easy-coloring": {
+   "n": 288,
+   "sha": "5f100bad337ee866cc747f9d988e1fca"
+  },
+  "page|cinematic-3d": {
+   "n": 288,
+   "sha": "47aa7d43ead96b1be3275a8ea3631764"
+  },
+  "page|cinematic-fantasy": {
+   "n": 288,
+   "sha": "9ad26b31e3be0d30df09ec782d30c08d"
+  },
+  "page|clay-illustration": {
+   "n": 288,
+   "sha": "ccce59c0fd57f49bfa2a3b0e21f707c7"
+  },
+  "page|colored-pencil": {
+   "n": 288,
+   "sha": "868f5c58e83f357ccc693de7e77645ba"
+  },
+  "page|crayon": {
+   "n": 288,
+   "sha": "f0f21d897f3aeff3f41ca4e4a453c25a"
+  },
+  "page|culinary-editorial": {
+   "n": 288,
+   "sha": "736e26c2c19c009a7c80fe14b4f4afe0"
+  },
+  "page|detailed-coloring": {
+   "n": 288,
+   "sha": "5ac6e019ef190e6bfd9c5413d7879d74"
+  },
+  "page|flat-cartoon": {
+   "n": 288,
+   "sha": "16f057212e1459a94f0beb0660aad06c"
+  },
+  "page|gouache-storybook": {
+   "n": 288,
+   "sha": "d1aca67e55e08cdb72be1e81b43cbfab"
+  },
+  "page|gouache": {
+   "n": 288,
+   "sha": "aea07c14ea48aadfa70dcafcdb962cd6"
+  },
+  "page|historical-illustration": {
+   "n": 288,
+   "sha": "ccf4b3ed2547156e8bb1aa396045f555"
+  },
+  "page|magical-watercolor": {
+   "n": 288,
+   "sha": "1e02fdeb4c536b98226ae658d8d8ac43"
+  },
+  "page|nonexistent": {
+   "n": 144,
+   "sha": "fa25ac158738a3e6989d2e87c638c4c7"
+  },
+  "page|paper-collage": {
+   "n": 288,
+   "sha": "911afaf0b6a3544bd8854e8210ab5a3b"
+  },
+  "page|paper-craft": {
+   "n": 288,
+   "sha": "a3d2246c22a9272e05a2bdb8a18d0774"
+  },
+  "page|pencil": {
+   "n": 288,
+   "sha": "9f7bbced9a377cd1f7b8cda39bb9e10c"
+  },
+  "page|soft-3d": {
+   "n": 288,
+   "sha": "8064d9ddafe36a889f999ee720f58e0a"
+  },
+  "page|soft-cartoon": {
+   "n": 288,
+   "sha": "83ee0c1b2020b12f6ba39bf71fbd6969"
+  },
+  "page|vintage-encyclopedia": {
+   "n": 288,
+   "sha": "7662d2ad441d67ec0fe4f7172f5c7a35"
+  },
+  "page|watercolor": {
+   "n": 288,
+   "sha": "cbff4b5af83418d39596a7ba4fb7ba62"
+  },
+  "sheetphoto|bold-easy-coloring": {
+   "n": 8,
+   "sha": "7d8ef7ebc347523946990e0cc153d23d"
+  },
+  "sheetphoto|cinematic-3d": {
+   "n": 8,
+   "sha": "fa10d38ae944ab2fe876d6ea0070360f"
+  },
+  "sheetphoto|cinematic-fantasy": {
+   "n": 8,
+   "sha": "563e002ce190902efaa2cd237309c16b"
+  },
+  "sheetphoto|clay-illustration": {
+   "n": 8,
+   "sha": "c16186a537fa4b80d1f50b461939b134"
+  },
+  "sheetphoto|colored-pencil": {
+   "n": 8,
+   "sha": "1d860d7b3dc35ca7f3fb63174ff5f1dc"
+  },
+  "sheetphoto|crayon": {
+   "n": 8,
+   "sha": "a6574314e714222bf17ff5d55e301dc6"
+  },
+  "sheetphoto|culinary-editorial": {
+   "n": 8,
+   "sha": "2c27628bf1451baa2d84244c31436237"
+  },
+  "sheetphoto|detailed-coloring": {
+   "n": 8,
+   "sha": "c19f8a264c6b3da7efeed202510518b4"
+  },
+  "sheetphoto|flat-cartoon": {
+   "n": 8,
+   "sha": "bb056e5ea56250bea744ef0efd4f0454"
+  },
+  "sheetphoto|gouache-storybook": {
+   "n": 8,
+   "sha": "31ae6aefb2db55d591350fcecb31df84"
+  },
+  "sheetphoto|gouache": {
+   "n": 8,
+   "sha": "e0441445dac3e6831b641cbcfd08f5f7"
+  },
+  "sheetphoto|historical-illustration": {
+   "n": 8,
+   "sha": "1c06bf5e4723aaae0ea7d1611c8f1c0a"
+  },
+  "sheetphoto|magical-watercolor": {
+   "n": 8,
+   "sha": "646329436be3e7cde3333439404ae91e"
+  },
+  "sheetphoto|nonexistent": {
+   "n": 4,
+   "sha": "f8a102926492bf708069b68e85ab4526"
+  },
+  "sheetphoto|paper-collage": {
+   "n": 8,
+   "sha": "899730a124ccf7a62ca3551ea53886a7"
+  },
+  "sheetphoto|paper-craft": {
+   "n": 8,
+   "sha": "7527aee32f69505ccf931477d7a7ee81"
+  },
+  "sheetphoto|pencil": {
+   "n": 8,
+   "sha": "ecfd2c83f86c221b2b2e23ba1461571c"
+  },
+  "sheetphoto|soft-3d": {
+   "n": 8,
+   "sha": "5fb7d750946b86c8b0bc6bdc761aaa3f"
+  },
+  "sheetphoto|soft-cartoon": {
+   "n": 8,
+   "sha": "ce1963bdd4a0d0185c6c46a4d51c3940"
+  },
+  "sheetphoto|vintage-encyclopedia": {
+   "n": 8,
+   "sha": "f940ceb92a3f81e0e3697b15a9673786"
+  },
+  "sheetphoto|watercolor": {
+   "n": 8,
+   "sha": "58751bc6c76f533b5cd9eda39aeaa311"
+  },
+  "sheet|bold-easy-coloring": {
+   "n": 8,
+   "sha": "d318187a00b8b48d1f712d937aa5861f"
+  },
+  "sheet|cinematic-3d": {
+   "n": 8,
+   "sha": "24319ff73698ef867596232cb30c0ffb"
+  },
+  "sheet|cinematic-fantasy": {
+   "n": 8,
+   "sha": "74a8f1cbea24126af8c0ee28c42e75b9"
+  },
+  "sheet|clay-illustration": {
+   "n": 8,
+   "sha": "a7536f4d21c9520ca2b74786fc0d3567"
+  },
+  "sheet|colored-pencil": {
+   "n": 8,
+   "sha": "ac71ecf13d7c327fde6a86d259309710"
+  },
+  "sheet|crayon": {
+   "n": 8,
+   "sha": "2286a09c40c2f3595a66ffd14096c72b"
+  },
+  "sheet|culinary-editorial": {
+   "n": 8,
+   "sha": "bc0c6bda4cd2450e76845cc611a0e9d5"
+  },
+  "sheet|detailed-coloring": {
+   "n": 8,
+   "sha": "45f7827defde7c786c8839b83179b901"
+  },
+  "sheet|flat-cartoon": {
+   "n": 8,
+   "sha": "f521cb95f4d666d13fbe5ff28123aa4a"
+  },
+  "sheet|gouache-storybook": {
+   "n": 8,
+   "sha": "9ad285a2d1694b55cf8a0d7ff8ddc8a1"
+  },
+  "sheet|gouache": {
+   "n": 8,
+   "sha": "57de3e80ba4999e99e51210cd3d786b7"
+  },
+  "sheet|historical-illustration": {
+   "n": 8,
+   "sha": "0fd7aa500fffb998e691d04e3a191e74"
+  },
+  "sheet|magical-watercolor": {
+   "n": 8,
+   "sha": "c176633efce18a2d964361cf563ed9a8"
+  },
+  "sheet|nonexistent": {
+   "n": 4,
+   "sha": "63cc14a52ad664adb1d01ed67c093203"
+  },
+  "sheet|paper-collage": {
+   "n": 8,
+   "sha": "bc968ab349b5653832d5a3fc2a4017a8"
+  },
+  "sheet|paper-craft": {
+   "n": 8,
+   "sha": "49003e2167f5d94cb3e9c79766c2c14f"
+  },
+  "sheet|pencil": {
+   "n": 8,
+   "sha": "0b0681b3e7c37eb0f76414e39d5ab9c0"
+  },
+  "sheet|soft-3d": {
+   "n": 8,
+   "sha": "f877559c67a5a1e0c7ca6c0cfb819958"
+  },
+  "sheet|soft-cartoon": {
+   "n": 8,
+   "sha": "4da1f4aa212a9e25a0811694325ce95a"
+  },
+  "sheet|vintage-encyclopedia": {
+   "n": 8,
+   "sha": "e75c2659f912fa7056049fa16d3412b0"
+  },
+  "sheet|watercolor": {
+   "n": 8,
+   "sha": "d4cf8125ac9d506457a25339d1f3c48c"
+  }
+ },
+ "samples": {
+  "sheet|magical-watercolor|3-5|spec": "A character model sheet for a children's picture book, on plain white paper.\nThe character: a small red fox with a green striped scarf\nShow the same character three times side by side: a front view, a side view, and one lively expression. Full body, the same proportions, colors and clothes in every pose, evenly lit.\nChildren's picture-book illustration in luminous traditional watercolor: transparent layered washes, soft wet-in-wet blooms at the edges of shapes, delicate fine ink or pencil linework only where it helps, gentle sparkle of light, rounded friendly characters with expressive eyes, a sense of quiet magic.\nColor palette: warm golden light against soft rose, powder blue and twilight indigo.\nLighting: Soft glowing light from one warm source, with luminous highlights left as bare paper.\nTexture: Visible cold-press watercolor paper grain and natural pigment granulation.\nRendering: Hand-painted look; transparent layers; edges soft and occasionally lost.\nComposition: one clear focal point; generous breathing room around the characters; background dissolving softly toward the edges.\nAvoid: no hard digital gradients or airbrush; no 3D rendering; no heavy black outlines; no text, letters, numbers, signatures or watermarks in the picture; no imitation of any named artist, studio, film, book or existing character.\nFor little children: simple, readable shapes and clear expressions.\nNo background scenery.\nAbsolutely no text, letters, words, numbers, labels or signatures anywhere in the picture.",
+  "page|watercolor|undefined|plain|close|full|top": "The attached image is the model sheet for this book's characters, in this order: image 1 — Fenn.\nDraw every one of them EXACTLY as on their sheet — same species, proportions, colors, clothes and accessories — but in a brand-new scene and pose. Do not copy the sheets' layout, white background or poses.\nFenn: a small red fox with a green striped scarf\nAlso in the picture, drawn from this description alone (no sheet is attached for this character): Olla: a round grey owl with big amber eyes.\nThe scene: the fox carries a lantern to the cottage at dusk\nClose-up: the main character's face and hands large, showing the feeling clearly.\nFull-bleed artwork that runs to every edge — no border, frame or white margin.\nKeep the top third calm and simple (soft sky, plain wall or faded background) with nothing important in it — the words are printed there.\nChildren's picture-book illustration in soft traditional watercolor: gentle washes, visible paper texture, loose pencil outlines, soft daylight, rounded friendly shapes and expressive faces. It looks hand-painted, like a published picture book — not digital 3D, not anime.\nColor palette: warm sunny tones — golden yellow, peach, coral, honey and warm greens.\nImportant — an earlier attempt went wrong, so make sure of this: the scarf was blue.\nAbsolutely no text, letters, words, numbers, labels or signatures anywhere in the picture.",
+  "final|nonexistent|9+|plain|wide|left": "The first attached image is the approved draft of this picture-book page. Repaint it as the finished, print-quality illustration: keep EXACTLY the same composition, framing, positions, poses, expressions, colors and the same calm empty area for the words — only add finish: cleaner shapes, richer texture and detail, refined light.\nThe other attached images are the characters' model sheets, in this order: image 2 — Fenn. Make sure each character matches their sheet.\nThe scene: the fox carries a lantern to the cottage at dusk\nChildren's picture-book illustration in soft traditional watercolor: gentle washes, visible paper texture, loose pencil outlines, soft daylight, rounded friendly shapes and expressive faces. It looks hand-painted, like a published picture book — not digital 3D, not anime.\nColor palette: warm sunny tones — golden yellow, peach, coral, honey and warm greens.\nAbsolutely no text, letters, words, numbers, labels or signatures anywhere in the picture."
+ }
+}

@@ -69,7 +69,7 @@ ok(/fold/.test(spread) && /left third calm/.test(spread) && !/model sheet/.test(
 ok(/vignette/.test(buildPagePrompt({ scene: "x", shot: "close", layout: "spot", textPlace: "top", cast: [] }, look)) && !/calm and simple/.test(buildPagePrompt({ scene: "x", shot: "close", layout: "spot", textPlace: "top", cast: [] }, look)), "a spot picture is a vignette with no text band");
 ok(/earlier attempt went wrong/.test(buildPagePrompt({ scene: "x", shot: "wide", layout: "full", textPlace: "top", cast: [], avoid: ["a fox tail on the hare"] }, look)), "a redraw is told what went wrong");
 const final = buildFinalPrompt({ scene: "x", shot: "wide", layout: "full", textPlace: "top", cast }, look);
-ok(/approved draft/.test(final) && /EXACTLY the same composition/.test(final) && /Γρηγόρης, Τασούλα/.test(final), "the final keeps the draft's composition and checks the sheets");
+ok(/approved draft/.test(final) && /EXACTLY the same composition/.test(final) && /image 2 — Γρηγόρης; image 3 — Τασούλα/.test(final), "the final keeps the draft's composition and checks the sheets (numbered after the draft)");
 ok(ART_STYLES.length >= 8 && PALETTES[0].prompt === "" && artStyle("nope").id === "watercolor" && ART_STYLES.every((s) => !/style of|disney|pixar|ghibli/i.test(s.prompt)), "styles are described in words, never 'in the style of' someone");
 
 // ---- words in color
@@ -209,7 +209,13 @@ process.env.OPENAI_API_KEY = "sk-test";
 const sent: { url: string; body: unknown }[] = [];
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
   sent.push({ url: String(url), body: init?.body });
-  return new Response(JSON.stringify({ data: [{ b64_json: "iVBORw0KGgo=" }] }), { status: 200 });
+  // A PNG header that says 1536×1024 (the picture's size is measured from its bytes).
+  const head = Buffer.alloc(33);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(head, 0);
+  head.write("IHDR", 12, "latin1");
+  head.writeUInt32BE(1536, 16);
+  head.writeUInt32BE(1024, 20);
+  return new Response(JSON.stringify({ data: [{ b64_json: head.toString("base64") }] }), { status: 200 });
 }) as typeof fetch;
 const png = { data: Buffer.from("iVBORw0KGgo=", "base64"), mimeType: "image/png" };
 const withSheets = await pictureBookArtWithFallback("draw", [png, png], { googleReady: true, ratio: "16:9", quality: "draft" });

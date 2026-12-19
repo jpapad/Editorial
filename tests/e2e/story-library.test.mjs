@@ -10,6 +10,11 @@ await p.addInitScript(() => {
   window.speechSynthesis.speak = (u) => window.__spoken.push({ text: u.text, lang: u.lang });
 });
 const db = await mockSupabase(p, { books: [bookRow()] });
+
+// The AI page check isn't part of this test: answered as the server answers a mocked (not really signed-in) session.
+await p.route(`${BASE}/api/check-page`, (route) => route.fulfill({ status: 401, json: { error: "Sign in to use AI features." } }));
+// No Google voice here: the app falls back to the browser's own speech, which this test checks.
+await p.route(`${BASE}/api/tts`, (route) => route.fulfill({ status: 503, json: { error: "Read-aloud voices aren't set up." } }));
 db.usage = { used: 0, limit: 20, extra: 0, plan: "free" };
 
 const story = {

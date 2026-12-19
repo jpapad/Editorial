@@ -1,9 +1,11 @@
 // Sketch-photo cleanup places line art; AI series fails cleanly when signed out;
 // comments panel asks to sign in; the book preview turns pages.
-import { launch, newPage, openEditor, check, inkNodes, shot, noPageErrors } from "./harness.mjs";
+import { BASE, launch, newPage, openEditor, check, inkNodes, shot, noPageErrors } from "./harness.mjs";
 
 const b = await launch();
 const p = await newPage(b);
+// Signed out: the AI series is refused, as the server refuses it without a session.
+await p.route(`${BASE}/api/generate-line-art`, (route) => route.fulfill({ status: 401, json: { error: "Sign in to use AI features." } }));
 await openEditor(p);
 
 // Synthetic phone photo: shaded paper + grain + a pencil house drawing
