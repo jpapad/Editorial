@@ -17,6 +17,12 @@ export const GOOGLE_IMAGE_MODELS = { draft: "gemini-2.5-flash-image", print: "ge
  * models need a paid account, not the free trial.)
  */
 export const GOOGLE_TEXT_MODELS = { smart: "gemini-4-carbon", fast: "gemini-3.5-flash" } as const;
+/**
+ * The second try for a `smart` job when Carbon times out, is overloaded or
+ * isn't available: Gemini 4 Neon, faster and a little cheaper, still able to
+ * plan a whole book (GOOGLE_TEXT_MODEL_ALT overrides it).
+ */
+export const GOOGLE_TEXT_FALLBACK_MODEL = "gemini-4-neon";
 export type TextTier = keyof typeof GOOGLE_TEXT_MODELS;
 
 /**

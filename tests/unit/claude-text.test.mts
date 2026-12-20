@@ -55,7 +55,7 @@ const refused = await claudePlanBook("x", "en").catch((e: Error) => e.message);
 ok(/declined/.test(String(refused)), `refusal → friendly message (${refused})`);
 next = { status: 401, body: { type: "error", error: { type: "authentication_error", message: "invalid x-api-key sk-ant-SECRET" } } };
 const denied = await claudePlanBook("x", "en").catch((e: Error) => e.message);
-ok(/ANTHROPIC_API_KEY/.test(String(denied)) && !String(denied).includes("SECRET"), `bad key → hint, no provider text leaked (${denied})`);
+ok(/setup problem/.test(String(denied)) && !String(denied).includes("SECRET") && !String(denied).includes(".env"), `bad key → plain hint, no provider text or .env path leaked (${denied})`);
 
 // Provider choice
 ok(textProvider({ ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }) === "anthropic", "Claude preferred when both keys exist");

@@ -289,7 +289,7 @@ export async function providerError(provider: string, what: string, response: Re
   console.error(`[aiGenerator] ${provider} ${what} failed: HTTP ${response.status}`, await response.text().catch(() => ""));
   const hint =
     response.status === 401 || response.status === 403
-      ? "the API key was rejected — check it in .env.local"
+      ? "the service refused the request (setup problem)"
       : response.status === 429
         ? "rate limit or quota reached — try again later"
         : response.status >= 500
@@ -300,7 +300,7 @@ export async function providerError(provider: string, what: string, response: Re
 
 export function requireEnv(name: string): string {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is not set — see .env.local.example`);
+  if (!value) throw new Error(`${name} is not set on the server`);
   return value;
 }
 

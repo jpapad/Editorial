@@ -10,7 +10,7 @@
 // Pictures are made by the image providers (services/aiGenerator.ts).
 
 import { claudeEditorCommand, claudeJson, claudeListingIdeas, claudeNicheIdeas, claudePageSpec, claudePlanBook, claudePlanStory, claudeTranslate } from "@/services/claudeText";
-import { geminiEditorCommand, geminiJson, geminiListingIdeas, geminiNicheIdeas, geminiPageSpec, geminiPlanBook, geminiPlanStory, geminiTranslate, type SpendSink } from "@/services/googleText";
+import { geminiEditorCommand, geminiJson, geminiListingIdeas, geminiNicheIdeas, geminiPageSpec, geminiPlanBook, geminiPlanStory, geminiTranslate, GoogleTextError, type SpendSink } from "@/services/googleText";
 import { googleConfigured, realKey } from "@/services/googleClient";
 import { buildPageSpecPrompt, parsePageSpec, type PageMode, type PageSpec } from "@/services/pageSpec";
 import { buildNichePrompt, parseNicheIdeas, type NicheIdea, type NicheRequest } from "@/services/nicheIdeas";
@@ -48,8 +48,22 @@ export function textProvider(env: Record<string, string | undefined> = process.e
 
 export class NoTextProviderError extends Error {
   constructor() {
-    super("No AI is set up — add the GOOGLE_* variables, ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY to .env.local.");
+    super(TEXT_AI_NOT_SET_UP);
   }
+}
+
+// What a user sees when the text AI fails: fixed sentences (translated in
+// i18n-el.ts). Each provider's own reason goes to the server log.
+export const TEXT_AI_NOT_SET_UP = "The AI writer isn't set up on this site yet.";
+export const TEXT_AI_SLOW = "The AI took too long to write this. Please try again in a few minutes, or ask for fewer pages.";
+export const TEXT_AI_UNAVAILABLE = "The AI writer isn't available right now. Please try again in a few minutes.";
+
+/** The one message to show for a job every provider failed. */
+export function textFailureMessage(errors: unknown[]): string {
+  const userFixable = errors.find((e) => e instanceof GoogleTextError && !e.timedOut);
+  if (userFixable instanceof Error) return userFixable.message;
+  if (errors.some((e) => (e as { timedOut?: boolean })?.timedOut)) return TEXT_AI_SLOW;
+  return TEXT_AI_UNAVAILABLE;
 }
 
 /** The Google credit check, without letting a broken check (or no request context) switch Google off. */
@@ -70,7 +84,7 @@ async function googleUsable(): Promise<boolean> {
 async function runText<T>(jobs: { google: (onSpend: SpendSink) => Promise<T>; anthropic: () => Promise<T>; openai: () => Promise<T> }): Promise<T> {
   const order = textProviders(process.env, await googleUsable());
   if (order.length === 0) throw new NoTextProviderError();
-  const errors: string[] = [];
+  const errors: unknown[] = [];
   for (const provider of order) {
     try {
       if (provider === "google") {
@@ -83,11 +97,13 @@ async function runText<T>(jobs: { google: (onSpend: SpendSink) => Promise<T>; an
       }
       return await (provider === "anthropic" ? jobs.anthropic() : jobs.openai());
     } catch (err) {
-      errors.push(err instanceof Error ? err.message : `${provider} failed`);
-      if (order.length > 1) console.warn(`[textAi] ${provider} failed, trying the next provider:`, errors.at(-1));
+      errors.push(err);
+      console.warn(`[textAi] ${provider} failed:`, err instanceof Error ? err.message : err);
+      // A refusal or a cut-off is about the request, not the provider: another provider won't do better.
+      if (err instanceof GoogleTextError && !err.timedOut) break;
     }
   }
-  throw new Error(errors.join(" · "));
+  throw new Error(textFailureMessage(errors));
 }
 
 export async function planBookWithAi(description: string, lang: "el" | "en"): Promise<BookPlan> {

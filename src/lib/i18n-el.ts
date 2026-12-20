@@ -1373,6 +1373,11 @@ export const EL: Record<string, string> = {
   // Professional books: style, quality, AI check, change in words, store photos
   "Changed. Ctrl+Z brings the old picture back.": "Έγινε η αλλαγή. Με Ctrl+Z γυρίζει η παλιά εικόνα.",
   "The change failed": "Η αλλαγή απέτυχε",
+  "The AI writer isn't set up on this site yet.": "Ο συγγραφέας AI δεν έχει ρυθμιστεί ακόμη σε αυτόν τον ιστότοπο.",
+  "The AI took too long to write this. Please try again in a few minutes, or ask for fewer pages.": "Το AI άργησε πολύ να το γράψει. Δοκίμασε ξανά σε λίγα λεπτά ή ζήτησε λιγότερες σελίδες.",
+  "The AI writer isn't available right now. Please try again in a few minutes.": "Ο συγγραφέας AI δεν είναι διαθέσιμος αυτή τη στιγμή. Δοκίμασε ξανά σε λίγα λεπτά.",
+  "The answer was too long and got cut off. Try fewer pages or a shorter idea.": "Η απάντηση ήταν πολύ μεγάλη και κόπηκε. Δοκίμασε λιγότερες σελίδες ή μια πιο σύντομη ιδέα.",
+  "The AI declined this request. Try wording it differently.": "Το AI αρνήθηκε αυτό το αίτημα. Δοκίμασε να το διατυπώσεις διαφορετικά.",
   "The AI check isn't available right now.": "Ο έλεγχος AI δεν είναι διαθέσιμος αυτή τη στιγμή.",
   "Looks fine: no problems found.": "Είναι εντάξει: δεν βρέθηκε πρόβλημα.",
   "Change the picture with words": "Άλλαξε την εικόνα με λόγια",

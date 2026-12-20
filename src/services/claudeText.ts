@@ -37,7 +37,7 @@ export async function claudeJson(prompt: string, schema: Record<string, unknown>
   } catch (err) {
     // Details stay in the server log; the user gets a plain hint.
     console.error("[claudeText] request failed:", err);
-    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) throw new Error("Claude rejected the API key — check ANTHROPIC_API_KEY in .env.local.");
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) throw new Error("Claude refused the request (setup problem).");
     if (err instanceof Anthropic.RateLimitError) throw new Error("Claude is busy (rate limit) — try again in a moment.");
     if (err instanceof Anthropic.APIError && (err.status ?? 0) >= 500) throw new Error("Claude had a problem — try again.");
     if (err instanceof Anthropic.APIConnectionError) throw new Error("Couldn't reach Claude — check the connection.");

@@ -3,8 +3,9 @@
 // and parsers as Claude's side (claudeText.ts), so every provider's answer
 // is validated and bounded the same way. textAi.ts decides who answers.
 
-import { googleClient, googleError } from "@/services/googleClient";
-import { estimateGoogleCost, GOOGLE_TEXT_MODELS, type GoogleSpend, type TextTier } from "@/lib/googleCost";
+import { ThinkingLevel } from "@google/genai";
+import { googleClient, googleError, type GoogleCallError } from "@/services/googleClient";
+import { estimateGoogleCost, GOOGLE_TEXT_FALLBACK_MODEL, GOOGLE_TEXT_MODELS, type GoogleSpend, type TextTier } from "@/lib/googleCost";
 import { BOOK_PLAN_SCHEMA, COMMAND_SCHEMA, LISTING_SCHEMA, TRANSLATIONS_SCHEMA } from "@/services/claudeText";
 import { buildListingIdeasPrompt, buildTranslatePrompt, parseListingIdeas, parseTranslations, type ListingIdeas, type ListingIdeasInput, type TranslateCode } from "@/services/bookTexts";
 import { buildBookPlanPrompt, parseBookPlan, type BookPlan } from "@/services/bookPlanner";
@@ -14,34 +15,102 @@ import { buildNichePrompt, NICHE_SCHEMA, parseNicheIdeas, type NicheIdea, type N
 import { buildPageSpecPrompt, PAGE_SPEC_SCHEMA, parsePageSpec, type PageMode, type PageSpec } from "@/services/pageSpec";
 import { parseCommandResult, type CommandResult, type PageSummary } from "@/utils/editorCommand";
 
-const TIMEOUT_MS = { smart: 120_000, fast: 45_000 } as const;
+/**
+ * One try at one model. `smart` jobs (a whole book's plan, a story, a page
+ * from instructions) go to Gemini 4 Carbon (thinking `medium`, its default,
+ * set explicitly) and, if Carbon times out, is overloaded or unavailable, to
+ * ONE more try with Gemini 4 Neon (thinking `low`; Neon's levels: low,
+ * medium, high, xhigh). Every request, including a repeat without the
+ * thinking setting, counts against SMART_TOTAL_MS and MAX_TEXT_REQUESTS —
+ * well within the 300 s a Vercel function may run, with room for an
+ * optional OpenAI try (30 s). `fast` jobs: one try, as before. No other
+ * retries: a refusal, a cut-off or a bad answer isn't tried again.
+ * Models: aistudio.google.com/docs/models/gemini-4-carbon, …/gemini-4-neon.
+ */
+interface Attempt {
+  model: string;
+  timeoutMs: number;
+  thinking?: ThinkingLevel;
+}
+export const SMART_TOTAL_MS = 220_000;
+export const MAX_TEXT_REQUESTS = 3;
+const MIN_ATTEMPT_MS = 20_000;
+
+export function textAttempts(tier: TextTier, env: Record<string, string | undefined> = process.env): Attempt[] {
+  if (tier === "fast") return [{ model: env.GOOGLE_TEXT_MODEL_FAST || GOOGLE_TEXT_MODELS.fast, timeoutMs: 45_000 }];
+  const primary = env.GOOGLE_TEXT_MODEL || GOOGLE_TEXT_MODELS.smart;
+  const alt = env.GOOGLE_TEXT_MODEL_ALT || GOOGLE_TEXT_FALLBACK_MODEL;
+  const attempts: Attempt[] = [{ model: primary, timeoutMs: 140_000, thinking: ThinkingLevel.MEDIUM }];
+  if (alt !== primary) attempts.push({ model: alt, timeoutMs: 80_000, thinking: ThinkingLevel.LOW });
+  return attempts;
+}
 
 /** Receives each request's estimated cost, for the credit counter. */
 export type SpendSink = (spend: GoogleSpend) => void;
 
-function modelFor(tier: TextTier): string {
-  return tier === "smart" ? process.env.GOOGLE_TEXT_MODEL || GOOGLE_TEXT_MODELS.smart : process.env.GOOGLE_TEXT_MODEL_FAST || GOOGLE_TEXT_MODELS.fast;
+/** A Google text failure the user can act on (or that says wait): the message is fixed, so it is translated. */
+export class GoogleTextError extends Error {
+  constructor(
+    message: string,
+    readonly timedOut = false,
+  ) {
+    super(message);
+  }
+}
+export const TEXT_CUT_OFF = "The answer was too long and got cut off. Try fewer pages or a shorter idea.";
+export const TEXT_DECLINED = "The AI declined this request. Try wording it differently.";
+
+async function callOnce(attempt: Attempt, prompt: string, schema: Record<string, unknown>, timeoutMs: number) {
+  const thinkingConfig = attempt.thinking ? { thinkingConfig: { thinkingLevel: attempt.thinking } } : {};
+  return googleClient().models.generateContent({
+    model: attempt.model,
+    contents: prompt,
+    config: { responseMimeType: "application/json", responseJsonSchema: schema, maxOutputTokens: 16_000, ...thinkingConfig, httpOptions: { timeout: timeoutMs } },
+  });
 }
 
 /** One request whose reply must be JSON matching `schema`. Throws a message that's safe to show a user. */
 export async function geminiJson(prompt: string, schema: Record<string, unknown>, tier: TextTier, onSpend?: SpendSink): Promise<unknown> {
-  const model = modelFor(tier);
-  const ai = googleClient();
-  let response;
-  try {
-    response = await ai.models.generateContent({
-      model,
-      contents: prompt,
-      config: { responseMimeType: "application/json", responseJsonSchema: schema, maxOutputTokens: 16_000, httpOptions: { timeout: TIMEOUT_MS[tier] } },
-    });
-  } catch (err) {
-    throw googleError(model, err, "googleText");
+  const attempts = textAttempts(tier);
+  const total = tier === "smart" ? SMART_TOTAL_MS : attempts[0].timeoutMs;
+  const started = Date.now();
+  let requests = 0;
+  let noThinking = false; // set once a model refuses the thinking setting: later tries leave it out
+  let last: GoogleCallError | null = null;
+  let response: Awaited<ReturnType<typeof callOnce>> | null = null;
+  let model = "";
+  outer: for (let i = 0; i < attempts.length; i++) {
+    for (;;) {
+      const attempt = noThinking ? { ...attempts[i], thinking: undefined } : attempts[i];
+      const left = total - (Date.now() - started);
+      if (requests >= MAX_TEXT_REQUESTS || (requests > 0 && left < MIN_ATTEMPT_MS)) break outer;
+      const timeoutMs = Math.min(attempt.timeoutMs, left);
+      requests++;
+      model = attempt.model;
+      try {
+        response = await callOnce(attempt, prompt, schema, timeoutMs);
+        break outer;
+      } catch (err) {
+        // A model that doesn't take the thinking setting answers 400 at once (not billed): the same model again, without it.
+        if (attempt.thinking && (err as { status?: number }).status === 400 && /thinking/i.test(String((err as Error).message))) {
+          noThinking = true;
+          continue;
+        }
+        last = googleError(attempt.model, err, "googleText");
+        // A request we gave up on may still be billed by Google: say so, the counter can't know it.
+        if (last.timedOut) console.warn(`[googleText] ${attempt.model}: no answer within ${Math.round(timeoutMs / 1000)} s — any Google charge for it is unknown and not counted.`);
+        if (!last.retryable || i + 1 >= attempts.length) break outer;
+        console.warn(`[googleText] trying ${attempts[i + 1].model} after ${attempt.model} (${Math.round((Date.now() - started) / 1000)} s so far)`);
+        continue outer;
+      }
+    }
   }
+  if (!response) throw last ?? new Error("Google failed.");
   // Billed even when the answer turns out unusable, so count it first.
   onSpend?.(estimateGoogleCost(model, response.usageMetadata, "text"));
   const finish = response.candidates?.[0]?.finishReason;
-  if (finish === "MAX_TOKENS") throw new Error(`Google (${model})'s answer was cut off. Try a shorter request.`);
-  if (finish === "SAFETY" || finish === "PROHIBITED_CONTENT" || finish === "BLOCKLIST") throw new Error(`Google (${model}) declined this request. Try wording it differently.`);
+  if (finish === "MAX_TOKENS") throw new GoogleTextError(TEXT_CUT_OFF);
+  if (finish === "SAFETY" || finish === "PROHIBITED_CONTENT" || finish === "BLOCKLIST") throw new GoogleTextError(TEXT_DECLINED);
   const text = response.text;
   if (!text) throw new Error(`Google (${model}) returned an empty answer${finish ? ` (${finish})` : ""}.`);
   try {

@@ -1,7 +1,7 @@
 // Text jobs: provider order (Gemini → Claude → OpenAI) and falling back when
 // Gemini fails. No network: Gemini fails on a broken key before any request,
 // OpenAI answers from a stubbed fetch.
-import { NoTextProviderError, textProvider, textProviders, translateWithAi } from "../../src/services/textAi";
+import { NoTextProviderError, TEXT_AI_UNAVAILABLE, textProvider, textProviders, translateWithAi } from "../../src/services/textAi";
 import { realKey } from "../../src/services/googleClient";
 let fails = 0; const ok = (c: boolean, m: string, detail = "") => { console.log((c ? "PASS " : "FAIL ") + m + (detail && !c ? ` — ${detail}` : "")); if (!c) fails++; };
 
@@ -37,12 +37,12 @@ ok(translated[0] === "Γεια σου" && openAiCalls === 1, "Gemini failing →
 
 process.env.OPENAI_API_KEY = "";
 const both = await translateWithAi(["Hello"], "el").then(() => "", (e: Error) => e.message);
-ok(/GOOGLE_SERVICE_ACCOUNT_KEY_B64/.test(both) && !(/NoTextProvider/.test(both)), "only Google set up and it fails: its reason is shown", both);
+ok(both === TEXT_AI_UNAVAILABLE, "only Google set up and it fails: a plain, translatable message (the reason goes to the server log)", both);
 
 process.env.OPENAI_API_KEY = "sk-test";
 globalThis.fetch = (async () => new Response(JSON.stringify({ error: { message: "bad key sk-SECRET" } }), { status: 401 })) as typeof fetch;
 const all = await translateWithAi(["Hello"], "el").then(() => "", (e: Error) => e.message);
-ok(/GOOGLE_SERVICE_ACCOUNT_KEY_B64/.test(all) && /OpenAI/.test(all) && !all.includes("SECRET"), "every provider failing: each reason, no secrets", all);
+ok(all === TEXT_AI_UNAVAILABLE && !all.includes("SECRET") && !all.includes(".env"), "every provider failing: one plain message, no secrets, no .env hints", all);
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
 process.exit(fails ? 1 : 0);

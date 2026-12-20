@@ -35,13 +35,30 @@ export function googleClient(): GoogleGenAI {
   return client;
 }
 
+/** Tests only: answer with a stub instead of the real client (no network, no credentials). */
+export function setGoogleClientForTests(stub: GoogleGenAI | null): void {
+  client = stub;
+}
+
+/** A failed Google call: a user-safe message, plus what the caller needs to decide on another try. */
+export interface GoogleCallError extends Error {
+  status?: number;
+  /** No answer in time: our deadline or Google's (HTTP 504). Google may still bill it. */
+  timedOut: boolean;
+  /** Worth one more try with another Google model: too slow, overloaded, quota or model unavailable. */
+  retryable: boolean;
+}
+
 /** A user-safe message for a failed Google call (the raw error goes to the server log). */
-export function googleError(model: string, err: unknown, tag: string): Error {
+export function googleError(model: string, err: unknown, tag: string): GoogleCallError {
   const status = (err as { status?: number }).status;
-  console.error(`[${tag}] ${model} failed${status ? `: HTTP ${status}` : ""}`, err instanceof Error ? err.message : err);
-  const hint =
-    status === 401 || status === 403
-      ? "access was refused — check the service account and that billing/credits are active"
+  const raw = err instanceof Error ? `${err.name} ${err.message}` : String(err);
+  const timedOut = status === 504 || status === 408 || (!status && /abort|timed? ?out|deadline/i.test(raw));
+  console.error(`[${tag}] ${model} failed${status ? `: HTTP ${status}` : timedOut ? ": timed out" : ""}`, err instanceof Error ? err.message : err);
+  const hint = timedOut
+    ? "it took too long to answer"
+    : status === 401 || status === 403
+      ? "access was refused (Google Cloud setup)"
       : status === 429
         ? "quota reached — try again later"
         : status === 404
@@ -49,7 +66,11 @@ export function googleError(model: string, err: unknown, tag: string): Error {
           : status && status >= 500
             ? "Google had a problem — try again"
             : "the request failed";
-  return new Error(`Google (${model}) failed${status ? ` (HTTP ${status})` : ""}: ${hint}.`);
+  const error = new Error(`Google (${model}) failed${status ? ` (HTTP ${status})` : ""}: ${hint}.`) as GoogleCallError;
+  error.status = status;
+  error.timedOut = timedOut;
+  error.retryable = timedOut || status === 404 || status === 429 || (status !== undefined && status >= 500);
+  return error;
 }
 
 /** A key that's really set — empty values and the .env.local.example placeholders ("your-…") don't count. */
