@@ -5,6 +5,8 @@
 // fetch is stubbed and counted, and no credentials are loaded.
 import fs from "node:fs";
 for (const k of Object.keys(process.env)) if (/SUPABASE|GOOGLE|OPENAI|FAL_KEY|VERCEL/.test(k)) delete process.env[k];
+// Even with the Pagewright photo-hero flag switched on, the containment guard must win.
+process.env.NEXT_PUBLIC_PAGEWRIGHT_PHOTO_HERO = "1";
 let fetches = 0;
 globalThis.fetch = (async () => {
   fetches++;
@@ -39,6 +41,9 @@ const wordsJson = words instanceof Response ? await words.json().catch(() => ({}
 ok(!(words instanceof Response && words.status === 403) && !(wordsJson as { photoDisabled?: boolean }).photoDisabled, "a words-only sheet is not refused by the photo guard");
 const noKind = await call({ kind: "nope" });
 ok(noKind.status === 400, "other validation is unchanged (bad kind → 400)");
+
+const { FEATURES } = await import("../../src/lib/features");
+ok(FEATURES.photoHero === true, "(the flag really was on for the checks above)");
 
 // The dialog has no photo picker, and the client helper can't send a photo.
 const dialog = fs.readFileSync(new URL("../../src/components/studio/screens/PictureBookDialog.tsx", import.meta.url), "utf8");

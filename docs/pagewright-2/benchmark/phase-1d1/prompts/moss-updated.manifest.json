@@ -1,0 +1,31 @@
+{
+ "promptVersion": "pb-bible-2026.12.2",
+ "bible": {
+  "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+  "version": 2,
+  "fingerprint": "719f082e8dc88a00"
+ },
+ "kind": "sheet",
+ "category": "picture-book",
+ "pageNumber": 0,
+ "characters": [
+  "moss"
+ ],
+ "outsideBible": [],
+ "location": null,
+ "props": [],
+ "states": [],
+ "exceptions": [],
+ "references": [],
+ "dropped": [],
+ "missing": [
+  {
+   "entityId": "moss",
+   "reason": "none"
+  }
+ ],
+ "cap": 5,
+ "overRecommended": false,
+ "ownedRules": [],
+ "ambiguousRules": []
+}

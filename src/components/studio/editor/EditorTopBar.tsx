@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FolderOpen, Save, Loader2, Undo2, Redo2, Keyboard, BookOpen, MessageSquare, Share2, Eye, Users } from "lucide-react";
+import { FolderOpen, Save, Loader2, Undo2, Redo2, Keyboard, BookOpen, MessageSquare, Share2, Eye, Users, LayoutTemplate } from "lucide-react";
 import { cn } from "@/utils/cn";
 import Button from "@/components/studio/ui/Button";
 import SegmentedControl from "@/components/studio/ui/SegmentedControl";
@@ -30,6 +30,9 @@ export interface EditorTopBarProps {
   commentCount: number;
   commentsActive: boolean;
   onToggleComments: () => void;
+  /** Phase 2: the book design panel (layouts, style, layout check). */
+  designActive?: boolean;
+  onToggleDesign?: () => void;
   /** Opens share-link management; hidden when there's no signed-in owner to share as. */
   onShare?: () => void;
   /** Opens the people working on this book (sql/11) — shown when there is a book to share. */
@@ -65,13 +68,14 @@ const MODE_OPTIONS: { value: EditorMode; label: string }[] = [
  * existing capability to "review before publishing" — there's no real
  * hosting/publish flow anywhere in this codebase, old or new).
  */
-export default function EditorTopBar({ title, onTitleChange, pages, activePageId, trimSizeLabel, mode, onModeChange, onSave, onLoad, onUndo, canUndo, onRedo, canRedo, onShowShortcuts, onPreview, commentCount, commentsActive, onToggleComments, onShare, onTeam, onExport, isExporting, onPublish }: EditorTopBarProps) {
+export default function EditorTopBar({ title, onTitleChange, pages, activePageId, trimSizeLabel, mode, onModeChange, onSave, onLoad, onUndo, canUndo, onRedo, canRedo, onShowShortcuts, onPreview, commentCount, commentsActive, onToggleComments, designActive, onToggleDesign, onShare, onTeam, onExport, isExporting, onPublish }: EditorTopBarProps) {
   const pageIndex = pages.findIndex((p) => p.id === activePageId);
   const pageNumber = pageIndex === -1 ? 1 : pageIndex + 1;
   const t = useT();
 
   return (
-    <header className="pointer-events-none absolute inset-x-[18px] top-[18px] z-10 flex h-[52px] items-center justify-between gap-3">
+    // Phones: the bar scrolls sideways inside itself (islands keep their size) instead of widening the page.
+    <header className="pointer-events-none absolute inset-x-[18px] top-[18px] z-10 flex h-[52px] items-center justify-between gap-3 max-md:pointer-events-auto max-md:h-[60px] max-md:overflow-x-auto max-md:pb-2 max-md:[&>*]:shrink-0">
       {/* Left island: back to library + title + where you are in the book */}
       <div className="pw-glass pointer-events-auto flex h-full min-w-0 items-center gap-3 rounded-[18px] pl-2 pr-4 shadow-panel">
         <Link
@@ -138,6 +142,11 @@ export default function EditorTopBar({ title, onTitleChange, pages, activePageId
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-error px-1 text-[9px] font-semibold text-on-ink">{commentCount}</span>
           )}
         </button>
+        {onToggleDesign && (
+          <button type="button" aria-label={t("Book design")} aria-pressed={Boolean(designActive)} title={t("Book design")} onClick={onToggleDesign} className={cn(ICON_BUTTON_CLASS, designActive && "bg-accent-tint text-accent")}>
+            <LayoutTemplate size={16} />
+          </button>
+        )}
         {onTeam && (
           <button type="button" aria-label={t("Work together")} title={t("Work together")} onClick={onTeam} className={ICON_BUTTON_CLASS}>
             <Users size={16} />

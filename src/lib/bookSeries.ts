@@ -7,6 +7,7 @@
 import { supabase } from "@/lib/supabase/client";
 import { uploadBookImage } from "@/lib/imageUploader";
 import type { CastMember } from "@/services/pictureBook";
+import type { StyleSnapshot } from "@/lib/styleLibrary";
 
 export interface SeriesLook {
   style: string;
@@ -17,8 +18,16 @@ export interface SeriesLook {
   emphasisColor: string;
   lang: string;
   age: string;
-  /** `sheet`: the model sheet's link (or data URL when storage isn't set up), with its size. */
-  cast: (CastMember & { sheet?: { src: string; width: number; height: number } })[];
+  /**
+   * `sheet`: the model sheet's link (or data URL when storage isn't set up), with its size.
+   * `asset`: its storage id — a sheet drawn from a child's photo lives in the private
+   * bucket and its link is signed afresh each time the series is opened.
+   */
+  cast: (CastMember & { sheet?: { src: string; width: number; height: number; asset?: { id: string; private: boolean } } })[];
+  /** The series' frozen style (lib/styleLibrary.ts): the next book continues with exactly this look. */
+  styleSnapshot?: StyleSnapshot;
+  /** The series' Visual Bible version (sql/19): the next book starts from it; a newer one is applied on purpose. */
+  bible?: { id: string; version: number };
 }
 
 export interface BookSeries {

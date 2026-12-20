@@ -206,7 +206,8 @@ export default function LibraryScreen() {
         }}
       />
 
-      <header className="flex items-center gap-4">
+      {/* Phones: the islands wrap onto their own rows and the tools island scrolls inside itself, so the page never gets wider than the screen. */}
+      <header className="flex items-center gap-4 max-md:flex-wrap max-md:gap-3">
         <div className={cn(ISLAND, "flex h-[52px] items-center gap-2.5 pl-2 pr-4")}>
           <span className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-ink text-on-ink" aria-hidden>
             <BookOpen size={17} />
@@ -226,7 +227,7 @@ export default function LibraryScreen() {
           />
         </label>
 
-        <div className={cn(ISLAND, "flex h-[52px] items-center gap-2 px-2")}>
+        <div className={cn(ISLAND, "flex h-[52px] items-center gap-2 px-2 max-md:max-w-full max-md:overflow-x-auto")}>
           <AiCredits />
           <Link
             href="/studio/groups"
@@ -269,7 +270,7 @@ export default function LibraryScreen() {
       ) : (
         <>
           {showHero && lastBook && (
-            <section className="flex gap-5" aria-label={t("Continue where you left off")}>
+            <section className="flex gap-5 max-md:flex-col" aria-label={t("Continue where you left off")}>
               <div className={cn(ISLAND, "relative flex min-h-[260px] flex-1 gap-8 overflow-hidden rounded-[26px] px-7 py-6")}>
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                   <MetaLabel>
@@ -301,7 +302,7 @@ export default function LibraryScreen() {
                 <PageStack book={lastBook} />
               </div>
 
-              <div className={cn(ISLAND, "flex w-[400px] shrink-0 flex-col gap-3 rounded-[26px] p-5")}>
+              <div className={cn(ISLAND, "flex w-[400px] shrink-0 flex-col gap-3 rounded-[26px] p-5 max-md:w-full")}>
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-section-title font-extrabold text-ink">{t("Start something new")}</p>
                   <button type="button" onClick={() => setNicheOpen(true)} className="flex items-center gap-1 rounded-pill px-2.5 py-1 text-helper font-semibold text-accent outline-none hover:bg-inset focus-visible:ring-2 focus-visible:ring-accent">
@@ -396,7 +397,7 @@ export default function LibraryScreen() {
             shared.length === 0 ? (
               <p className="py-16 text-center text-body text-ink-secondary">{t("When someone invites you to a book, it shows up here.")}</p>
             ) : (
-              <div className="grid grid-cols-6 gap-[18px]">
+              <div className="grid grid-cols-6 gap-[18px] max-md:grid-cols-2">
                 {shared
                   .filter((b) => !normalizedQuery || b.title.toLowerCase().includes(normalizedQuery))
                   .map((book) => (
@@ -422,7 +423,7 @@ export default function LibraryScreen() {
               <TemplatesGallery onOpenBook={handleOpen} />
             </div>
           ) : (
-            <div className="grid grid-cols-6 gap-[18px]">
+            <div className="grid grid-cols-6 gap-[18px] max-md:grid-cols-2">
               {filtered.map((book) => (
                 <div key={book.id} className="group relative flex flex-col gap-2.5">
                   <div className="pw-glass relative flex h-[230px] items-center justify-center rounded-[18px]">

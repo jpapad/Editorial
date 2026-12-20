@@ -1,0 +1,49 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "characters": [
+  {
+   "id": "pip",
+   "name": "Pip",
+   "pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "canonicalLine": "- [pip] Pip (hero): small red fox, age young; proportions: big head, short legs, bushy tail as long as the body; face: white muzzle, round black eyes, one ear with a notch; fur/hair/skin: orange-red fur, white tail tip; wears a teal knitted scarf with three cream stripes; colors: orange-red, teal, cream. never changes: the notched left ear; the striped teal scarf. may vary: scarf blowing in the wind. personality: curious, brave, a little clumsy. expressions: wide-eyed wonder, big grin",
+   "identical": true,
+   "references": [
+    "book-images/<user>/b3db28cb0045…",
+    "book-images/<user>/3dd14d6117ce…"
+   ],
+   "missing": false
+  },
+  {
+   "id": "moss",
+   "name": "Moss",
+   "pages": [
+    3,
+    6
+   ],
+   "canonicalLine": "- [moss] Moss (friend): round hedgehog, age older; proportions: round as a ball, tiny feet; face: pointed nose, round spectacles; fur/hair/skin: brown spines with lighter tips; wears a yellow raincoat; with a tiny satchel; colors: brown, yellow. never changes: the round spectacles. may vary: raincoat hood up or down. personality: calm, wise. expressions: warm smile",
+   "identical": true,
+   "references": [
+    "book-images/<user>/e69d7d7dde4e…"
+   ],
+   "missing": false
+  },
+  {
+   "id": "wren",
+   "name": "Wren",
+   "pages": [
+    6
+   ],
+   "canonicalLine": "- [wren] Wren (neighbour): small brown bird; colors: brown",
+   "identical": true,
+   "references": [],
+   "missing": true
+  }
+ ]
+}

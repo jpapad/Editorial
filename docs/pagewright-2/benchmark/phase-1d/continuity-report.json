@@ -1,0 +1,111 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "proposed": [
+  {
+   "code": "missing-reference",
+   "severity": "warn",
+   "page": 4,
+   "detail": "Pebble Creek has no approved picture: drawn from the description",
+   "entityId": "creek"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 4,
+   "detail": "the place changes from Bramble Cottage to Pebble Creek",
+   "entityId": "creek"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 5,
+   "detail": "the place changes from Pebble Creek to Buttercup Meadow",
+   "entityId": "meadow"
+  },
+  {
+   "code": "missing-reference",
+   "severity": "warn",
+   "page": 6,
+   "detail": "Wren has no approved picture or model sheet: drawn from the description",
+   "entityId": "wren"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 6,
+   "detail": "the place changes from Buttercup Meadow to Bramble Cottage",
+   "entityId": "cottage"
+  }
+ ],
+ "approved": [
+  {
+   "code": "missing-reference",
+   "severity": "warn",
+   "page": 4,
+   "detail": "Pebble Creek has no approved picture: drawn from the description",
+   "entityId": "creek"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 4,
+   "detail": "the place changes from Bramble Cottage to Pebble Creek",
+   "entityId": "creek"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 5,
+   "detail": "the place changes from Pebble Creek to Buttercup Meadow",
+   "entityId": "meadow"
+  },
+  {
+   "code": "missing-reference",
+   "severity": "warn",
+   "page": 6,
+   "detail": "Wren has no approved picture or model sheet: drawn from the description",
+   "entityId": "wren"
+  },
+  {
+   "code": "location-change",
+   "severity": "info",
+   "page": 6,
+   "detail": "the place changes from Buttercup Meadow to Bramble Cottage",
+   "entityId": "cottage"
+  }
+ ],
+ "probes": [
+  {
+   "name": "invented location",
+   "codes": [
+    "unknown-entity",
+    "location-change",
+    "missing-reference"
+   ]
+  },
+  {
+   "name": "unknown character",
+   "codes": [
+    "unknown-entity",
+    "missing-reference",
+    "location-change"
+   ]
+  },
+  {
+   "name": "night then morning at the same place",
+   "codes": [
+    "time-conflict",
+    "missing-reference",
+    "location-change"
+   ]
+  },
+  {
+   "name": "an unapproved scarf change",
+   "codes": [
+    "missing-reference",
+    "location-change",
+    "unapproved-change"
+   ]
+  }
+ ]
+}

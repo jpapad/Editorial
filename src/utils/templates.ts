@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase/client";
 import { createBook, saveBook, type StoredBook } from "@/utils/storage";
 import type { BookTemplateRow } from "@/types/database";
 import type { BookPage } from "@/types/editor";
+import { privateIds, redactPrivate } from "@/utils/privateAssets";
 
 export type BookTemplate = BookTemplateRow;
 
@@ -9,15 +10,26 @@ export function isMissingTemplatesTable(message: string): boolean {
   return /book_templates/.test(message) && /(does not exist|schema cache|Could not find)/i.test(message);
 }
 
-/** What others get: the drawing, not anyone's coloring or progress. */
-function cleanPages(pages: BookPage[]): BookPage[] {
+/**
+ * What others get: the drawing, not anyone's coloring or progress — and
+ * nothing private: a private picture's reference is redacted (it names the
+ * owner and the file) and a snapshot of a page showing one is dropped (it
+ * IS the picture, at low resolution).
+ */
+export function cleanPages(pages: BookPage[]): BookPage[] {
   return pages.map((p) => {
     const copy = { ...p };
     delete copy.fillDataUrl;
     delete copy.traceImage; // a private reference photo, not part of the design
     delete copy.completedAt;
-    return copy;
+    if (privateIds(p).length) delete copy.thumbnailDataUrl;
+    return redactPrivate(copy);
   });
+}
+
+/** The template's preview: the first snapshot of a page without a private picture. */
+export function templateThumbnail(pages: BookPage[]): string | null {
+  return pages.find((p) => p.thumbnailDataUrl && privateIds(p).length === 0)?.thumbnailDataUrl ?? null;
 }
 
 /** Newest first. Pages are left out of the listing (they can be large); createBookFromTemplate() fetches them. */
@@ -39,7 +51,7 @@ export async function publishTemplate(input: { title: string; description: strin
     bleed: input.bleed,
     pages,
     page_count: pages.length,
-    thumbnail: input.pages.find((p) => p.thumbnailDataUrl)?.thumbnailDataUrl ?? null,
+    thumbnail: templateThumbnail(input.pages),
   });
   if (error) throw new Error(error.message);
 }

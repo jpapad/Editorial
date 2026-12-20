@@ -1,0 +1,74 @@
+{
+  "run": "edmxu4xhwo",
+  "books": {
+    "el": "03f8543b-a6c0-4fa7-8f6e-4e817f986b2e",
+    "legacyCopy": "1514de9d-d3ca-4f0b-a6e8-beb18357ad87",
+    "en": "e0967136-30ce-49d4-ab55-d7bec9a83e4e"
+  },
+  "pictures": {
+    "N1": {
+      "sha": "f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N1-directed.png"
+    },
+    "N2": {
+      "sha": "ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N2-directed.png"
+    },
+    "N3": {
+      "sha": "2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4",
+      "size": "1024x1024",
+      "file": "final/live/originals/N3-directed.png"
+    },
+    "N4": {
+      "sha": "e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e",
+      "size": "1344x768",
+      "file": "final/live/originals/N4-directed.png"
+    },
+    "N5": {
+      "sha": "2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N5-directed.png"
+    },
+    "N6": {
+      "sha": "85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N6-directed.png"
+    }
+  },
+  "layouts": [
+    "cover.band",
+    "matter.title",
+    "matter.dedication",
+    "pb.full-art",
+    "pb.image-above",
+    "pb.framed",
+    "pb.panorama",
+    "pb.text-above",
+    "pb.text-only",
+    "pb.art-text-spread",
+    "pb.art-text-spread",
+    "matter.closing"
+  ],
+  "design": "classic-storybook",
+  "pdfPagePixels": [
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550",
+    "2550x2550"
+  ],
+  "legacyPdfBytes": 90335826,
+  "pdfBytes": 54217359,
+  "fontRequests": 132,
+  "blocked": 0,
+  "at": "2026-12-19T08:10:52.365Z"
+}

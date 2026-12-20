@@ -51,3 +51,13 @@ next-env.d.ts
 /.design-sync/.cache/
 /.design-sync/learnings/
 /.design-sync/node_modules
+
+# Pagewright 2.0 benchmark renders and PDFs: archived outside the repository
+# (~/pagewright-archives/pagewright-2-benchmark-2026-12-19.tgz, sha256 manifest beside it).
+# Kept: the two Bold & Easy fixtures unit tests read, and the two approved preview originals.
+/docs/pagewright-2/benchmark/**/*.png
+/docs/pagewright-2/benchmark/**/*.pdf
+!/docs/pagewright-2/benchmark/bold-easy-coloring@v1.png
+!/docs/pagewright-2/benchmark/bold-easy-coloring@v1-r2.png
+!/docs/pagewright-2/benchmark/magical-watercolor@v1.png
+!/docs/pagewright-2/benchmark/cinematic-3d@v1.png

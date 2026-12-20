@@ -1,0 +1,164 @@
+{
+ "note": "Actual metadata of every image generated in the live benchmark. Estimated costs come from Google's reported usage at the published list price (Dec 2026); they are NOT confirmed billing.",
+ "assets": [
+  {
+   "id": "R1-sheet-pip",
+   "resultStatus": "returned an image (HTTP 200); FAILED the reference quality gate",
+   "provider": "google",
+   "model": "gemini-2.5-flash-image",
+   "modelVersion": "gemini-2.5-flash-image",
+   "measuredPixels": "1248\u00d7832",
+   "requestedQuality": "draft",
+   "requestedSize": null,
+   "deliveredSizeTier": "1K",
+   "format": "image/png",
+   "fileBytes": 1469544,
+   "sha256": "0c677a20e94c764a5f96eccdb69f7ce795a3f2d6cd6b7f5cd345fe49f9ba642a",
+   "original": "originals/R1-sheet-pip.png",
+   "storedAsset": "book-images/<user>/0c677a20e94c764a5f96eccdb69f7ce795a3f2d6cd6b7f5cd345fe49f9ba642a.png",
+   "storedIsByteIdentical": true,
+   "providerMs": 6612,
+   "routeMs": 7052,
+   "aspectRatioRequested": "3:2",
+   "referenceIds": [],
+   "inputImages": 0,
+   "usage": {
+    "promptTokenCount": 733,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 2023,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 733
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "finishReason": "STOP",
+   "estimatedUsdFromUsage": 0.03892,
+   "appCounterUsd": 0.03892,
+   "upperBoundUsd": 0.045,
+   "promptVersion": "pb-bible-2026.12.1",
+   "bible": {
+    "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+    "version": 1,
+    "fingerprint": "b07e08d9ee634884"
+   },
+   "artDirection": null,
+   "prompt": "prompts/R1-sheet-pip.txt",
+   "jobKey": "lbmxthbrpb:sheet:pip:0"
+  },
+  {
+   "id": "R2-sheet-moss",
+   "resultStatus": "returned an image (HTTP 200); FAILED the reference quality gate",
+   "provider": "google",
+   "model": "gemini-2.5-flash-image",
+   "modelVersion": "gemini-2.5-flash-image",
+   "measuredPixels": "1248\u00d7832",
+   "requestedQuality": "draft",
+   "requestedSize": null,
+   "deliveredSizeTier": "1K",
+   "format": "image/png",
+   "fileBytes": 1552287,
+   "sha256": "53bf1d8b2a993e42f409a83daf04b1bc9c96a8f0784f51bec4e56d6a0d8f180d",
+   "original": "originals/R2-sheet-moss.png",
+   "storedAsset": "book-images/<user>/53bf1d8b2a993e42f409a83daf04b1bc9c96a8f0784f51bec4e56d6a0d8f180d.png",
+   "storedIsByteIdentical": true,
+   "providerMs": 8780,
+   "routeMs": 8912,
+   "aspectRatioRequested": "3:2",
+   "referenceIds": [],
+   "inputImages": 0,
+   "usage": {
+    "promptTokenCount": 698,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 1988,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 698
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "finishReason": "STOP",
+   "estimatedUsdFromUsage": 0.038909,
+   "appCounterUsd": 0.03891,
+   "upperBoundUsd": 0.045,
+   "promptVersion": "pb-bible-2026.12.1",
+   "bible": {
+    "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+    "version": 1,
+    "fingerprint": "b07e08d9ee634884"
+   },
+   "artDirection": null,
+   "prompt": "prompts/R2-sheet-moss.txt",
+   "jobKey": "lbmxthbrpb:sheet:moss:0"
+  },
+  {
+   "id": "R3-sheet-wren",
+   "resultStatus": "returned an image (HTTP 200); passed the objective checks (canon minimal)",
+   "provider": "google",
+   "model": "gemini-2.5-flash-image",
+   "modelVersion": "gemini-2.5-flash-image",
+   "measuredPixels": "1248\u00d7832",
+   "requestedQuality": "draft",
+   "requestedSize": null,
+   "deliveredSizeTier": "1K",
+   "format": "image/png",
+   "fileBytes": 1444625,
+   "sha256": "a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51",
+   "original": "originals/R3-sheet-wren.png",
+   "storedAsset": "book-images/<user>/a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51.png",
+   "storedIsByteIdentical": true,
+   "providerMs": 7475,
+   "routeMs": 7597,
+   "aspectRatioRequested": "3:2",
+   "referenceIds": [],
+   "inputImages": 0,
+   "usage": {
+    "promptTokenCount": 629,
+    "candidatesTokenCount": 1290,
+    "totalTokenCount": 1919,
+    "trafficType": "ON_DEMAND",
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 629
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1290
+     }
+    ]
+   },
+   "finishReason": "STOP",
+   "estimatedUsdFromUsage": 0.038889,
+   "appCounterUsd": 0.03889,
+   "upperBoundUsd": 0.045,
+   "promptVersion": "pb-bible-2026.12.1",
+   "bible": {
+    "id": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+    "version": 1,
+    "fingerprint": "b07e08d9ee634884"
+   },
+   "artDirection": null,
+   "prompt": "prompts/R3-sheet-wren.txt",
+   "jobKey": "lbmxthbrpb:sheet:wren:0"
+  }
+ ]
+}

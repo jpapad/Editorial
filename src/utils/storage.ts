@@ -2,6 +2,8 @@ import type { BookPage } from "@/types/editor";
 import { supabase } from "@/lib/supabase/client";
 import type { BookRow } from "@/types/database";
 import type { CoverDesign, PaperType } from "@/types/editor";
+import { privateIds, toStable, withLinks, withoutPrivateSnapshots } from "@/utils/privateAssets";
+import { cleanDesign, type BookDesign } from "@/lib/typography";
 
 export type BookStatus = "draft" | "published";
 
@@ -18,6 +20,8 @@ export interface StoredBook {
   bleed?: boolean; // interior prints to the edge — see utils/pageGeometry.ts
   paper?: PaperType;
   cover?: CoverDesign | null;
+  /** Phase 2: the book's editorial design (lib/typography.ts) — null/undefined: none applied, the book looks as it always did. */
+  design?: BookDesign | null;
 }
 
 /** Plain project data — used for JSON export/import (a single book's portable file), independent of which library entry it came from or goes to. */
@@ -53,7 +57,26 @@ export function fromRow(row: BookRow): StoredBook {
     bleed: row.bleed ?? false,
     paper: row.paper ?? "white",
     cover: row.cover ?? null,
+    design: cleanDesign(row.design),
   };
+}
+
+/**
+ * Private pictures (a personalised book's child, sql/17) are kept in the book
+ * as stable tokens (utils/privateAssets.ts) and opened here through fresh
+ * signed links. Only the owner can sign them; for anyone else they stay
+ * tokens and show nothing. A book without private pictures is untouched
+ * (no request is made).
+ */
+async function openPrivate(book: StoredBook): Promise<StoredBook> {
+  const ids = privateIds([book.pages, book.cover]);
+  if (ids.length === 0) return book;
+  const { data } = await supabase.storage.from("book-private").createSignedUrls(ids.map((id) => id.slice("book-private/".length)), 60 * 60 * 24);
+  const links: Record<string, string> = {};
+  (data ?? []).forEach((d, i) => {
+    if (d.signedUrl && !d.error) links[ids[i]] = d.signedUrl;
+  });
+  return { ...book, pages: withLinks(book.pages, links), cover: withLinks(book.cover, links) };
 }
 
 /** All of the signed-in user's books, newest-edited first. Filters on user_id explicitly: RLS alone isn't enough, because admins can read every user's books (admin_role migration) and their library must still show only their own. */
@@ -63,13 +86,13 @@ export async function listBooks(): Promise<StoredBook[]> {
 
   const { data, error } = await supabase.from("books").select("*").eq("user_id", userData.user.id).order("updated_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []).map(fromRow);
+  return Promise.all((data ?? []).map(fromRow).map(openPrivate));
 }
 
 export async function getBook(id: string): Promise<StoredBook | null> {
   const { data, error } = await supabase.from("books").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ? fromRow(data) : null;
+  return data ? openPrivate(fromRow(data)) : null;
 }
 
 const PRINT_SETTINGS_COLUMNS = ["bleed", "paper", "cover"] as const;
@@ -79,6 +102,9 @@ function isMissingPrintSettings(message: string): boolean {
   return PRINT_SETTINGS_COLUMNS.some((c) => message.includes(`'${c}'`) || message.includes(`"${c}"`) || message.includes(` ${c} `)) && /column|schema cache/i.test(message);
 }
 let printSettingsAvailable = true;
+/** sql/23 (books.design) — the same graceful fallback as the print settings. */
+let designAvailable = true;
+const isMissingDesign = (message: string) => /design/.test(message) && /column|schema cache/i.test(message);
 
 /** Someone else saved this book after we last loaded or saved it (sql/11 collaborators, or the same user in another tab). */
 export class BookConflictError extends Error {
@@ -112,7 +138,9 @@ export async function saveBook(book: StoredBook, options: SaveOptions = {}): Pro
 
   const row: Record<string, unknown> = {
     title: book.title,
-    pages: book.pages,
+    // Signed links to private pictures expire: the book keeps their stable tokens instead.
+    // …and a snapshot of a page that shows a private picture is never stored: collaborators read this row.
+    pages: toStable(withoutPrivateSnapshots(book.pages)),
     status: book.status,
     updated_at: book.updatedAt,
   };
@@ -121,10 +149,18 @@ export async function saveBook(book: StoredBook, options: SaveOptions = {}): Pro
   if (printSettingsAvailable) {
     if (book.bleed !== undefined) row.bleed = book.bleed;
     if (book.paper !== undefined) row.paper = book.paper;
-    if (book.cover !== undefined) row.cover = book.cover;
+    if (book.cover !== undefined) row.cover = book.cover && toStable({ ...book.cover, page: withoutPrivateSnapshots([book.cover.page])[0] });
   }
 
+  if (designAvailable && book.design !== undefined) row.design = book.design;
+
   let error = await writeBook(book.id, row, userData.user.id, options.expectedUpdatedAt ?? null);
+  if (error && "design" in row && isMissingDesign(error)) {
+    // sql/23 not run yet: keep saving everything else.
+    designAvailable = false;
+    delete row.design;
+    error = await writeBook(book.id, row, userData.user.id, options.expectedUpdatedAt ?? null);
+  }
   if (error && isMissingPrintSettings(error)) {
     // Migration not run yet: keep saving everything else.
     printSettingsAvailable = false;
@@ -163,11 +199,11 @@ export async function createBook(title: string, pages: BookPage[], trimSize?: st
 
   const { data, error } = await supabase
     .from("books")
-    .insert({ user_id: userData.user.id, title, pages, status: "draft", trim_size: trimSize ?? null, collection: null })
+    .insert({ user_id: userData.user.id, title, pages: toStable(withoutPrivateSnapshots(pages)), status: "draft", trim_size: trimSize ?? null, collection: null })
     .select()
     .single();
   if (error) throw new Error(error.message);
-  return fromRow(data);
+  return openPrivate(fromRow(data));
 }
 
 /** Clones a book as a new, independent draft — a deep copy (structuredClone), so editing the copy's pages never touches the original's. */

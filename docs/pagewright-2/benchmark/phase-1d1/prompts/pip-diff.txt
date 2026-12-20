@@ -1,0 +1,23 @@
+# Pip: original (R1-sheet-pip.txt, as sent) → updated
+
+## lines only in the original
+- 3. Visual Bible "Pip's Woodland (live benchmark)" v1 — identity:
+- - Color rules: Pip's scarf is always teal with three cream stripes; night scenes stay blue-violet, never black
+- - Pip is always smaller than Moss
+- - The character: [pip] Pip.
+- - Show the same character three times side by side: a front view, a side view, and one lively expression. Full body, the same proportions, colors and clothes in every pose, evenly lit.
+- - No background scenery.
+
+## lines only in the updated prompt
++ 3. Visual Bible "Pip's Woodland (live benchmark)" v2 — identity:
++ - Color rules: night scenes stay blue-violet, never black
++ - Rule for [pip] Pip: Pip's scarf is always teal with three cream stripes
++ - Identity: each character's species, face, markings, colors, proportions, clothing and accessories are exactly as described for that character and never change, except through an approved variation below. Poses and expressions may change.
++ - A 'never changes' detail is shown in every view or pose where that part of the body faces the viewer; it is never moved to another place, and never invented where that part is turned away.
++ - Left and right in these descriptions mean the character's OWN left and right: in a front view, the character's left side appears on the viewer's right.
++ - Numbers in these descriptions are exact: 'three stripes' means exactly three, no more and no fewer.
++ - [pip] Pip wears and carries only what is listed for [pip] (a teal knitted scarf with three cream stripes): nothing that belongs to any other character.
++ - The character: [pip] Pip — only this one character, three times.
++ - Three full-body views side by side, clearly separated, at exactly the same scale and height: a front view, a side view showing the character's own left side, and a back view.
++ - A neutral standing pose in every view, with a calm, friendly expression; the same proportions, colors, clothing and accessories in every view; evenly lit.
++ - Plain white background: no ground, scenery, props or other characters, and no text, labels, arrows or numbers.

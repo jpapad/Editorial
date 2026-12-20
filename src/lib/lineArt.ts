@@ -2,6 +2,7 @@
 
 import { aiErrorText, type TFunction } from "@/lib/i18n";
 import type { ImageSize } from "@/utils/imagePages";
+import type { StyleSnapshot } from "@/lib/styleLibrary";
 import { autoVectorizeOn, vectorizeImageSrc } from "@/lib/vectorizeImage";
 import { nearestGoogleRatio } from "@/lib/googleCost";
 import { avoidFor, betterAttempt, type PageProblem, type PictureStyle } from "@/lib/pageProblems";
@@ -38,6 +39,12 @@ export interface CharacterOptions {
   styleRef?: string;
   /** A redraw: what went wrong last time (lib/pageProblems.ts avoidFor). */
   avoid?: string[];
+  /**
+   * A style from the library (lib/styleLibrary.ts) — line-art styles for
+   * coloring pages, color styles for color pages. It adds to the picture's
+   * rules; it never replaces them (a coloring page stays outlines on white).
+   */
+  styleSpec?: StyleSnapshot;
 }
 
 /** The picture exactly as the AI drew it (an SVG data URL wrapping the PNG), before any tracing. */
@@ -57,6 +64,7 @@ async function drawRaw(subject: string, theme: string | undefined, t: TFunction,
       quality: options.quality,
       age: options.age,
       avoid: options.avoid?.length ? options.avoid : undefined,
+      styleSpec: options.styleSpec,
     }),
   });
   const body = (await response.json().catch(() => null)) as { results?: { ok: boolean; svgMarkup?: string; error?: string }[]; error?: string } | null;
@@ -138,17 +146,36 @@ export async function makeBookPicture(subject: string, theme: string | undefined
  * A picture changed in words (/api/edit-picture), keeping its shape. Line art
  * comes back traced to vector like any new AI picture.
  */
-export async function editPicture(src: string, instruction: string, t: TFunction, options: { style: PictureStyle; quality?: "draft" | "print" }): Promise<{ src: string; size: ImageSize }> {
+export async function editPicture(
+  src: string,
+  instruction: string,
+  t: TFunction,
+  options: {
+    style: PictureStyle;
+    quality?: "draft" | "print";
+    /** The studio's job ledger: the same key never draws or charges twice. */
+    jobKey?: string;
+    /** The picture's storage id: sent instead of its pixels. */
+    imageAsset?: string;
+    signal?: AbortSignal;
+    /** A picture-book page drawn with a Visual Bible: its approved identities are kept through the change (phase 1D). */
+    guard?: Record<string, unknown>;
+    /** The user explicitly accepted drawing again after an unknown outcome (phase 1E.1) — never set automatically. */
+    retryAuthorized?: boolean;
+  }
+): Promise<{ src: string; size: ImageSize; asset?: { id: string; private: boolean }; meta?: unknown }> {
   const before = await imageSize(src);
-  const image = await toPngDataUrl(innerPicture(src), 1280);
-  if (!image) throw new Error(t("This picture can't be read."));
+  const image = options.imageAsset ? undefined : await toPngDataUrl(innerPicture(src), 1280);
+  if (!options.imageAsset && !image) throw new Error(t("This picture can't be read."));
   const response = await fetch("/api/edit-picture", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ image, instruction, style: options.style, quality: options.quality, ratio: nearestGoogleRatio(before.width, before.height) }),
+    body: JSON.stringify({ image, imageAsset: options.imageAsset, jobKey: options.jobKey, instruction, style: options.style, quality: options.quality, ratio: nearestGoogleRatio(before.width, before.height), ...(options.guard ? { guard: options.guard } : {}), ...(options.retryAuthorized ? { retry: "authorized" } : {}) }),
+    signal: options.signal,
   });
-  const body = (await response.json().catch(() => null)) as { src?: string; error?: string } | null;
-  if (!response.ok || !body?.src) throw new Error(aiErrorText(t, response.status, body?.error ?? `HTTP ${response.status}`));
+  const body = (await response.json().catch(() => null)) as { src?: string; error?: string; width?: number; height?: number; asset?: { id: string; private: boolean }; meta?: unknown; authorize?: boolean; userBusy?: boolean; failure?: unknown; providerBilling?: string } | null;
+  if (!response.ok || !body?.src) throw Object.assign(new Error(aiErrorText(t, response.status, body?.error ? t(body.error) : `HTTP ${response.status}`)), { status: response.status, authorize: body?.authorize === true, userBusy: body?.userBusy === true, failure: body?.failure, providerBilling: body?.providerBilling });
+  if (body.asset && body.asset.id !== "inline") return { src: body.src, size: body.width && body.height ? { width: body.width, height: body.height } : await imageSize(body.src), asset: { id: body.asset.id, private: body.asset.private }, meta: body.meta };
   const out = options.style === "color" ? body.src : await sharpen(body.src);
   return { src: out, size: await imageSize(out) };
 }

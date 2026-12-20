@@ -4,6 +4,8 @@ import fs from 'node:fs';
 const envFile = new URL('../../.env.local', import.meta.url);
 const env = process.env.NEXT_PUBLIC_SUPABASE_URL ? `NEXT_PUBLIC_SUPABASE_URL=${process.env.NEXT_PUBLIC_SUPABASE_URL}` : fs.readFileSync(envFile, 'utf8');
 const base = env.match(/NEXT_PUBLIC_SUPABASE_URL=(\S+)/)[1].replace(/\/$/, '');
+/** The (mocked) Supabase project URL — public storage links start with it. */
+export const SUPABASE_BASE = base;
 const ref = new URL(base).hostname.split('.')[0];
 
 export const TEST_USER = { id: '11111111-1111-4111-8111-111111111111', email: 'test.user@example.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
@@ -97,6 +99,100 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
       }
       onWrite?.('series', row);
       return json(single ? row : [row], method === 'POST' ? 201 : 200);
+    }
+    // Unfinished picture books (sql/17): absent unless a test provides db.sessions.
+    if (url.pathname === '/rest/v1/picture_book_sessions') {
+      if (!db.sessions) return json({ message: 'relation "public.picture_book_sessions" does not exist' }, 404);
+      const idFilter = url.searchParams.get('id')?.replace('eq.', '');
+      const statusFilter = url.searchParams.get('status')?.replace('eq.', '');
+      if (method === 'GET') {
+        const rows = db.sessions.filter((r) => (!idFilter || r.id === idFilter) && (!statusFilter || r.status === statusFilter)).sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+        return json(single ? rows[0] ?? null : rows);
+      }
+      const body = JSON.parse(req.postData() || '{}');
+      let row;
+      if (method === 'PATCH') {
+        const i = db.sessions.findIndex((r) => r.id === idFilter);
+        if (i < 0) return json(single ? null : []);
+        row = db.sessions[i] = { ...db.sessions[i], ...body };
+      } else {
+        const now = new Date().toISOString();
+        row = { id: crypto.randomUUID(), user_id: TEST_USER.id, status: 'active', created_at: now, updated_at: now, ...body };
+        db.sessions.push(row);
+      }
+      onWrite?.('session', row);
+      return json(single ? row : [row], method === 'POST' ? 201 : 200);
+    }
+    // Visual Style Bibles (sql/19): absent unless a test provides db.bibles (and db.bibleVersions).
+    if (url.pathname === '/rest/v1/visual_bibles' || url.pathname === '/rest/v1/visual_bible_versions' || url.pathname === '/rest/v1/rpc/approve_visual_bible') {
+      if (!db.bibles) return json({ message: 'relation "public.visual_bibles" does not exist' }, 404);
+      db.bibleVersions ??= [];
+      const eq = (k) => url.searchParams.get(k)?.replace('eq.', '');
+      if (url.pathname.endsWith('approve_visual_bible')) {
+        const b = JSON.parse(req.postData() || '{}');
+        const row = db.bibles.find((r) => r.id === b.target);
+        if (!row) return json({ message: 'visual bible not found' }, 403);
+        row.latest_version += 1;
+        row.draft = b.content;
+        db.bibleVersions.push({ bible_id: row.id, version: row.latest_version, content: b.content, fingerprint: b.content_fingerprint, approved_at: new Date().toISOString() });
+        onWrite?.('bible-approve', { id: row.id, version: row.latest_version, fingerprint: b.content_fingerprint });
+        return json(row.latest_version);
+      }
+      if (url.pathname.endsWith('visual_bible_versions')) {
+        const rows = db.bibleVersions.filter((r) => (!eq('bible_id') || r.bible_id === eq('bible_id')) && (!eq('version') || String(r.version) === eq('version')));
+        return json(single ? rows[0] ?? null : rows.sort((x, y) => y.version - x.version));
+      }
+      if (method === 'GET') return json([...db.bibles].sort((x, y) => y.updated_at.localeCompare(x.updated_at)));
+      if (method === 'DELETE') { db.bibles = db.bibles.filter((r) => r.id !== eq('id')); return json(null, 204); }
+      const body = JSON.parse(req.postData() || '{}');
+      let row;
+      if (method === 'PATCH') {
+        const i = db.bibles.findIndex((r) => r.id === eq('id'));
+        row = db.bibles[i] = { ...db.bibles[i], ...body };
+      } else {
+        row = { id: crypto.randomUUID(), user_id: TEST_USER.id, series_id: null, latest_version: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...body };
+        db.bibles.push(row);
+      }
+      onWrite?.('bible', row);
+      return json(single ? row : [row], method === 'POST' ? 201 : 200);
+    }
+    // Approved storyboards (sql/20): absent unless a test provides db.directions.
+    if (url.pathname === '/rest/v1/art_direction_versions' || url.pathname === '/rest/v1/rpc/approve_art_direction') {
+      if (!db.directions) return json({ message: 'relation "public.art_direction_versions" does not exist' }, 404);
+      const eq = (k) => url.searchParams.get(k)?.replace('eq.', '');
+      if (url.pathname.endsWith('approve_art_direction')) {
+        const b = JSON.parse(req.postData() || '{}');
+        if (!(db.sessions ?? []).some((r) => r.id === b.target)) return json({ message: 'picture book session not found' }, 403);
+        const version = Math.max(0, ...db.directions.filter((r) => r.session_id === b.target).map((r) => r.version)) + 1;
+        db.directions.push({ session_id: b.target, version, content: b.content, fingerprint: b.content_fingerprint, approved_at: new Date().toISOString() });
+        onWrite?.('direction-approve', { session: b.target, version, fingerprint: b.content_fingerprint });
+        return json(version);
+      }
+      const rows = db.directions.filter((r) => (!eq('session_id') || r.session_id === eq('session_id')) && (!eq('version') || String(r.version) === eq('version')));
+      return json(single ? rows[0] ?? null : rows.sort((x, y) => y.version - x.version));
+    }
+    // The style library (sql/18): absent unless a test provides db.styles (and db.favorites).
+    if (url.pathname === '/rest/v1/user_styles' || url.pathname === '/rest/v1/style_favorites') {
+      const styles = url.pathname.endsWith('user_styles');
+      const rows = styles ? db.styles : db.favorites;
+      if (!rows) return json({ message: `relation "public.${styles ? 'user_styles' : 'style_favorites'}" does not exist` }, 404);
+      const key = styles ? 'id' : 'style_id';
+      const filter = url.searchParams.get(key)?.replace('eq.', '');
+      if (method === 'GET') return json(styles ? [...rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at)) : rows);
+      if (method === 'DELETE') {
+        const keep = rows.filter((r) => r[key] !== filter);
+        rows.splice(0, rows.length, ...keep);
+        onWrite?.(styles ? 'style-delete' : 'favorite-delete', filter);
+        return json(null, 204);
+      }
+      const body = JSON.parse(req.postData() || '{}');
+      const i = rows.findIndex((r) => r[key] === body[key]);
+      if (i >= 0 && !styles) return json({ code: '23505', message: 'duplicate key value violates unique constraint' }, 409);
+      const row = { user_id: TEST_USER.id, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...body };
+      if (i >= 0) rows[i] = row;
+      else rows.push(row);
+      onWrite?.(styles ? 'style' : 'favorite', row);
+      return json(single ? row : [row], 201);
     }
     if (url.pathname.startsWith('/auth/v1/user')) return json(TEST_USER);
     if (url.pathname.startsWith('/auth/v1/')) return json({});

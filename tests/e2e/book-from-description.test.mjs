@@ -8,6 +8,9 @@ const p = await newPage(b, { viewport: { width: 1440, height: 1000 } });
 const db = await mockSupabase(p, { books: [bookRow()] });
 db.usage = { used: 2, limit: 20 };
 
+// The AI page check isn't part of this test: answered as the server answers a mocked (not really signed-in) session.
+await p.route(`${BASE}/api/check-page`, (route) => route.fulfill({ status: 401, json: { error: "Sign in to use AI features." } }));
+
 const planned = [];
 await p.route(`${BASE}/api/plan-book`, async (route) => {
   planned.push(JSON.parse(route.request().postData()));

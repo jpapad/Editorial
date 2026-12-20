@@ -1,0 +1,562 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "digest": "1b50017c8bf03dfc",
+ "scenes": [
+  {
+   "page": 1,
+   "promptSha256": "50b2418562d47b56",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 1,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage",
+      "label": "night"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "opening",
+     "kind": "establishing",
+     "camera": "high",
+     "composition": "leading-lines",
+     "focal": "Bramble Cottage",
+     "geometry": {
+      "ratio": "1:1",
+      "orientation": "square",
+      "safe": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.912
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 0.333
+      },
+      "subjectZone": {
+       "x": 0.044,
+       "y": 0.333,
+       "w": 0.912,
+       "h": 0.623
+      },
+      "focal": {
+       "x": 0.5,
+       "y": 0.645
+      },
+      "fold": null
+     }
+    }
+   }
+  },
+  {
+   "page": 2,
+   "promptSha256": "d405ff39ac960cc9",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 2,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": null,
+    "props": [
+     "lantern"
+    ],
+    "states": [],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": false,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "setup",
+     "kind": "portrait",
+     "camera": "eye-level",
+     "composition": "thirds",
+     "focal": "Pip's face",
+     "geometry": {
+      "ratio": "1:1",
+      "orientation": "square",
+      "safe": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.912
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0.667,
+       "w": 1,
+       "h": 0.333
+      },
+      "subjectZone": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.623
+      },
+      "focal": {
+       "x": 0.5,
+       "y": 0.356
+      },
+      "fold": null
+     }
+    }
+   }
+  },
+  {
+   "page": 3,
+   "promptSha256": "c3ba5104829ab210",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 3,
+    "characters": [
+     "moss",
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [],
+    "states": [],
+    "exceptions": [
+     "muddy"
+    ],
+    "references": [
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage",
+      "label": "night"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "problem",
+     "kind": "interaction",
+     "camera": "eye-level",
+     "composition": "symmetrical",
+     "focal": "Moss and Pip",
+     "geometry": {
+      "ratio": "1:1",
+      "orientation": "square",
+      "safe": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.912
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 0.333
+      },
+      "subjectZone": {
+       "x": 0.044,
+       "y": 0.333,
+       "w": 0.912,
+       "h": 0.623
+      },
+      "focal": {
+       "x": 0.5,
+       "y": 0.645
+      },
+      "fold": null
+     }
+    }
+   }
+  },
+  {
+   "page": 4,
+   "promptSha256": "748b51a37697b9b8",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 4,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "creek",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": false,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "turning",
+     "kind": "action",
+     "camera": "eye-level",
+     "composition": "diagonal",
+     "focal": "Pip",
+     "geometry": {
+      "ratio": "16:9",
+      "orientation": "landscape",
+      "safe": {
+       "x": 0.022,
+       "y": 0.039,
+       "w": 0.956,
+       "h": 0.922
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0,
+       "w": 0.333,
+       "h": 1
+      },
+      "subjectZone": {
+       "x": 0.333,
+       "y": 0.039,
+       "w": 0.645,
+       "h": 0.922
+      },
+      "focal": {
+       "x": 0.667,
+       "y": 0.5
+      },
+      "fold": {
+       "x": 0.44,
+       "y": 0,
+       "w": 0.12,
+       "h": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "page": 5,
+   "promptSha256": "e9de122309923d0f",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 5,
+    "characters": [
+     "pip"
+    ],
+    "outsideBible": [],
+    "location": "meadow",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/6d02f7d61e02…",
+      "entityId": "meadow",
+      "label": "wide"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [],
+    "missing": [],
+    "cap": 5,
+    "overRecommended": true,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "climax",
+     "kind": "climax",
+     "camera": "eye-level",
+     "composition": "diagonal",
+     "focal": "Pip",
+     "geometry": {
+      "ratio": "1:1",
+      "orientation": "square",
+      "safe": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.912
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 0.333
+      },
+      "subjectZone": {
+       "x": 0.044,
+       "y": 0.333,
+       "w": 0.912,
+       "h": 0.623
+      },
+      "focal": {
+       "x": 0.5,
+       "y": 0.645
+      },
+      "fold": null
+     }
+    }
+   }
+  },
+  {
+   "page": 6,
+   "promptSha256": "857ec0e0e698f2b2",
+   "manifest": {
+    "promptVersion": "pb-bible-2026.12.1",
+    "bible": {
+     "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+     "version": 1,
+     "fingerprint": "c00c05e4a79dc443"
+    },
+    "kind": "page",
+    "category": "picture-book",
+    "pageNumber": 6,
+    "characters": [
+     "pip",
+     "moss",
+     "wren"
+    ],
+    "outsideBible": [],
+    "location": "cottage",
+    "props": [
+     "lantern"
+    ],
+    "states": [
+     "lantern-lit"
+    ],
+    "exceptions": [],
+    "references": [
+     {
+      "asset": "book-images/<user>/b3db28cb0045…",
+      "entityId": "pip",
+      "label": "sheet"
+     },
+     {
+      "asset": "book-images/<user>/3dd14d6117ce…",
+      "entityId": "pip",
+      "label": "scarf close-up"
+     },
+     {
+      "asset": "book-images/<user>/e69d7d7dde4e…",
+      "entityId": "moss",
+      "label": "turnaround"
+     },
+     {
+      "asset": "book-images/<user>/9b8d90b82219…",
+      "entityId": "cottage",
+      "label": "front view"
+     },
+     {
+      "asset": "book-images/<user>/c5220b3c4266…",
+      "entityId": "lantern",
+      "label": "unlit"
+     }
+    ],
+    "dropped": [
+     {
+      "asset": "book-images/<user>/f0d0c4b25b1b…",
+      "entityId": "cottage"
+     }
+    ],
+    "missing": [
+     {
+      "entityId": "wren",
+      "reason": "none"
+     }
+    ],
+    "cap": 5,
+    "overRecommended": true,
+    "direction": {
+     "promptVersion": "pb-direction-2026.12.1",
+     "id": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+     "version": 1,
+     "fingerprint": "5920d7433a18fed8",
+     "purpose": "closing",
+     "kind": "closing",
+     "camera": "high",
+     "composition": "frame",
+     "focal": "Pip, Moss, Wren together",
+     "geometry": {
+      "ratio": "1:1",
+      "orientation": "square",
+      "safe": {
+       "x": 0.044,
+       "y": 0.044,
+       "w": 0.912,
+       "h": 0.912
+      },
+      "textZone": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 0.333
+      },
+      "subjectZone": {
+       "x": 0.044,
+       "y": 0.333,
+       "w": 0.912,
+       "h": 0.623
+      },
+      "focal": {
+       "x": 0.5,
+       "y": 0.645
+      },
+      "fold": null
+     }
+    }
+   }
+  }
+ ]
+}

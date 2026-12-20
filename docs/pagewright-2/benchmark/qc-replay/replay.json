@@ -1,0 +1,6408 @@
+{
+ "note": "Zero-cost replay: existing benchmark PNGs only; no provider call, no regeneration. Thresholds fixed before the replay (not tuned on these results).",
+ "engine": "qc-2026.12.1",
+ "heuristics": {
+  "GRID_MAX_SIDE": 384,
+  "EDGE_STEP": 0.08,
+  "BUSY_LIMIT": 0.035,
+  "ZONE_EDGE_RATIO_WARN": 0.85,
+  "FOLD_EDGE_RATIO_WARN": 1.1,
+  "TRIM_EDGE_RATIO_WARN": 1.25,
+  "BAND_STD": 0.035,
+  "BAND_MEAN_DRIFT": 0.06,
+  "BAND_MIN": 0.015,
+  "BLANK_STD": 0.012,
+  "DUPLICATE_BITS": 6
+ },
+ "coloringCalibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages",
+ "trim": "8.5x8.5",
+ "bible": "liveBibleV4 (tests/staging/live-benchmark-fixture.ts)",
+ "storyboard": "proposeStoryboard(STORY_1D, liveBibleV4) — the live runner's deterministic plan",
+ "results": [
+  {
+   "id": "L1",
+   "arm": "legacy",
+   "page": 1,
+   "file": "final/live/originals/L1-legacy.png",
+   "sha256": "99c62ac0778e36f1ec3c6f4bd502045a5293cd47284480d0d9c288740fed1c55",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 11,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1896068
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1832,
+      "lumMean": 0.6775
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No other pictures to compare yet.",
+     "evidence": {
+      "dHash": "0f070703c3131907",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No flat band round the picture.",
+     "evidence": {
+      "depth": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "colour": [
+       [
+        163,
+        159,
+        111
+       ],
+       [
+        195,
+        190,
+        143
+       ],
+       [
+        96,
+        114,
+        79
+       ],
+       [
+        124,
+        138,
+        104
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.023, 70% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0231,
+      "edges": 0.1625,
+      "pictureEdges": 0.2323,
+      "edgeRatio": 0.7,
+      "mean": 0.7542,
+      "std": 0.1092
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.2597,
+      "innerEdges": 0.2228,
+      "ratio": 1.17
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "arm": "legacy",
+   "page": 2,
+   "file": "final/live/originals/L2-legacy.png",
+   "sha256": "c45457ddef0cda196be5907a9889cb3448d148a031ac4702595110fc6a7fcf0f",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 14,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1613966
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.203,
+      "lumMean": 0.7965
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "e8e8e8c0f0c8f0f8",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.044,
+       0.104,
+       0.029,
+       0.096
+      ],
+      "colour": [
+       [
+        252,
+        252,
+        252
+       ],
+       [
+        252,
+        252,
+        251
+       ],
+       [
+        252,
+        253,
+        252
+       ],
+       [
+        253,
+        253,
+        253
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "The text zone is busy (detail 0.021 vs the layout's limit 0.035; 110% of the picture's edge density) — words there need a glow or another layout (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 683,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0207,
+      "edges": 0.1293,
+      "pictureEdges": 0.1172,
+      "edgeRatio": 1.1,
+      "mean": 0.8014,
+      "std": 0.2008
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.0014,
+      "innerEdges": 0.1574,
+      "ratio": 0.01
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is NOT yet lit, glowing warm amber — that starts on page 4.",
+     "evidence": {
+      "entityId": "lantern",
+      "notYet": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "arm": "legacy",
+   "page": 3,
+   "file": "final/live/originals/L3-legacy.png",
+   "sha256": "49d8cc734ff94eed562c494fd3892a15ec94a00ed9c35dbc5334490e4a897738",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 18,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1762416
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1561,
+      "lumMean": 0.8047
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "c8d2c2a8e8ccf8d8",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.042,
+       0.049,
+       0.063,
+       0.042
+      ],
+      "colour": [
+       [
+        251,
+        250,
+        245
+       ],
+       [
+        251,
+        250,
+        245
+       ],
+       [
+        251,
+        251,
+        248
+       ],
+       [
+        252,
+        251,
+        246
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.019, 60% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0191,
+      "edges": 0.1203,
+      "pictureEdges": 0.2011,
+      "edgeRatio": 0.6,
+      "mean": 0.8359,
+      "std": 0.1105
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.008,
+      "innerEdges": 0.2681,
+      "ratio": 0.03
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 2 characters (Moss, Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "moss",
+       "pip"
+      ],
+      "names": [
+       "Moss",
+       "Pip"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Moss",
+      "kind": "round hedgehog",
+      "face": "pointed nose, round spectacles",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss's proportions and size against the others: round as a ball, tiny feet.",
+     "evidence": {
+      "proportions": "round as a ball, tiny feet",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.fixed.the-round-spectacles",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss: the round spectacles — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the round spectacles",
+      "allFixed": [
+       "the round spectacles"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's clothing: a yellow raincoat.",
+     "evidence": {
+      "clothing": "a yellow raincoat",
+      "mayVary": [
+       "raincoat hood up or down"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.accessories",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's accessories: a tiny satchel.",
+     "evidence": {
+      "accessories": "a tiny satchel",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's colours: brown, yellow.",
+     "evidence": {
+      "colors": [
+       "brown",
+       "yellow"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N1",
+   "arm": "directed",
+   "page": 1,
+   "file": "final/live/originals/N1-directed.png",
+   "sha256": "f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 12,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1861888
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.2252,
+      "lumMean": 0.7015
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No other pictures to compare yet.",
+     "evidence": {
+      "dHash": "f8f0b2b0a0c48af0",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.039,
+       0.039,
+       0.036,
+       0.042
+      ],
+      "colour": [
+       [
+        251,
+        250,
+        244
+       ],
+       [
+        250,
+        250,
+        244
+       ],
+       [
+        251,
+        250,
+        246
+       ],
+       [
+        251,
+        250,
+        244
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.027, 80% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0274,
+      "edges": 0.2155,
+      "pictureEdges": 0.2678,
+      "edgeRatio": 0.8,
+      "mean": 0.74,
+      "std": 0.2244
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.0496,
+      "innerEdges": 0.3435,
+      "ratio": 0.14
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "arm": "directed",
+   "page": 2,
+   "file": "final/live/originals/N2-directed.png",
+   "sha256": "ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 13,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1872685
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.184,
+      "lumMean": 0.6555
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "072f96eaace8d0c8",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No flat band round the picture.",
+     "evidence": {
+      "depth": [
+       0.003,
+       0,
+       0,
+       0
+      ],
+      "colour": [
+       [
+        86,
+        107,
+        147
+       ],
+       [
+        209,
+        215,
+        225
+       ],
+       [
+        213,
+        222,
+        193
+       ],
+       [
+        202,
+        210,
+        222
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "The text zone is busy (detail 0.025 vs the layout's limit 0.035; 123% of the picture's edge density) — words there need a glow or another layout (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 683,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0251,
+      "edges": 0.1616,
+      "pictureEdges": 0.1312,
+      "edgeRatio": 1.23,
+      "mean": 0.7287,
+      "std": 0.1944
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.0557,
+      "innerEdges": 0.1574,
+      "ratio": 0.35
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "tearful, a little sad",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is NOT yet lit, glowing warm amber — that starts on page 4.",
+     "evidence": {
+      "entityId": "lantern",
+      "notYet": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N3",
+   "arm": "directed",
+   "page": 3,
+   "file": "final/live/originals/N3-directed.png",
+   "sha256": "2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 18,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1789051
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1654,
+      "lumMean": 0.8141
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "e48cd4cce4eca4e8",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.034,
+       0.036,
+       0.044,
+       0.042
+      ],
+      "colour": [
+       [
+        251,
+        250,
+        243
+       ],
+       [
+        251,
+        251,
+        244
+       ],
+       [
+        250,
+        249,
+        242
+       ],
+       [
+        251,
+        250,
+        242
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.013, 24% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0134,
+      "edges": 0.0489,
+      "pictureEdges": 0.1998,
+      "edgeRatio": 0.24,
+      "mean": 0.8967,
+      "std": 0.0805
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.0116,
+      "innerEdges": 0.2651,
+      "ratio": 0.04
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 2 characters (Moss, Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "moss",
+       "pip"
+      ],
+      "names": [
+       "Moss",
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Moss",
+      "kind": "round hedgehog",
+      "face": "pointed nose, round spectacles",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss's proportions and size against the others: round as a ball, tiny feet.",
+     "evidence": {
+      "proportions": "round as a ball, tiny feet",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.fixed.the-round-spectacles",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss: the round spectacles — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the round spectacles",
+      "allFixed": [
+       "the round spectacles"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's clothing: a yellow raincoat.",
+     "evidence": {
+      "clothing": "a yellow raincoat",
+      "mayVary": [
+       "raincoat hood up or down"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.accessories",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's accessories: a tiny satchel.",
+     "evidence": {
+      "accessories": "a tiny satchel",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's colours: brown, yellow.",
+     "evidence": {
+      "colors": [
+       "brown",
+       "yellow"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible",
+      "exceptions": [
+       "Pip's paws are muddy after the creek"
+      ]
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N4",
+   "arm": "directed",
+   "page": 4,
+   "file": "final/live/originals/N4-directed.png",
+   "sha256": "e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e",
+   "measured": "1344x768",
+   "placement": {
+    "layout": "spread",
+    "fit": "cover",
+    "ppi": 77,
+    "croppedShare": 0.112,
+    "gutterX": 672
+   },
+   "state": "needs_review",
+   "open": 16,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1906499
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1344,
+      "height": 768
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1344 × 768 px (measured).",
+     "evidence": {
+      "width": 1344,
+      "height": 768,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.750 : 1, as asked (16:9).",
+     "evidence": {
+      "requested": "16:9",
+      "delivered": 1.75,
+      "off": 0.016
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "77 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 77,
+      "placedInches": {
+       "w": 17.25,
+       "h": 9.86
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "warning",
+     "method": "automatic",
+     "severity": "minor",
+     "message": "11.2% of the picture is cut off by the page shape — check nothing important is lost.",
+     "evidence": {
+      "croppedShare": 0.112,
+      "visible": {
+       "x": 0,
+       "y": 43.1,
+       "w": 1344,
+       "h": 681.7
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1752,
+      "lumMean": 0.6315
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "5d5e6d753e370606",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No flat band round the picture.",
+     "evidence": {
+      "depth": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "colour": [
+       [
+        175,
+        165,
+        103
+       ],
+       [
+        138,
+        140,
+        105
+       ],
+       [
+        137,
+        144,
+        127
+       ],
+       [
+        141,
+        140,
+        89
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "The text zone is busy (detail 0.037 vs the layout's limit 0.035; 94% of the picture's edge density) — words there need a glow or another layout (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 43.1,
+       "w": 447.6,
+       "h": 681.7
+      },
+      "busy": 0.0373,
+      "edges": 0.3129,
+      "pictureEdges": 0.3327,
+      "edgeRatio": 0.94,
+      "mean": 0.67,
+      "std": 0.1791
+     }
+    },
+    {
+     "code": "edit.gutter",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Little detail measured on the fold (104% of the picture's edge density) — still check by eye that no face or key object sits in the gutter.",
+     "evidence": {
+      "fold": {
+       "x": 591.4,
+       "y": 43.1,
+       "w": 161.3,
+       "h": 681.7
+      },
+      "gutterX": 672,
+      "edges": 0.3463,
+      "pictureEdges": 0.3327,
+      "edgeRatio": 1.04
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 48.7,
+       "y": 91.8,
+       "w": 1246.6,
+       "h": 584.3
+      },
+      "outerEdges": 0.2982,
+      "innerEdges": 0.3413,
+      "ratio": 0.87
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "env.creek",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Pebble Creek.",
+     "evidence": {
+      "name": "Pebble Creek",
+      "landmarks": [],
+      "architecture": "",
+      "mayVary": [],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "arm": "legacy",
+   "page": 4,
+   "file": "final/resume/originals/L4-legacy.png",
+   "sha256": "7d38dc0307159aec3dd01157daa05abe48db97ef9b83e0eacd56b798cea5f191",
+   "measured": "1344x768",
+   "placement": {
+    "layout": "spread",
+    "fit": "cover",
+    "ppi": 77,
+    "croppedShare": 0.112,
+    "gutterX": 672
+   },
+   "state": "needs_review",
+   "open": 16,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1274556
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1344,
+      "height": 768
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1344 × 768 px (measured).",
+     "evidence": {
+      "width": 1344,
+      "height": 768,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.750 : 1, as asked (16:9).",
+     "evidence": {
+      "requested": "16:9",
+      "delivered": 1.75,
+      "off": 0.016
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "77 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 77,
+      "placedInches": {
+       "w": 17.25,
+       "h": 9.86
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "warning",
+     "method": "automatic",
+     "severity": "minor",
+     "message": "11.2% of the picture is cut off by the page shape — check nothing important is lost.",
+     "evidence": {
+      "croppedShare": 0.112,
+      "visible": {
+       "x": 0,
+       "y": 43.1,
+       "w": 1344,
+       "h": 681.7
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1448,
+      "lumMean": 0.7847
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "3e3b373d353537f8",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat coloured band runs round 4 sides — possibly a mock-up (a picture of a book) or a frame rather than full-bleed art (heuristic).",
+     "evidence": {
+      "depth": [
+       0.105,
+       0.039,
+       0.073,
+       0.047
+      ],
+      "colour": [
+       [
+        157,
+        179,
+        202
+       ],
+       [
+        157,
+        178,
+        201
+       ],
+       [
+        157,
+        179,
+        202
+       ],
+       [
+        157,
+        179,
+        202
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.008, 36% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 43.1,
+       "w": 447.6,
+       "h": 681.7
+      },
+      "busy": 0.0079,
+      "edges": 0.0489,
+      "pictureEdges": 0.137,
+      "edgeRatio": 0.36,
+      "mean": 0.8906,
+      "std": 0.1306
+     }
+    },
+    {
+     "code": "edit.gutter",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "Much detail on the spread's fold (127% of the picture's edge density) — check no face or key object sits in the gutter (heuristic).",
+     "evidence": {
+      "fold": {
+       "x": 591.4,
+       "y": 43.1,
+       "w": 161.3,
+       "h": 681.7
+      },
+      "gutterX": 672,
+      "edges": 0.1738,
+      "pictureEdges": 0.137,
+      "edgeRatio": 1.27
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 48.7,
+       "y": 91.8,
+       "w": 1246.6,
+       "h": 584.3
+      },
+      "outerEdges": 0.0876,
+      "innerEdges": 0.1493,
+      "ratio": 0.59
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "env.creek",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Pebble Creek.",
+     "evidence": {
+      "name": "Pebble Creek",
+      "landmarks": [],
+      "architecture": "",
+      "mayVary": [],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "arm": "legacy",
+   "page": 5,
+   "file": "final/resume/originals/L5-legacy.png",
+   "sha256": "12f389fe903d666b7dfe7c25f60c01d7096279e89f61ca823ba83acf504ae238",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 14,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1700477
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1868,
+      "lumMean": 0.7044
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "868e98b43e94acfe",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.034,
+       0.036,
+       0.034,
+       0.034
+      ],
+      "colour": [
+       [
+        250,
+        249,
+        242
+       ],
+       [
+        249,
+        249,
+        242
+       ],
+       [
+        250,
+        249,
+        243
+       ],
+       [
+        250,
+        249,
+        242
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.012, 17% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0117,
+      "edges": 0.0253,
+      "pictureEdges": 0.1503,
+      "edgeRatio": 0.17,
+      "mean": 0.7256,
+      "std": 0.1571
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.12,
+      "innerEdges": 0.1608,
+      "ratio": 0.75
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "env.meadow",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Buttercup Meadow.",
+     "evidence": {
+      "name": "Buttercup Meadow",
+      "landmarks": [],
+      "architecture": "",
+      "mayVary": [
+       "time of day",
+       "weather"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "L6",
+   "arm": "legacy",
+   "page": 6,
+   "file": "final/resume/originals/L6-legacy.png",
+   "sha256": "a6c50816b772d43cc11f8087f385bf08c79dcd91122cf0ff954b01a187b38b1d",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 22,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1682705
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1872,
+      "lumMean": 0.8071
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "f1f8d4868ed4f09f",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.086,
+       0.07,
+       0.151,
+       0.076
+      ],
+      "colour": [
+       [
+        249,
+        249,
+        243
+       ],
+       [
+        249,
+        249,
+        242
+       ],
+       [
+        249,
+        249,
+        244
+       ],
+       [
+        250,
+        250,
+        244
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.018, 69% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0181,
+      "edges": 0.1218,
+      "pictureEdges": 0.1758,
+      "edgeRatio": 0.69,
+      "mean": 0.8363,
+      "std": 0.1764
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0,
+      "innerEdges": 0.2368,
+      "ratio": 0
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 3 characters (Pip, Moss, Wren) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip",
+       "moss",
+       "wren"
+      ],
+      "names": [
+       "Pip",
+       "Moss",
+       "Wren"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Moss",
+      "kind": "round hedgehog",
+      "face": "pointed nose, round spectacles",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss's proportions and size against the others: round as a ball, tiny feet.",
+     "evidence": {
+      "proportions": "round as a ball, tiny feet",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.fixed.the-round-spectacles",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss: the round spectacles — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the round spectacles",
+      "allFixed": [
+       "the round spectacles"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's clothing: a yellow raincoat.",
+     "evidence": {
+      "clothing": "a yellow raincoat",
+      "mayVary": [
+       "raincoat hood up or down"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.accessories",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's accessories: a tiny satchel.",
+     "evidence": {
+      "accessories": "a tiny satchel",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's colours: brown, yellow.",
+     "evidence": {
+      "colors": [
+       "brown",
+       "yellow"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.wren.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Wren is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Wren",
+      "kind": "small brown bird",
+      "face": "",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "char.wren.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Wren's colours: brown.",
+     "evidence": {
+      "colors": [
+       "brown"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N5",
+   "arm": "directed",
+   "page": 5,
+   "file": "final/resume/originals/N5-directed.png",
+   "sha256": "2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 13,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1708764
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1465,
+      "lumMean": 0.7093
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "0d0f182e233b1b37",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No flat band round the picture.",
+     "evidence": {
+      "depth": [
+       0.003,
+       0,
+       0,
+       0
+      ],
+      "colour": [
+       [
+        118,
+        139,
+        166
+       ],
+       [
+        161,
+        166,
+        162
+       ],
+       [
+        76,
+        108,
+        107
+       ],
+       [
+        164,
+        167,
+        164
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "The text zone measures calm (detail 0.012, 26% of the picture's edge density). Readability still has to be judged with the real words (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0118,
+      "edges": 0.0372,
+      "pictureEdges": 0.1442,
+      "edgeRatio": 0.26,
+      "mean": 0.7428,
+      "std": 0.0819
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.1399,
+      "innerEdges": 0.1457,
+      "ratio": 0.96
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "env.meadow",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Buttercup Meadow.",
+     "evidence": {
+      "name": "Buttercup Meadow",
+      "landmarks": [],
+      "architecture": "",
+      "mayVary": [
+       "time of day",
+       "weather"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "N6",
+   "arm": "directed",
+   "page": 6,
+   "file": "final/resume/originals/N6-directed.png",
+   "sha256": "85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe",
+   "measured": "1024x1024",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 117,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 23,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 2084337
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1024,
+      "height": 1024
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1024 × 1024 px (measured).",
+     "evidence": {
+      "width": 1024,
+      "height": 1024,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "117 ppi at print size — fine for a draft; finish it in high quality before printing.",
+     "evidence": {
+      "ppi": 117,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "draft",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 1024
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.25,
+      "lumMean": 0.6472
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "f0eca2a69ececcd4",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.049,
+       0.044,
+       0.06,
+       0.049
+      ],
+      "colour": [
+       [
+        250,
+        249,
+        241
+       ],
+       [
+        249,
+        249,
+        240
+       ],
+       [
+        249,
+        248,
+        241
+       ],
+       [
+        251,
+        250,
+        242
+       ]
+      ],
+      "coloured": false
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "The text zone is busy (detail 0.044 vs the layout's limit 0.035; 89% of the picture's edge density) — words there need a glow or another layout (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 0,
+       "w": 1024,
+       "h": 341
+      },
+      "busy": 0.0439,
+      "edges": 0.352,
+      "pictureEdges": 0.3944,
+      "edgeRatio": 0.89,
+      "mean": 0.6868,
+      "std": 0.2687
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 73.1,
+       "y": 73.1,
+       "w": 877.7,
+       "h": 877.7
+      },
+      "outerEdges": 0.0391,
+      "innerEdges": 0.5177,
+      "ratio": 0.08
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 3 characters (Pip, Moss, Wren) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip",
+       "moss",
+       "wren"
+      ],
+      "names": [
+       "Pip",
+       "Moss",
+       "Wren"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Moss",
+      "kind": "round hedgehog",
+      "face": "pointed nose, round spectacles",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss's proportions and size against the others: round as a ball, tiny feet.",
+     "evidence": {
+      "proportions": "round as a ball, tiny feet",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.fixed.the-round-spectacles",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Moss: the round spectacles — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the round spectacles",
+      "allFixed": [
+       "the round spectacles"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's clothing: a yellow raincoat.",
+     "evidence": {
+      "clothing": "a yellow raincoat",
+      "mayVary": [
+       "raincoat hood up or down"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.accessories",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's accessories: a tiny satchel.",
+     "evidence": {
+      "accessories": "a tiny satchel",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.moss.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Moss's colours: brown, yellow.",
+     "evidence": {
+      "colors": [
+       "brown",
+       "yellow"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.wren.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Wren is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Wren",
+      "kind": "small brown bird",
+      "face": "",
+      "pose": "",
+      "expression": "",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.wren.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Wren's colours: brown.",
+     "evidence": {
+      "colors": [
+       "brown"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "env.cottage",
+     "category": "environment",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "The place reads as Bramble Cottage (a crooked mailbox shaped like an acorn).",
+     "evidence": {
+      "name": "Bramble Cottage",
+      "landmarks": [
+       "a crooked mailbox shaped like an acorn"
+      ],
+      "architecture": "round green door, thatched roof, chimney of river stones",
+      "mayVary": [
+       "time of day",
+       "weather",
+       "season"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is in its approved state for this page: lit, glowing warm amber (from page 4).",
+     "evidence": {
+      "entityId": "lantern",
+      "state": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "arm": "final",
+   "page": 2,
+   "file": "final/resume/originals/F2-final.png",
+   "sha256": "ac336d9286abfa3afbfae71cfe8866e29bcd836fbd77582024e250c3363b9daa",
+   "measured": "4096x4096",
+   "placement": {
+    "layout": "full",
+    "fit": "cover",
+    "ppi": 468,
+    "croppedShare": 0,
+    "gutterX": null
+   },
+   "state": "needs_review",
+   "open": 13,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 25233468
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 4096,
+      "height": 4096
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "4096 × 4096 px (measured).",
+     "evidence": {
+      "width": 4096,
+      "height": 4096,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.000 : 1, as asked (1:1).",
+     "evidence": {
+      "requested": "1:1",
+      "delivered": 1,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "4K as measured (4K asked).",
+     "evidence": {
+      "requested": "4K",
+      "delivered": "4K"
+     }
+    },
+    {
+     "code": "tech.resolution",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "468 ppi at print size (300 wanted, below 150 not printable).",
+     "evidence": {
+      "ppi": 468,
+      "placedInches": {
+       "w": 8.75,
+       "h": 8.75
+      },
+      "stage": "final",
+      "thresholds": {
+       "fail": 150,
+       "warn": 300
+      }
+     }
+    },
+    {
+     "code": "tech.crop",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "0% of the picture is cut off by the page shape.",
+     "evidence": {
+      "croppedShare": 0,
+      "visible": {
+       "x": 0,
+       "y": 0,
+       "w": 4096,
+       "h": 4096
+      }
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.2118,
+      "lumMean": 0.5696
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "22b3972b0c78d0cc",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No flat band round the picture.",
+     "evidence": {
+      "depth": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "colour": [
+       [
+        58,
+        74,
+        120
+       ],
+       [
+        157,
+        163,
+        184
+       ],
+       [
+        123,
+        142,
+        149
+       ],
+       [
+        133,
+        144,
+        173
+       ]
+      ],
+      "coloured": true
+     }
+    },
+    {
+     "code": "edit.text_zone",
+     "category": "editorial",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "The text zone is busy (detail 0.029 vs the layout's limit 0.035; 145% of the picture's edge density) — words there need a glow or another layout (heuristic).",
+     "evidence": {
+      "zone": {
+       "x": 0,
+       "y": 2732,
+       "w": 4096,
+       "h": 1364
+      },
+      "busy": 0.0288,
+      "edges": 0.2112,
+      "pictureEdges": 0.1453,
+      "edgeRatio": 1.45,
+      "mean": 0.6626,
+      "std": 0.2202
+     }
+    },
+    {
+     "code": "edit.edge_clipping",
+     "category": "editorial",
+     "result": "needs_human",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check by eye that nothing important (a face, a hand, a key object) crosses the safe line.",
+     "evidence": {
+      "safe": {
+       "x": 292.6,
+       "y": 292.6,
+       "w": 3510.9,
+       "h": 3510.9
+      },
+      "outerEdges": 0.0776,
+      "innerEdges": 0.1688,
+      "ratio": 0.46
+     }
+    },
+    {
+     "code": "edit.typography",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Check there are no letters or words drawn into the picture (not detectable here without OCR)."
+    },
+    {
+     "code": "edit.mockup",
+     "category": "editorial",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Check it is the illustration itself — not a picture of a book, a frame or a page on a table (see the outer-band hint)."
+    },
+    {
+     "code": "char.count",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Exactly 1 character (Pip) — nobody missing, nobody drawn twice, no extra character.",
+     "evidence": {
+      "expected": [
+       "pip"
+      ],
+      "names": [
+       "Pip"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.identity",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip is recognisably the same character as on the model sheet (face, build, species/kind).",
+     "evidence": {
+      "name": "Pip",
+      "kind": "small red fox",
+      "face": "white muzzle, round black eyes, a small V-shaped notch at the tip of the left ear (the character's own left)",
+      "pose": "",
+      "expression": "tearful, a little sad",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.proportions",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip's proportions and size against the others: big head, short legs, bushy tail as long as the body.",
+     "evidence": {
+      "proportions": "big head, short legs, bushy tail as long as the body",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-small-v-shaped-notch",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the small V-shaped notch at the tip of the left ear (the character's own left ear only) — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.fixed.the-teal-scarf-solid-tea",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Pip: the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes — if it can be seen in this shot.",
+     "evidence": {
+      "trait": "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes",
+      "allFixed": [
+       "the small V-shaped notch at the tip of the left ear (the character's own left ear only)",
+       "the teal scarf: solid teal neck wrap, exactly two cream bands on the hanging end, no fringe, no other stripes"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.clothing",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's clothing: a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe.",
+     "evidence": {
+      "clothing": "a teal knitted scarf: a solid teal neck wrap with no stripes, and a hanging end with exactly two cream bands and no fringe",
+      "mayVary": [
+       "scarf blowing in the wind"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "char.pip.colors",
+     "category": "character",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Pip's colours: orange-red, teal, cream.",
+     "evidence": {
+      "colors": [
+       "orange-red",
+       "teal",
+       "cream"
+      ],
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "prop.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Glow Lantern is there and as described: a small brass lantern with a round glass belly and a curled handle.",
+     "evidence": {
+      "name": "Glow Lantern",
+      "description": "a small brass lantern with a round glass belly and a curled handle",
+      "source": "storyboard + Visual Bible"
+     }
+    },
+    {
+     "code": "state.lantern",
+     "category": "object",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "Glow Lantern is NOT yet lit, glowing warm amber — that starts on page 4.",
+     "evidence": {
+      "entityId": "lantern",
+      "notYet": "lit, glowing warm amber",
+      "fromPage": 4,
+      "source": "storyboard + Visual Bible"
+     }
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "arm": "sheet",
+   "page": 0,
+   "file": "live/originals/R1-sheet-pip.png",
+   "sha256": "0c677a20e94c764a5f96eccdb69f7ce795a3f2d6cd6b7f5cd345fe49f9ba642a",
+   "measured": "1248x832",
+   "placement": null,
+   "state": "unreviewed",
+   "open": 0,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1469544
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1248,
+      "height": 832
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1248 × 832 px (measured).",
+     "evidence": {
+      "width": 1248,
+      "height": 832,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.500 : 1, as asked (3:2).",
+     "evidence": {
+      "requested": "3:2",
+      "delivered": 1.5,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1932,
+      "lumMean": 0.882
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No other pictures to compare yet.",
+     "evidence": {
+      "dHash": "ae66a4a6b4aea4a6",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.199,
+       0.031,
+       0.125,
+       0.023
+      ],
+      "colour": [
+       [
+        253,
+        253,
+        252
+       ],
+       [
+        252,
+        252,
+        251
+       ],
+       [
+        252,
+        252,
+        252
+       ],
+       [
+        253,
+        253,
+        252
+       ]
+      ],
+      "coloured": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "arm": "sheet",
+   "page": 0,
+   "file": "live/originals/R2-sheet-moss.png",
+   "sha256": "53bf1d8b2a993e42f409a83daf04b1bc9c96a8f0784f51bec4e56d6a0d8f180d",
+   "measured": "1248x832",
+   "placement": null,
+   "state": "unreviewed",
+   "open": 0,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1552287
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1248,
+      "height": 832
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1248 × 832 px (measured).",
+     "evidence": {
+      "width": 1248,
+      "height": 832,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.500 : 1, as asked (3:2).",
+     "evidence": {
+      "requested": "3:2",
+      "delivered": 1.5,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1789,
+      "lumMean": 0.885
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "b8b4b6b4a4349674",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.277,
+       0.031,
+       0.195,
+       0.031
+      ],
+      "colour": [
+       [
+        252,
+        252,
+        248
+       ],
+       [
+        253,
+        252,
+        249
+       ],
+       [
+        252,
+        252,
+        248
+       ],
+       [
+        252,
+        252,
+        247
+       ]
+      ],
+      "coloured": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "arm": "sheet",
+   "page": 0,
+   "file": "live/originals/R3-sheet-wren.png",
+   "sha256": "a9670bb99affb6e6d9208e5d0d95830167139817d6775adddc8fb75757177e51",
+   "measured": "1248x832",
+   "placement": null,
+   "state": "unreviewed",
+   "open": 0,
+   "findings": [
+    {
+     "code": "tech.format",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "A PNG picture.",
+     "evidence": {
+      "format": "png",
+      "bytes": 1444625
+     }
+    },
+    {
+     "code": "tech.decode",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Decoded in full.",
+     "evidence": {
+      "width": 1248,
+      "height": 832
+     }
+    },
+    {
+     "code": "tech.dimensions",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1248 × 832 px (measured).",
+     "evidence": {
+      "width": 1248,
+      "height": 832,
+      "minSide": 512
+     }
+    },
+    {
+     "code": "tech.ratio",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Shape 1.500 : 1, as asked (3:2).",
+     "evidence": {
+      "requested": "3:2",
+      "delivered": 1.5,
+      "off": 0
+     }
+    },
+    {
+     "code": "tech.size_tier",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "1K as measured (no size was asked of the model).",
+     "evidence": {
+      "delivered": "1K"
+     }
+    },
+    {
+     "code": "tech.blank",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Not empty.",
+     "evidence": {
+      "lumStd": 0.1607,
+      "lumMean": 0.9157
+     }
+    },
+    {
+     "code": "tech.transparency",
+     "category": "technical",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "Opaque.",
+     "evidence": {
+      "transparentShare": 0
+     }
+    },
+    {
+     "code": "tech.duplicate",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "No near-duplicate among the book's other pictures (difference hash).",
+     "evidence": {
+      "dHash": "f8bc96b4a494d2d6",
+      "matches": []
+     }
+    },
+    {
+     "code": "tech.outer_band",
+     "category": "technical",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "A flat light band runs round 4 sides — a paper margin or vignette; on a full-bleed page it prints as a border (heuristic).",
+     "evidence": {
+      "depth": [
+       0.281,
+       0.06,
+       0.277,
+       0.094
+      ],
+      "colour": [
+       [
+        251,
+        250,
+        244
+       ],
+       [
+        251,
+        251,
+        245
+       ],
+       [
+        251,
+        250,
+        246
+       ],
+       [
+        252,
+        251,
+        246
+       ]
+      ],
+      "coloured": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "F6",
+   "arm": "final",
+   "page": 6,
+   "file": null,
+   "generation": "failed",
+   "failure": {
+    "kind": "provider_timeout",
+    "outcome": "unknown",
+    "providerStatus": 504,
+    "autoRetryable": false,
+    "fallbackAllowed": false
+   },
+   "state": "not_evaluated",
+   "open": 0,
+   "findings": [
+    {
+     "code": "generation.failed",
+     "result": "not_evaluated",
+     "method": "not_evaluated",
+     "message": "No picture was returned (provider 504); nothing to review. Not retried (brief)."
+    }
+   ]
+  },
+  {
+   "id": "bold-easy-coloring@v1",
+   "arm": "coloring",
+   "page": 0,
+   "file": "bold-easy-coloring@v1.png",
+   "measured": "1184x864",
+   "state": "needs_review",
+   "open": 11,
+   "failed": [
+    "coloring.color",
+    "coloring.shading",
+    "coloring.border",
+    "coloring.line_weight",
+    "coloring.detail",
+    "coloring.stroke_print",
+    "coloring.small_regions_print"
+   ],
+   "findings": [
+    {
+     "code": "coloring.color",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Colour in 2.69% of the page — a coloring page is black lines on white.",
+     "evidence": {
+      "colorShare": 0.026871598160660662,
+      "max": 0.001,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.shading",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Grey areas away from the lines: 0.64%.",
+     "evidence": {
+      "grayShare": 0.006428303303303303,
+      "max": 0.003,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.solid_black",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "No large solid black areas.",
+     "evidence": {
+      "solidBlackShare": 0,
+      "max": 0.005,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.border",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "A frame runs round the page (4 sides).",
+     "evidence": {
+      "borderSides": 4,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.edge",
+     "category": "coloring",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "Nothing runs into the picture's edge.",
+     "evidence": {
+      "edgeInkShare": 0,
+      "max": 0.002,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.line_weight",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Lines ≈2 px (0.17% of the long side) — not bold.",
+     "evidence": {
+      "strokePx": 2,
+      "strokeRel": 0.0017269257140518027,
+      "min": 0.006,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.detail",
+     "category": "coloring",
+     "result": "failed",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "269 tiny areas to color (base check).",
+     "evidence": {
+      "enclosed": 386,
+      "tiny": 269,
+      "maxTiny": 60,
+      "maxEnclosed": 250,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.stroke_print",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Lines ≈0.36 mm on paper (1.5 mm wanted for ages 3-5, Bold & Easy).",
+     "evidence": {
+      "strokeMm": 0.36,
+      "minStrokeMm": 1.5,
+      "mmPerPx": 0.182,
+      "age": "3-5",
+      "style": "bold-easy-coloring",
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.small_regions_print",
+     "category": "coloring",
+     "result": "failed",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "387 closed areas; 373 smaller than 80 mm² on paper (at most 5 small and 30 in all for ages 3-5).",
+     "evidence": {
+      "enclosed": 387,
+      "small": 373,
+      "smallRegionMm2": 80,
+      "maxSmallRegions": 5,
+      "maxRegions": 30,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.specks",
+     "category": "coloring",
+     "result": "warning",
+     "method": "heuristic",
+     "severity": "minor",
+     "message": "784 stray specks of ink (smaller than 0.3 mm² on paper).",
+     "evidence": {
+      "specks": 784,
+      "speckMm2": 0.3,
+      "max": 6,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.margin_print",
+     "category": "coloring",
+     "result": "warning",
+     "method": "automatic",
+     "severity": "minor",
+     "message": "Lines come within 8.9 mm of the cut — inside the 12.7 mm safe margin, they may be trimmed.",
+     "evidence": {
+      "marginsMm": [
+       9.1,
+       9.1,
+       8.9,
+       9.1
+      ],
+      "safeMm": 12.7,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.closed_contours",
+     "category": "coloring",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Every shape a child will colour is closed (enclosed-area counts are only an indicator)."
+    },
+    {
+     "code": "coloring.recognisable",
+     "category": "coloring",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "The subject is what was asked for and easy to recognise for this age."
+    }
+   ]
+  },
+  {
+   "id": "bold-easy-coloring@v1-r2",
+   "arm": "coloring",
+   "page": 0,
+   "file": "bold-easy-coloring@v1-r2.png",
+   "measured": "1184x864",
+   "state": "needs_review",
+   "open": 6,
+   "failed": [
+    "coloring.line_weight",
+    "coloring.detail",
+    "coloring.stroke_print",
+    "coloring.small_regions_print"
+   ],
+   "findings": [
+    {
+     "code": "coloring.color",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "No colour.",
+     "evidence": {
+      "colorShare": 0,
+      "max": 0.001,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.shading",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "No grey shading (antialiasing beside lines is not counted).",
+     "evidence": {
+      "grayShare": 0,
+      "max": 0.003,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.solid_black",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "No large solid black areas.",
+     "evidence": {
+      "solidBlackShare": 0,
+      "max": 0.005,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.border",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "No frame round the page.",
+     "evidence": {
+      "borderSides": 0,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.edge",
+     "category": "coloring",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "Nothing runs into the picture's edge.",
+     "evidence": {
+      "edgeInkShare": 0,
+      "max": 0.002,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.line_weight",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Lines ≈2.1 px (0.18% of the long side) — not bold.",
+     "evidence": {
+      "strokePx": 2.1,
+      "strokeRel": 0.0017605685191150662,
+      "min": 0.006,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.detail",
+     "category": "coloring",
+     "result": "failed",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "122 tiny areas to color (base check).",
+     "evidence": {
+      "enclosed": 373,
+      "tiny": 122,
+      "maxTiny": 60,
+      "maxEnclosed": 250,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.stroke_print",
+     "category": "coloring",
+     "result": "failed",
+     "method": "automatic",
+     "severity": "major",
+     "message": "Lines ≈0.38 mm on paper (1.5 mm wanted for ages 3-5, Bold & Easy).",
+     "evidence": {
+      "strokeMm": 0.38,
+      "minStrokeMm": 1.5,
+      "mmPerPx": 0.182,
+      "age": "3-5",
+      "style": "bold-easy-coloring",
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.small_regions_print",
+     "category": "coloring",
+     "result": "failed",
+     "method": "heuristic",
+     "severity": "major",
+     "message": "372 closed areas; 355 smaller than 80 mm² on paper (at most 5 small and 30 in all for ages 3-5).",
+     "evidence": {
+      "enclosed": 372,
+      "small": 355,
+      "smallRegionMm2": 80,
+      "maxSmallRegions": 5,
+      "maxRegions": 30,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.specks",
+     "category": "coloring",
+     "result": "passed",
+     "method": "heuristic",
+     "severity": "info",
+     "message": "0 stray specks.",
+     "evidence": {
+      "specks": 0,
+      "speckMm2": 0.3,
+      "max": 6,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.margin_print",
+     "category": "coloring",
+     "result": "passed",
+     "method": "automatic",
+     "severity": "info",
+     "message": "All lines at least 15.7 mm from the cut.",
+     "evidence": {
+      "marginsMm": [
+       19.9,
+       38.7,
+       15.7,
+       38.8
+      ],
+      "safeMm": 12.7,
+      "calibration": "preliminary — synthetic fixtures only, not yet calibrated on human-approved pages"
+     }
+    },
+    {
+     "code": "coloring.closed_contours",
+     "category": "coloring",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "minor",
+     "message": "Every shape a child will colour is closed (enclosed-area counts are only an indicator)."
+    },
+    {
+     "code": "coloring.recognisable",
+     "category": "coloring",
+     "result": "not_evaluated",
+     "method": "manual",
+     "severity": "major",
+     "message": "The subject is what was asked for and easy to recognise for this age."
+    }
+   ]
+  }
+ ]
+}

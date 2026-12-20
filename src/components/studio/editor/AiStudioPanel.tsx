@@ -15,7 +15,7 @@ import type { StampFilter } from "@/types/editor";
 import { aiErrorText, useT } from "@/lib/i18n";
 import { useAiUsage } from "@/lib/aiUsage";
 import { checkPicture, editPicture, imageSize, makeBookPicture, toPngDataUrl } from "@/lib/lineArt";
-import ArtOptions, { pictureNote, useArtOptions } from "@/components/studio/screens/ArtOptions";
+import ArtOptions, { pictureNote, styleFor, useArtOptions } from "@/components/studio/screens/ArtOptions";
 import { fixFor, PAGE_PROBLEMS, type PageProblem } from "@/lib/pageProblems";
 import type { AgeValue } from "@/lib/imageInput";
 import { autoVectorizeOn, setAutoVectorize } from "@/lib/vectorizeImage";
@@ -324,7 +324,7 @@ function SeriesSection({ onSeriesStart, onAppendImagePage, onUsed, currentSubjec
       if (stopRef.current) break;
       update(i, { status: "running" });
       try {
-        const picture = await makeBookPicture(queue[i].subject, theme, t, { character, characterRef: characterRef ?? undefined, styleRef: characterRef ? undefined : styleRef, quality: art.quality, age: ageGroup, check: art.check });
+        const picture = await makeBookPicture(queue[i].subject, theme, t, { character, characterRef: characterRef ?? undefined, styleRef: characterRef ? undefined : styleRef, quality: art.quality, age: ageGroup, check: art.check, styleSpec: styleFor(art, "lineart") });
         if (art.sameStyle && !characterRef && !styleRef) styleRef = picture.styleSource ?? undefined;
         onAppendImagePage(picture.src, picture.size, captions ? queue[i].subject : undefined);
         update(i, { status: "done", note: pictureNote(t, picture) });
@@ -398,7 +398,7 @@ function SeriesSection({ onSeriesStart, onAppendImagePage, onUsed, currentSubjec
         placeholder={t("One subject per line, e.g.\nthe Parthenon\nAthena's owl\na trireme at sea")}
         className="resize-y rounded-row-sm border border-hairline px-2.5 py-1.5 text-body text-ink outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       />
-      <ArtOptions value={art} onChange={setArt} showSameStyle={!characterRef} compact />
+      <ArtOptions value={art} onChange={setArt} showSameStyle={!characterRef} compact output="lineart" />
       <div className="flex items-center justify-between">
         <Toggle checked={captions} onChange={setCaptions} label={t("Caption each page")} />
         <MetaLabel>

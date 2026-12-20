@@ -1,0 +1,215 @@
+{
+  "run": "edmxufm51r",
+  "books": {
+    "classic": "afc455ab-f944-4b9e-aa41-2ef522da39d2",
+    "immersive": "60d19a3a-8e47-4ba3-bc40-55dff5ce7c4d",
+    "legacyCopy": "a5f3105c-84d4-4b3b-ad9f-c9ab66f7db94",
+    "modernAndColoring": "62f9a930-b46d-4f1f-b209-1d81315afe9b"
+  },
+  "pictures": {
+    "N1": {
+      "sha": "f1933c8c72d36f702ecb94baaa4c23ed988c542bf2f8bdcfef459a45b68a162c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N1-directed.png"
+    },
+    "N2": {
+      "sha": "ad810dad774d641d3f86f0e0535b2087914c99fd9054dbaf604f4d8575deb74c",
+      "size": "1024x1024",
+      "file": "final/live/originals/N2-directed.png"
+    },
+    "N3": {
+      "sha": "2c3fc9ee9d6e8830805920ff106e08db17053b0d423b8773ddc8dd569753d4f4",
+      "size": "1024x1024",
+      "file": "final/live/originals/N3-directed.png"
+    },
+    "N4": {
+      "sha": "e5bdb2896c6a7e05059b9342871a656b97c9cb0d584e65797c60b8b91405ba7e",
+      "size": "1344x768",
+      "file": "final/live/originals/N4-directed.png"
+    },
+    "N5": {
+      "sha": "2426bb1515d9c4fa1af90c28f8960783396f62b1f9e741affc72279733065609",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N5-directed.png"
+    },
+    "N6": {
+      "sha": "85b2d34c91cb76a64d69441f0dd9e7480df8a5c33a1a4dd7d8ba1960d063a1fe",
+      "size": "1024x1024",
+      "file": "final/resume/originals/N6-directed.png"
+    },
+    "LINE": {
+      "sha": "d3612fb8181ad745b26a8cef13e254b6d1a2b0051b44c389d214c3277089436e",
+      "size": "1200x1200",
+      "file": "stampLibrary.ts ANIMAL_SVG (rasterised)"
+    }
+  },
+  "themes": {
+    "classic": "classic-storybook",
+    "immersive": "immersive",
+    "modern": "modern-clean"
+  },
+  "exports": {
+    "el-classic-standard": {
+      "pages": 12,
+      "bytes": 1577356,
+      "ms": 1353,
+      "summary": "Downloaded edmxufm51r.pdf |  | 1.5 MB · 12 pages · real text on 11 of them",
+      "fonts": [
+        "DZZZZZ+Alegreya-Regular",
+        "FZZZZZ+Alegreya-Regular",
+        "HZZZZZ+Literata-Regular",
+        "JZZZZZ+Literata-Regular"
+      ],
+      "images": 7,
+      "jpeg": 7,
+      "png": 0,
+      "gradients": 0,
+      "meta": {
+        "CreationDate": "2026-12-19 13:09:00 +0000",
+        "Creator": "PDFKit",
+        "Producer": "PDFKit",
+        "Title": "edmxufm51r Το δάσος του Πιπ"
+      }
+    },
+    "el-classic-high": {
+      "pages": 12,
+      "bytes": 9924633,
+      "ms": 1314,
+      "summary": "Downloaded edmxufm51r-high-quality.pdf |  | 9.5 MB · 12 pages · real text on 11 of them",
+      "fonts": [
+        "DZZZZZ+Alegreya-Regular",
+        "FZZZZZ+Alegreya-Regular",
+        "HZZZZZ+Literata-Regular",
+        "JZZZZZ+Literata-Regular"
+      ],
+      "images": 7,
+      "jpeg": 2,
+      "png": 5,
+      "gradients": 0,
+      "meta": {
+        "CreationDate": "2026-12-19 13:09:41 +0000",
+        "Creator": "PDFKit",
+        "Producer": "PDFKit",
+        "Title": "edmxufm51r Το δάσος του Πιπ"
+      }
+    },
+    "el-immersive-standard": {
+      "pages": 11,
+      "bytes": 1799496,
+      "ms": 1049,
+      "summary": "Downloaded edmxufm51r-immersive.pdf |  | 1.7 MB · 11 pages · real text on 10 of them",
+      "fonts": [
+        "DZZZZZ+Alegreya-Regular",
+        "FZZZZZ+Alegreya-Regular",
+        "HZZZZZ+Alegreya-Regular",
+        "JZZZZZ+Alegreya-Regular"
+      ],
+      "images": 8,
+      "jpeg": 8,
+      "png": 0,
+      "gradients": 4,
+      "meta": {
+        "CreationDate": "2026-12-19 13:10:34 +0000",
+        "Creator": "PDFKit",
+        "Producer": "PDFKit",
+        "Title": "edmxufm51r Το δάσος του Πιπ (immersive)"
+      }
+    },
+    "en-modern-coloring-standard": {
+      "pages": 7,
+      "bytes": 1063456,
+      "ms": 964,
+      "summary": "Downloaded edmxufm51r-pip-s-woodland.pdf |  | 1 MB · 7 pages · real text on 6 of them",
+      "fonts": [
+        "CZZZZZ+GeologicaThinRoman-ExtraBold",
+        "DZZZZZ+DidactGothic-Regular"
+      ],
+      "images": 7,
+      "jpeg": 5,
+      "png": 2,
+      "gradients": 0,
+      "meta": {
+        "CreationDate": "2026-12-19 13:12:11 +0000",
+        "Creator": "PDFKit",
+        "Producer": "PDFKit",
+        "Title": "edmxufm51r Pip's Woodland"
+      }
+    }
+  },
+  "sizes": {
+    "Storybook Classic, 12 pp": {
+      "phase21": 59870371,
+      "standard": 1577356,
+      "high": 9924633
+    },
+    "Immersive, 11 pp (2.1: 12 pp)": {
+      "phase21": 73909410,
+      "standard": 1799496
+    },
+    "Modern + Coloring, 7 pp (2.1: 8 pp)": {
+      "phase21": 36481262,
+      "standard": 1063456
+    },
+    "Legacy free pages, 11 pp": {
+      "standard": 1741339
+    }
+  },
+  "fidelity": [
+    {
+      "page": 1,
+      "diff": 1.87
+    },
+    {
+      "page": 2,
+      "diff": 0.77
+    },
+    {
+      "page": 3,
+      "diff": 0.53
+    },
+    {
+      "page": 4,
+      "diff": 3.91
+    },
+    {
+      "page": 5,
+      "diff": 2.34
+    },
+    {
+      "page": 6,
+      "diff": 2.23
+    },
+    {
+      "page": 7,
+      "diff": 3.44
+    },
+    {
+      "page": 8,
+      "diff": 2.89
+    },
+    {
+      "page": 9,
+      "diff": 0.77
+    },
+    {
+      "page": 10,
+      "diff": 4.41
+    },
+    {
+      "page": 11,
+      "diff": 1.52
+    },
+    {
+      "page": 12,
+      "diff": 0.99
+    }
+  ],
+  "legacy": {
+    "pages": 11,
+    "bytes": 1741339,
+    "summary": "Downloaded edmxufm51r-legacy-copy.pdf |  | 1.7 MB · 11 pages · real text on 0 of them |  | 7 text box(es) use letters or effects the PDF can't set as text (a system font, bent or hollow letters), so they are kept as pictures."
+  },
+  "fontRequests": 176,
+  "blocked": 0,
+  "at": "2026-12-19T13:12:50.902Z"
+}

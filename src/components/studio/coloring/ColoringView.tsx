@@ -12,6 +12,7 @@ import ColorSwatch from "@/components/studio/ui/ColorSwatch";
 import MetaLabel from "@/components/studio/ui/MetaLabel";
 import { cn } from "@/utils/cn";
 import { useLanguage, useT } from "@/lib/i18n";
+import { privateIds } from "@/utils/privateAssets";
 import { COLOR_NAMES, playCheer, playFill, playTap, setSoundOn, soundOn, speak } from "@/lib/kidSound";
 import { getBook, saveBook, type BookStatus, type StoredBook } from "@/utils/storage";
 import type { BookPage, FillStyle, PageSpace, TextData } from "@/types/editor";
@@ -301,6 +302,11 @@ export function ColoringBoard({ title, initialPages, space, save, backHref }: Co
       {/* Tablet bezel (dropped on small screens, where the device itself is the tablet) */}
       <div className={cn(board.compact ? "" : "rounded-[34px] bg-[#15181d] p-4 shadow-canvas-dark")}>
         <div className={cn("relative overflow-hidden bg-tablet-ground", board.compact ? "rounded-[14px]" : "rounded-[22px]")} style={{ width: board.width, height: board.height }}>
+          {privateIds(pages[pageIndex]).length > 0 && (
+            <p role="note" className="absolute left-1/2 top-[52px] z-10 w-max max-w-[90%] -translate-x-1/2 rounded-pill bg-panel/95 px-3 py-1.5 text-center text-helper text-ink-secondary shadow-resting">
+              {t("A picture on this page is private (a child drawn from a photo). Only the book's owner can see it.")}
+            </p>
+          )}
           {/* Top bar — hidden in Quiet mode */}
           <div className={cn("flex h-[46px] items-center justify-between px-4 transition-opacity duration-200 motion-reduce:transition-none", quietMode && "pointer-events-none opacity-0")}>
             <button

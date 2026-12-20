@@ -15,7 +15,15 @@ const missing = (message: string) => /(ai_credit_ok|record_ai_spend|record_ai_te
  * counter shouldn't switch pictures off.
  */
 export async function googleCreditsOk(): Promise<boolean> {
-  const supabase = await createServerSupabaseClient();
+  return googleCreditsOkWith((await createServerSupabaseClient()) as unknown as SpendClient);
+}
+
+/** The credit functions' client (the route's cookie client; a test database in tests). */
+export interface SpendClient {
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+}
+
+export async function googleCreditsOkWith(supabase: SpendClient): Promise<boolean> {
   const { data, error } = await supabase.rpc("ai_credit_ok", { credit_provider: "google" });
   if (error) {
     if (!missing(error.message)) console.error("[aiSpend] credit check failed:", error.message);
@@ -28,7 +36,15 @@ export async function googleCreditsOk(): Promise<boolean> {
 export async function recordGoogleSpend(eventId: number | null, spend: GoogleSpend | undefined): Promise<void> {
   if (!eventId || !spend) return;
   try {
-    const supabase = await createServerSupabaseClient();
+    await recordGoogleSpendWith((await createServerSupabaseClient()) as unknown as SpendClient, eventId, spend);
+  } catch (err) {
+    console.error("[aiSpend] couldn't record a picture's cost:", err instanceof Error ? err.message : err);
+  }
+}
+
+export async function recordGoogleSpendWith(supabase: SpendClient, eventId: number | null, spend: GoogleSpend | undefined): Promise<void> {
+  if (!eventId || !spend) return;
+  try {
     const { error } = await supabase.rpc("record_ai_spend", { credit_event: eventId, spend_model: spend.model, in_tokens: spend.inputTokens, out_tokens: spend.outputTokens, spend_usd: spend.costUsd });
     if (error && !missing(error.message)) console.error("[aiSpend] couldn't record a picture's cost:", error.message);
   } catch (err) {

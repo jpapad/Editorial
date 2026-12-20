@@ -1,0 +1,270 @@
+{
+ "note": "DRY RUN — synthetic and mocked. Planned by the deterministic Art Director; no picture was drawn and no AI was called. This is not evidence of model quality or visual consistency.",
+ "session": "6b6b6b6b-6b6b-4b6b-8b6b-6b6b6b6b6b6b",
+ "version": 1,
+ "fingerprint": "5920d7433a18fed8",
+ "bible": {
+  "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+  "version": 1,
+  "fingerprint": "c00c05e4a79dc443"
+ },
+ "storyboard": {
+  "schema": 1,
+  "category": "picture-book",
+  "trim": "8.5x8.5",
+  "bible": {
+   "id": "5a5a5a5a-5a5a-4a5a-8a5a-5a5a5a5a5a5a",
+   "version": 1,
+   "fingerprint": "c00c05e4a79dc443"
+  },
+  "scenes": [
+   {
+    "page": 1,
+    "purpose": "opening",
+    "kind": "establishing",
+    "summary": "Morning at Bramble Cottage: Pip steps out of the round green door into the ferns, the woods glowing beyond",
+    "tone": "warm and inviting",
+    "characters": [
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": ""
+     }
+    ],
+    "interaction": "",
+    "location": "cottage",
+    "props": [],
+    "variations": [],
+    "time": "morning",
+    "weather": "",
+    "camera": "high",
+    "composition": "leading-lines",
+    "focal": "Bramble Cottage",
+    "foreground": "soft framing elements at the edges",
+    "middleground": "Pip",
+    "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+    "lighting": "fresh, clear morning light",
+    "depth": "deep",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "wide",
+     "layout": "full",
+     "textPlace": "top"
+    }
+   },
+   {
+    "page": 2,
+    "purpose": "setup",
+    "kind": "portrait",
+    "summary": "Pip's eyes fill with tears as Pip holds the Glow Lantern, its glass dark and cold",
+    "tone": "tearful",
+    "characters": [
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": "tearful, a little sad"
+     }
+    ],
+    "interaction": "",
+    "location": null,
+    "props": [
+     "lantern"
+    ],
+    "variations": [],
+    "time": "",
+    "weather": "",
+    "camera": "eye-level",
+    "composition": "thirds",
+    "focal": "Pip's face",
+    "foreground": "",
+    "middleground": "Pip",
+    "background": "",
+    "lighting": "",
+    "depth": "shallow",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "close",
+     "layout": "full",
+     "textPlace": "bottom"
+    }
+   },
+   {
+    "page": 3,
+    "purpose": "problem",
+    "kind": "interaction",
+    "summary": "Beside Bramble Cottage Moss hands Pip a box of matches and they share a warm hug",
+    "tone": "uneasy, wondering what to do",
+    "characters": [
+     {
+      "id": "moss",
+      "pose": "",
+      "expression": ""
+     },
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": ""
+     }
+    ],
+    "interaction": "they face each other; their gestures connect them",
+    "location": "cottage",
+    "props": [],
+    "variations": [
+     "muddy"
+    ],
+    "time": "",
+    "weather": "",
+    "camera": "eye-level",
+    "composition": "symmetrical",
+    "focal": "Moss and Pip",
+    "foreground": "",
+    "middleground": "Moss, Pip",
+    "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+    "lighting": "",
+    "depth": "medium",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "medium",
+     "layout": "full",
+     "textPlace": "top"
+    }
+   },
+   {
+    "page": 4,
+    "purpose": "turning",
+    "kind": "action",
+    "summary": "Pip leaps across the stepping stones of Pebble Creek, the Glow Lantern swinging in one paw",
+    "tone": "tense but safe",
+    "characters": [
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": ""
+     }
+    ],
+    "interaction": "",
+    "location": "creek",
+    "props": [
+     "lantern"
+    ],
+    "variations": [
+     "lantern-lit"
+    ],
+    "time": "",
+    "weather": "",
+    "camera": "eye-level",
+    "composition": "diagonal",
+    "focal": "Pip",
+    "foreground": "",
+    "middleground": "Pip",
+    "background": "Pebble Creek",
+    "lighting": "",
+    "depth": "medium",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "medium",
+     "layout": "spread",
+     "textPlace": "left"
+    }
+   },
+   {
+    "page": 5,
+    "purpose": "climax",
+    "kind": "climax",
+    "summary": "At dusk on the hill above Buttercup Meadow, Pip lifts the Glow Lantern high and lost fireflies follow its light",
+    "tone": "thrilling and triumphant",
+    "characters": [
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": ""
+     }
+    ],
+    "interaction": "",
+    "location": "meadow",
+    "props": [
+     "lantern"
+    ],
+    "variations": [
+     "lantern-lit"
+    ],
+    "time": "dusk",
+    "weather": "",
+    "camera": "eye-level",
+    "composition": "diagonal",
+    "focal": "Pip",
+    "foreground": "",
+    "middleground": "Pip",
+    "background": "Buttercup Meadow",
+    "lighting": "a warm, low sunset glow with soft blue shadows",
+    "depth": "deep",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "wide",
+     "layout": "full",
+     "textPlace": "top"
+    }
+   },
+   {
+    "page": 6,
+    "purpose": "closing",
+    "kind": "closing",
+    "summary": "At night inside Bramble Cottage, Pip and Moss and Wren share soup by the Glow Lantern, sleepy and warm",
+    "tone": "peaceful and cosy",
+    "characters": [
+     {
+      "id": "pip",
+      "pose": "",
+      "expression": ""
+     },
+     {
+      "id": "moss",
+      "pose": "",
+      "expression": ""
+     },
+     {
+      "id": "wren",
+      "pose": "",
+      "expression": ""
+     }
+    ],
+    "interaction": "",
+    "location": "cottage",
+    "props": [
+     "lantern"
+    ],
+    "variations": [
+     "lantern-lit"
+    ],
+    "time": "night",
+    "weather": "",
+    "camera": "high",
+    "composition": "frame",
+    "focal": "Pip, Moss, Wren together",
+    "foreground": "soft framing elements at the edges",
+    "middleground": "Pip, Moss, Wren",
+    "background": "Bramble Cottage, a crooked mailbox shaped like an acorn",
+    "lighting": "cool, gentle moonlight with warm pools of lamplight",
+    "depth": "deep",
+    "restrictions": [],
+    "repeatOk": false,
+    "status": "approved",
+    "frame": {
+     "shot": "wide",
+     "layout": "full",
+     "textPlace": "top"
+    }
+   }
+  ]
+ }
+}

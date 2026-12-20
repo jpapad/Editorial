@@ -1,0 +1,272 @@
+{
+ "run": "lbmxthbrpbr",
+ "bible": {
+  "bibleId": "46bbcd3e-f02e-455a-b71b-36a516a90b91",
+  "version": 2,
+  "fingerprint": "719f082e8dc88a00",
+  "content": {
+   "schema": 1,
+   "name": "Pip's Woodland (live benchmark)",
+   "identity": {
+    "style": null,
+    "medium": "",
+    "palette": "",
+    "colorRules": [
+     "night scenes stay blue-violet, never black"
+    ],
+    "lighting": "",
+    "texture": "",
+    "composition": [
+     "clear silhouettes",
+     "one focal point"
+    ],
+    "atmosphere": "cosy and safe",
+    "lineWeight": "",
+    "detailLevel": "",
+    "must": [
+     "friendly expressions"
+    ],
+    "avoid": [
+     "sharp teeth",
+     "scary shadows"
+    ],
+    "negativeSpace": "leave calm sky or ground for the words",
+    "typography": "keep the top quarter calm for the title"
+   },
+   "characters": [
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "hero",
+     "kind": "small red fox",
+     "age": "young",
+     "proportions": "big head, short legs, bushy tail as long as the body",
+     "face": "white muzzle, round black eyes, one ear with a notch",
+     "surface": "orange-red fur, white tail tip",
+     "clothing": "a teal knitted scarf with three cream stripes",
+     "accessories": "",
+     "colors": [
+      "orange-red",
+      "teal",
+      "cream"
+     ],
+     "personality": "curious, brave, a little clumsy",
+     "expressions": "wide-eyed wonder, big grin",
+     "fixed": [
+      "the notched left ear",
+      "the striped teal scarf"
+     ],
+     "mayVary": [
+      "scarf blowing in the wind"
+     ],
+     "references": []
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "role": "friend",
+     "kind": "round hedgehog",
+     "age": "older",
+     "proportions": "round as a ball, tiny feet",
+     "face": "pointed nose, round spectacles",
+     "surface": "brown spines with lighter tips",
+     "clothing": "a yellow raincoat",
+     "accessories": "a tiny satchel",
+     "colors": [
+      "brown",
+      "yellow"
+     ],
+     "personality": "calm, wise",
+     "expressions": "warm smile",
+     "fixed": [
+      "the round spectacles"
+     ],
+     "mayVary": [
+      "raincoat hood up or down"
+     ],
+     "references": []
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "neighbour",
+     "kind": "small brown bird",
+     "age": "",
+     "proportions": "",
+     "face": "",
+     "surface": "",
+     "clothing": "",
+     "accessories": "",
+     "colors": [
+      "brown"
+     ],
+     "personality": "",
+     "expressions": "",
+     "fixed": [],
+     "mayVary": [],
+     "references": []
+    }
+   ],
+   "locations": [
+    {
+     "id": "cottage",
+     "name": "Bramble Cottage",
+     "description": "a crooked woodland cottage built into the roots of an old oak",
+     "architecture": "round green door, thatched roof, chimney of river stones",
+     "landscape": "ferns and toadstools around the roots",
+     "landmarks": [
+      "a crooked mailbox shaped like an acorn"
+     ],
+     "colors": [
+      "moss green door",
+      "golden thatch"
+     ],
+     "details": [
+      "the acorn mailbox",
+      "smoke from the chimney"
+     ],
+     "mayVary": [
+      "time of day",
+      "weather",
+      "season"
+     ],
+     "tags": [
+      "cottage",
+      "home"
+     ],
+     "references": []
+    },
+    {
+     "id": "meadow",
+     "name": "Buttercup Meadow",
+     "description": "a wide meadow of buttercups sloping to a creek",
+     "architecture": "",
+     "landscape": "",
+     "landmarks": [],
+     "colors": [],
+     "details": [],
+     "mayVary": [
+      "time of day",
+      "weather"
+     ],
+     "tags": [
+      "meadow",
+      "field"
+     ],
+     "references": []
+    },
+    {
+     "id": "creek",
+     "name": "Pebble Creek",
+     "description": "a shallow creek with stepping stones",
+     "architecture": "",
+     "landscape": "",
+     "landmarks": [],
+     "colors": [],
+     "details": [],
+     "mayVary": [],
+     "tags": [
+      "creek",
+      "stream"
+     ],
+     "references": []
+    }
+   ],
+   "props": [
+    {
+     "id": "lantern",
+     "name": "Glow Lantern",
+     "kind": "magical",
+     "description": "a small brass lantern with a round glass belly and a curled handle",
+     "colors": [
+      "brass",
+      "warm amber glow when lit"
+     ],
+     "mayVary": [
+      "lit or unlit"
+     ],
+     "tags": [
+      "lantern"
+     ],
+     "references": []
+    },
+    {
+     "id": "kite",
+     "name": "Red Kite",
+     "kind": "toy",
+     "description": "a diamond kite with a ribbon tail",
+     "colors": [],
+     "mayVary": [],
+     "tags": [
+      "kite"
+     ],
+     "references": []
+    }
+   ],
+   "continuity": {
+    "identity": true,
+    "proportions": true,
+    "costume": true,
+    "style": true,
+    "environment": true,
+    "rules": [],
+    "exceptions": [
+     {
+      "id": "muddy",
+      "pages": [
+       3
+      ],
+      "entityId": "pip",
+      "note": "Pip's paws are muddy after the creek",
+      "approved": true
+     },
+     {
+      "id": "no-scarf",
+      "pages": [
+       5
+      ],
+      "entityId": "pip",
+      "note": "Pip without the scarf",
+      "approved": false
+     }
+    ],
+    "states": [
+     {
+      "id": "lantern-lit",
+      "entityId": "lantern",
+      "fromPage": 4,
+      "state": "lit, glowing warm amber",
+      "approved": true
+     }
+    ],
+    "owned": [
+     {
+      "id": "pip-scarf",
+      "about": [
+       "pip"
+      ],
+      "kind": "color",
+      "text": "Pip's scarf is always teal with three cream stripes"
+     },
+     {
+      "id": "pip-smaller",
+      "about": [
+       "pip",
+       "moss"
+      ],
+      "kind": "rule",
+      "text": "Pip is always smaller than Moss"
+     }
+    ]
+   }
+  }
+ },
+ "previous": {
+  "version": 1,
+  "fingerprint": "b07e08d9ee634884"
+ },
+ "sheets": {
+  "pip": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/f167d4a73a8e3e2812b609d8cfa00cfda807e34197be2232a449e9970d175790.png",
+  "moss": "book-images/42b73c7d-aaf2-4550-a249-dbe6855d8a4e/e2ea5f9669ddcf9a0e9d060bbe218304dcc92944a6b2275d9d1a240b52c6a6b3.png"
+ }
+}

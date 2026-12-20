@@ -33,7 +33,10 @@ import { objectBounds, unionBounds } from "@/utils/objectGeometry";
 import { geometryFromSpace, type PageGeometry, type Rect as PageRect } from "@/utils/pageGeometry";
 import { ensureKidFonts } from "@/components/editor/kidFonts";
 import { wrapRichText } from "@/utils/richText";
+import { graphemes, isEditorialText, styleOfText, typeset } from "@/utils/typeset";
 import { useT } from "@/lib/i18n";
+import { tokenId } from "@/utils/privateAssets";
+import { privatePlaceholderSrc } from "@/utils/privatePlaceholder";
 import { identityT, type TFunction } from "@/lib/i18n-core";
 
 /**
@@ -82,6 +85,12 @@ const OVERLAY_NAME = "editor-overlay";
 const INK_LAYER_NAME = "ink-layer";
 /** The paint image inside the ink layer — part of every export, but never a wall for the bucket. */
 const PAINT_NAME = "paint";
+/** Names the digital PDF export (utils/digitalPdfCapture.ts) finds the page's parts by: each layer under the objects, and each pen line. */
+const COVER_LAYER_NAME = "pw-cover";
+const BACKGROUND_LAYER_NAME = "pw-background";
+const PATTERN_LAYER_NAME = "pw-pattern";
+const LINE_NAME = "pw-line";
+export const STAGE_NAMES = { overlay: OVERLAY_NAME, ink: INK_LAYER_NAME, paint: PAINT_NAME, cover: COVER_LAYER_NAME, background: BACKGROUND_LAYER_NAME, pattern: PATTERN_LAYER_NAME, line: LINE_NAME } as const;
 
 /**
  * Page image at a fixed resolution regardless of the current on-screen
@@ -243,8 +252,13 @@ function selectionShadow(isSelected: boolean) {
   return { shadowColor: isSelected ? "#6366f1" : undefined, shadowBlur: isSelected ? 10 : 0, shadowOpacity: isSelected ? 0.6 : 0 };
 }
 
+/** The text on a private picture's stand-in (utils/privatePlaceholder.ts). */
+const PRIVATE_LABEL = "Private picture — only the book's owner can see it.";
+
 function StampNode({ obj, draggable, listening, isSelected, onSelect, onDragStart, onDragMove, onCommit, registerNode }: ObjectHandlers & { obj: StampData }) {
-  const [image] = useImage(obj.src, "anonymous");
+  const t = useT();
+  // A private picture this viewer can't open (a shared link, a class, a collaborator): a clear stand-in, never an empty gap.
+  const [image] = useImage(tokenId(obj.src) ? privatePlaceholderSrc(t(PRIVATE_LABEL), obj.width, obj.height) : obj.src, "anonymous");
   const imageNodeRef = useRef<Konva.Image | null>(null);
 
   // Konva filters only run on a cached bitmap, so the line-art filter is
@@ -272,11 +286,14 @@ function StampNode({ obj, draggable, listening, isSelected, onSelect, onDragStar
         imageNodeRef.current = node;
         registerNode(obj.id, node);
       }}
+      id={obj.id}
       image={image}
       x={obj.x}
       y={obj.y}
       width={obj.width}
       height={obj.height}
+      // Phase 2: the part of the source shown (non-destructive). A private stand-in is drawn at the box size, so never cropped.
+      {...(obj.crop && !tokenId(obj.src) ? { crop: obj.crop } : {})}
       rotation={obj.rotation}
       scaleX={obj.scaleX}
       scaleY={obj.scaleY}
@@ -315,10 +332,13 @@ function ShapeNode({ obj, draggable, listening, isSelected, onSelect, onDragStar
     return (
       <Rect
         ref={(node) => registerNode(obj.id, node)}
+        id={obj.id}
         {...common}
         width={obj.width}
         height={obj.height}
-        fill={obj.fill}
+        fill={obj.gradient ? undefined : obj.fill}
+        // A soft fade (phase 3): top to bottom through its stops — the same gradient the digital PDF draws.
+        {...(obj.gradient ? { fillLinearGradientStartPoint: { x: 0, y: 0 }, fillLinearGradientEndPoint: { x: 0, y: obj.height }, fillLinearGradientColorStops: obj.gradient.flat() } : {})}
         stroke={obj.stroke}
         strokeWidth={obj.strokeWidth}
         {...shadowProps}
@@ -347,7 +367,7 @@ function ShapeNode({ obj, draggable, listening, isSelected, onSelect, onDragStar
   }
 
   return (
-    <Group ref={(node) => registerNode(obj.id, node)} {...common}>
+    <Group ref={(node) => registerNode(obj.id, node)} id={obj.id} {...common}>
       {body}
     </Group>
   );
@@ -375,6 +395,7 @@ function TextNode({
   const selected = selectionShadow(isSelected);
   const events = {
     ref: (node: Konva.Node | null) => registerNode(obj.id, node),
+    id: obj.id,
     x: obj.x,
     y: obj.y,
     rotation: obj.rotation,
@@ -401,6 +422,50 @@ function TextNode({
     shadowBlur: obj.isDragging ? 12 : selected.shadowBlur,
     shadowOpacity: obj.isDragging ? 0.35 : selected.shadowOpacity,
   };
+  // Phase 2 editorial text: set by utils/typeset.ts — the same routine the layout checks measure with — so what is
+  // checked is what is drawn (weight, letter and paragraph spacing, padding, vertical alignment, coloured words).
+  if (isEditorialText(obj)) {
+    return (
+      <KonvaShape
+        {...events}
+        width={obj.width}
+        height={obj.height}
+        sceneFunc={(context) => {
+          const ctx = context._context;
+          const measure = (s: string, f: string) => {
+            ctx.font = f;
+            return ctx.measureText(s).width;
+          };
+          const set = typeset(obj.text, obj.emphasis ?? [], styleOfText(obj), obj.width, measure, obj.height);
+          const ls = obj.letterSpacing ?? 0;
+          ctx.font = set.font;
+          ctx.textBaseline = "middle";
+          for (const line of set.lines) {
+            let x = line.x;
+            for (const word of line.words) {
+              ctx.fillStyle = word.em ? obj.emphasisColor || "#c2410c" : obj.fill;
+              if (ls) {
+                for (const ch of graphemes(word.text)) {
+                  ctx.fillText(ch, x, line.y);
+                  x += ctx.measureText(ch).width + ls;
+                }
+              } else {
+                ctx.fillText(word.text, x, line.y);
+                x += word.width;
+              }
+              x += set.space;
+            }
+          }
+        }}
+        hitFunc={(context, shape) => {
+          context.beginPath();
+          context.rect(0, 0, shape.width(), shape.height());
+          context.closePath();
+          context.fillStrokeShape(shape);
+        }}
+      />
+    );
+  }
   // Some words in another color: drawn word by word (Konva's Text has one fill).
   if (obj.emphasis?.length && !obj.arc && !obj.outline && !obj.dashed) {
     const lineHeight = obj.lineHeight ?? 1;
@@ -445,6 +510,7 @@ function TextNode({
   return (
     <Shape
       ref={(node) => registerNode(obj.id, node)}
+      id={obj.id}
       text={obj.text}
       fontFamily={obj.fontFamily}
       fontSize={obj.fontSize}
@@ -486,11 +552,12 @@ function TextNode({
 
 /** The page's own background: a color, a top-to-bottom gradient and/or a picture covering the page — under the pattern and every object. */
 function PageBackgroundLayer({ background, width, height }: { background: PageBackground; width: number; height: number }) {
-  const [image] = useImage(background.image ?? "", "anonymous");
+  const t = useT();
+  const [image] = useImage(tokenId(background.image) ? privatePlaceholderSrc(t(PRIVATE_LABEL), width, height) : (background.image ?? ""), "anonymous");
   // Cover the page without stretching: scale up until both sides are filled, centred (the overflow is cropped by the stage).
   const k = image ? Math.max(width / image.width, height / image.height) : 1;
   return (
-    <Layer listening={false}>
+    <Layer listening={false} name={BACKGROUND_LAYER_NAME}>
       {background.color && <Rect x={0} y={0} width={width} height={height} fill={background.color} />}
       {background.gradient && <Rect x={0} y={0} width={width} height={height} fillLinearGradientStartPoint={{ x: 0, y: 0 }} fillLinearGradientEndPoint={{ x: 0, y: height }} fillLinearGradientColorStops={[0, background.gradient[0], 1, background.gradient[1]]} />}
       {image && <KonvaImage image={image} x={(width - image.width * k) / 2} y={(height - image.height * k) / 2} width={image.width * k} height={image.height * k} opacity={background.imageOpacity ?? 1} />}
@@ -504,7 +571,7 @@ function BackgroundPatternLayer({ patternId, width, height }: { patternId: strin
   if (!pattern || !tileImage) return null;
 
   return (
-    <Layer listening={false}>
+    <Layer listening={false} name={PATTERN_LAYER_NAME}>
       <Rect x={0} y={0} width={width} height={height} fillPatternImage={tileImage} fillPatternRepeat="repeat" fillPatternScale={{ x: 1, y: 1 }} />
     </Layer>
   );
@@ -1182,7 +1249,7 @@ export default function CanvasEditor({
         onPointerLeave={(e) => brushRef.current && handlePointerUp(e)}
       >
         {isCover && (
-          <Layer listening={false}>
+          <Layer listening={false} name={COVER_LAYER_NAME}>
             <Rect x={0} y={0} width={pageWidth} height={pageHeight} fill={coverBackgroundColor ?? "#ffffff"} />
           </Layer>
         )}
@@ -1248,6 +1315,7 @@ export default function CanvasEditor({
           {shownLines.map((line) => (
             <Line
               key={line.id}
+              name={LINE_NAME}
               points={line.points}
               stroke={PEN_COLOR}
               strokeWidth={line.strokeWidth}

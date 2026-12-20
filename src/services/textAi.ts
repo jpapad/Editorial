@@ -24,6 +24,7 @@ import { buildLibraryIdeasPrompt, LIBRARY_IDEAS_SCHEMA, parseLibraryIdeas } from
 import type { CommandResult, PageSummary } from "@/utils/editorCommand";
 import { buildPictureBookPrompt, buildRewritePrompt, parsePictureBookPlan, parseRewrite, PICTURE_BOOK_SCHEMA, REWRITE_SCHEMA, type PictureBookPlan, type PictureBookRequest, type RewriteAction } from "@/services/pictureBook";
 import type { AgeValue } from "@/lib/imageInput";
+import { DIRECTION_SCHEMA } from "@/services/artDirector";
 
 export type TextProvider = "google" | "anthropic" | "openai";
 
@@ -172,5 +173,14 @@ export async function rewriteWithAi(input: { text: string; action: RewriteAction
     google: async (s) => parseRewrite(await geminiJson(prompt, REWRITE_SCHEMA, input.action === "rhyme" ? "smart" : "fast", s)),
     anthropic: async () => parseRewrite(await claudeJson(prompt, REWRITE_SCHEMA, "low")),
     openai: async () => parseRewrite(await openAiJson(prompt, "rewrite request", 1500)),
+  });
+}
+
+/** A storyboard's art direction for some pages (services/artDirector.ts): `parse` makes the JSON safe, and throws when it isn't usable (the next provider then answers). */
+export async function suggestDirectionWithAi<T>(prompt: string, parse: (raw: unknown) => T): Promise<T> {
+  return runText({
+    google: async (s) => parse(await geminiJson(prompt, DIRECTION_SCHEMA, "smart", s)),
+    anthropic: async () => parse(await claudeJson(prompt, DIRECTION_SCHEMA, "medium")),
+    openai: async () => parse(await openAiJson(prompt, "art direction request", 8000)),
   });
 }

@@ -8,12 +8,22 @@
 
 import { googleClient, googleConfigured, googleError } from "@/services/googleClient";
 import { estimateGoogleCost, googleAspectRatio, googleModelFor, GOOGLE_IMAGE_MODELS, type GoogleImageSize, type GoogleSpend, type ImageQuality } from "@/lib/googleCost";
+import { imageDimensions } from "@/lib/imageAsset";
+import { classifyProviderError, withFailure, type ProviderFailure } from "@/lib/providerFailure";
+import { PacingRefused, providerPacer, type ProviderPacer } from "@/lib/providerPacing";
 
 const DRAFT_TIMEOUT_MS = 60_000;
 const PRINT_TIMEOUT_MS = 120_000; // Pro thinks before drawing: ~20 s a picture
 const PRINT_4K_TIMEOUT_MS = 180_000;
-/** Waits before each retry after a 429 (quota): a burst of pictures clears in seconds. Exported for tests. */
+/**
+ * Back-off before each new try after a provider 429 when it gives no
+ * Retry-After (a longer Retry-After wins). A 429 is a refusal before any
+ * work, so it is the only failure tried again without asking — and only
+ * while the whole request still fits its time budget. Exported for tests.
+ */
 export const RATE_LIMIT_WAITS_MS: number[] = [4_000, 12_000];
+/** Everything one picture request may take, waits and retries included (a function's own limit is 300 s). */
+export const REQUEST_BUDGET_MS = 280_000;
 
 /** True when the GOOGLE_* variables are set (see .env.local.example). */
 export const googleImageConfigured = googleConfigured;
@@ -34,9 +44,24 @@ export interface GoogleImageRequest {
 
 export interface GoogleImageResult {
   dataUri: string;
+  /** Measured from the returned bytes — never assumed from what was asked. */
   width: number;
   height: number;
   spend: GoogleSpend;
+  /** The model that drew it. */
+  model: string;
+  /** The pixel size asked of the Pro model; undefined for Flash (it has no size choice). */
+  requestedSize?: GoogleImageSize;
+  /** Requests sent to Google for this picture (more than 1 only after a 429, which is never billed work). */
+  attempts: number;
+}
+
+/** What generateGoogleImage talks to — the real client by default; tests pass a fake (no network). */
+export interface GoogleImageDeps {
+  generate?: (params: { model: string; contents: unknown; config: Record<string, unknown> }) => Promise<{ candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] }; finishReason?: string }[]; usageMetadata?: unknown }>;
+  pacer?: ProviderPacer;
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
 }
 
 /** Width/height from a PNG's IHDR chunk; null for anything else. */
@@ -49,7 +74,14 @@ export function pngSize(data: Buffer): { width: number; height: number } | null 
  * One picture. Throws a user-safe Error on failure (the raw error goes to
  * the server log only), so callers can fall back to another provider.
  */
-export async function generateGoogleImage(request: GoogleImageRequest): Promise<GoogleImageResult> {
+let testDeps: GoogleImageDeps = {};
+/** Test hook: a fake client (and clock) for every call that doesn't pass its own — no network in tests. */
+export function setGoogleImageTestDeps(deps: GoogleImageDeps) {
+  testDeps = deps;
+}
+
+export async function generateGoogleImage(request: GoogleImageRequest, callDeps: GoogleImageDeps = {}): Promise<GoogleImageResult> {
+  const deps = { ...testDeps, ...callDeps };
   const quality = request.quality ?? "draft";
   const model = googleModelFor(quality, Boolean(request.usePro), { GOOGLE_IMAGE_MODEL: process.env.GOOGLE_IMAGE_MODEL, GOOGLE_IMAGE_MODEL_PRINT: process.env.GOOGLE_IMAGE_MODEL_PRINT });
   const isPro = model === (process.env.GOOGLE_IMAGE_MODEL_PRINT || GOOGLE_IMAGE_MODELS.print);
@@ -57,29 +89,59 @@ export async function generateGoogleImage(request: GoogleImageRequest): Promise<
   const contents = request.images?.length
     ? [{ role: "user", parts: [...request.images.map((img) => ({ inlineData: { data: img.data.toString("base64"), mimeType: img.mimeType } })), { text: request.prompt }] }]
     : request.prompt;
-
-  const ai = googleClient(); // a missing/bad configuration throws its own clear message
-  let response;
-  for (let attempt = 0; ; attempt++) {
+  const timeout = !isPro ? DRAFT_TIMEOUT_MS : request.size === "4K" ? PRINT_4K_TIMEOUT_MS : PRINT_TIMEOUT_MS;
+  const now = deps.now ?? Date.now;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const pacer = deps.pacer ?? providerPacer();
+  const cls = isPro ? "pro" : "flash";
+  const deadlineAt = now() + REQUEST_BUDGET_MS;
+  // The SDK is given no retryOptions: it sends exactly one HTTP request per call (no hidden retries).
+  const generate = deps.generate ?? ((params) => googleClient().models.generateContent(params as Parameters<ReturnType<typeof googleClient>["models"]["generateContent"]>[0]) as ReturnType<NonNullable<GoogleImageDeps["generate"]>>);
+  if (!deps.generate && !testDeps.generate) {
+    // A missing/bad configuration throws its own clear message, before anything is sent: another provider may take over.
     try {
-      response = await ai.models.generateContent({
+      googleClient();
+    } catch (err) {
+      throw withFailure(err instanceof Error ? err : new Error(String(err)), { kind: "refused", outcome: "not_started", autoRetryable: false, fallbackAllowed: true });
+    }
+  }
+
+  let response: Awaited<ReturnType<NonNullable<GoogleImageDeps["generate"]>>>;
+  let attempts = 0;
+  for (;;) {
+    // Our own pacing first: a model in its cool-down after a 429 isn't asked again until it ends.
+    let turn: { release: () => void };
+    try {
+      turn = await pacer.acquire(model, cls, { deadlineAt: deadlineAt - timeout });
+    } catch (err) {
+      if (err instanceof PacingRefused) throw withFailure(new Error(`Google (${model}) failed: ${err.message}`), { kind: "rate_limited", outcome: "not_started", retryAfterMs: err.waitMs, autoRetryable: true, fallbackAllowed: true });
+      throw err;
+    }
+    attempts++;
+    try {
+      response = await generate({
         model,
         contents,
-        config: {
-          responseModalities: ["IMAGE"],
-          imageConfig: isPro ? { aspectRatio, imageSize: request.size ?? "2K" } : { aspectRatio },
-          httpOptions: { timeout: !isPro ? DRAFT_TIMEOUT_MS : request.size === "4K" ? PRINT_4K_TIMEOUT_MS : PRINT_TIMEOUT_MS },
-        },
+        config: { responseModalities: ["IMAGE"], imageConfig: isPro ? { aspectRatio, imageSize: request.size ?? "2K" } : { aspectRatio }, httpOptions: { timeout } },
       });
+      pacer.succeeded(model);
       break;
     } catch (err) {
-      // 429: too many pictures at once for the project's quota — it clears within seconds, so wait and try again.
-      const wait = RATE_LIMIT_WAITS_MS[attempt];
-      if ((err as { status?: number }).status === 429 && wait !== undefined) {
-        await new Promise((resolve) => setTimeout(resolve, wait));
-        continue;
+      const failure: ProviderFailure = classifyProviderError(err);
+      if (failure.kind === "rate_limited") {
+        const cooldown = pacer.rateLimited(model, cls, failure.retryAfterMs);
+        const wait = Math.max(cooldown, RATE_LIMIT_WAITS_MS[attempts - 1] ?? Infinity);
+        // Tried again only while it fits the request's budget (the wait plus a whole new attempt).
+        if (attempts <= RATE_LIMIT_WAITS_MS.length && now() + wait + timeout <= deadlineAt) {
+          console.warn(`[googleImage] ${model}: 429 (attempt ${attempts}), waiting ${Math.round(wait / 1000)} s before trying again`);
+          turn.release();
+          await sleep(wait);
+          continue;
+        }
       }
-      throw googleError(model, err, "googleImage");
+      throw withFailure(googleError(model, err, "googleImage"), { ...failure, ...(attempts > 1 ? { attempts } : {}) });
+    } finally {
+      turn.release();
     }
   }
 
@@ -87,10 +149,12 @@ export async function generateGoogleImage(request: GoogleImageRequest): Promise<
   const image = candidate?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
   if (!image?.data) {
     // A refusal (safety) or an empty answer: nothing drawn, but Google may still bill the prompt.
-    throw new Error(`Google (${model}) returned no picture${candidate?.finishReason ? ` (${candidate.finishReason})` : ""}.`);
+    throw withFailure(new Error(`Google (${model}) returned no picture${candidate?.finishReason ? ` (${candidate.finishReason})` : ""}.`), { kind: "no_image", outcome: "completed_without_image", autoRetryable: false, fallbackAllowed: true });
   }
   const bytes = Buffer.from(image.data, "base64");
-  const mimeType = image.mimeType || "image/png";
-  const size = pngSize(bytes) ?? { width: 1024, height: 1024 };
-  return { dataUri: `data:${mimeType};base64,${image.data}`, width: size.width, height: size.height, spend: estimateGoogleCost(model, response.usageMetadata) };
+  const size = imageDimensions(bytes);
+  const spend = estimateGoogleCost(model, response.usageMetadata as Parameters<typeof estimateGoogleCost>[1]);
+  // Unreadable bytes are not a picture: say so rather than guess a size.
+  if (!size) throw withFailure(Object.assign(new Error(`Google (${model}) returned a picture that can't be read.`), { spend }), { kind: "no_image", outcome: "completed_without_image", autoRetryable: false, fallbackAllowed: false });
+  return { dataUri: `data:${size.mime};base64,${image.data}`, width: size.width, height: size.height, spend, model, requestedSize: isPro ? (request.size ?? "2K") : undefined, attempts };
 }

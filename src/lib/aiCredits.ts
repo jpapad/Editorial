@@ -23,7 +23,17 @@ function isMissingFunction(message: string): boolean {
  * allowed through and logged, so AI keeps working on a fresh project.
  */
 export async function reserveCredits(kind: CreditKind, units: number): Promise<CreditGrant> {
-  const supabase = await createServerSupabaseClient();
+  return reserveCreditsWith((await createServerSupabaseClient()) as unknown as CreditsClient, kind, units);
+}
+
+/** The few calls credits need: who is signed in, and the credit functions (sql/05, sql/09). */
+export interface CreditsClient {
+  auth: { getUser(): Promise<{ data: { user: { id: string } | null } }> };
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+}
+
+/** reserveCredits with a given client (the route's cookie client; a test database in tests). */
+export async function reserveCreditsWith(supabase: CreditsClient, kind: CreditKind, units: number): Promise<CreditGrant> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { ok: false, status: 401, error: "Sign in to use AI features." };
   // Bursts are stopped before the monthly limit is even looked at (see rateLimit.ts).

@@ -11,6 +11,8 @@ await mockSupabase(p, { books: [bookRow({ pages: [
   { id: 'p1', pageNumber: 1, lines: [], objects: [circle('c1')] }, // legacy A4 page (no space)
   { id: 'p2', pageNumber: 2, space: { width: 612, height: 792, bleed: 0 }, lines: [], objects: [circle('c2')] },
 ] })], onWrite: (t, row) => writes.push([t, row]) });
+// Read-aloud (/api/tts, a paid Google call) is mocked as "not set up": the browser's own voice takes over.
+await p.route(`${BASE}/api/tts`, (route) => route.fulfill({ status: 503, json: { error: "Read-aloud isn't set up" } }));
 await p.goto(`${BASE}/studio/color?book=22222222-2222-4222-8222-222222222222`);
 await p.waitForSelector('canvas', { timeout: 30000 }); await p.waitForTimeout(1500);
 

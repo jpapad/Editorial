@@ -1,0 +1,4 @@
+FAIL Moss's model sheet carries no Pip-specific scarf rule — - Color rules: Pip's scarf is always teal with three cream stripes; night scenes stay blue-violet, never black
+FAIL Moss's model sheet carries no rule about Pip — - Pip is always smaller than Moss
+
+2 FAILED
