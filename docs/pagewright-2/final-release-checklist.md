@@ -37,19 +37,24 @@ Each box is one step. Each lettered gate needs its own explicit owner approval b
 
 ## Gate B: production backup (the owner runs these; Claude gets no credentials)
 
-- [ ] **Database backup:** take a Supabase backup or PITR restore point, and note its time.
-- [ ] **`pg_dump`** of schema and data, made by the owner with their own connection string. Store it encrypted and outside the repo.
-- [ ] **Function definitions** needed for the SQL 22 rollback:
+**Done 2026-12-20:** backup `pw-backup-20261220T180428Z` (encrypted image `~/Backups/pagewright/pw-backup.sparsebundle`, Free plan, so this is the only backup), VERIFY 10 passed / 0 failed, B2 `ready`. The Vercel env was checked: no photo flag anywhere.
+
+Step-by-step runbook with the read-only SQL, size estimate, storage preservation, Vercel checks and the exact Gate C order: [`gate-b/README.md`](gate-b/README.md).
+
+- [x] **Database backup:** take a Supabase backup or PITR restore point, and note its time.
+- [x] **`pg_dump`** of schema and data, made by the owner with their own connection string. Store it encrypted and outside the repo.
+- [x] **Function definitions** needed for the SQL 22 rollback:
   - `select pg_get_functiondef('public.get_shared_book(uuid)'::regprocedure);`
   - `select pg_get_functiondef('public.kid_book(uuid,uuid)'::regprocedure);`
-- [ ] **Storage:** a metadata-only listing of the buckets (bucket, object count, total size), with `select bucket_id, count(*), sum((metadata->>'size')::bigint) from storage.objects group by 1;`. Copying the objects themselves isn't needed: the release changes no existing object.
-- [ ] **Vercel env:** in both Production **and** Preview, `NEXT_PUBLIC_PAGEWRIGHT_PHOTO_HERO` is unset or `0`. The code guard makes the flag inert, but keep it off anyway. No new variables are needed.
+- [x] **Storage:** a metadata-only listing of the buckets (bucket, object count, total size), with `select bucket_id, count(*), sum((metadata->>'size')::bigint) from storage.objects group by 1;`. Copying the objects themselves isn't needed: the release changes no existing object.
+- [x] **Vercel env:** in both Production **and** Preview, `NEXT_PUBLIC_PAGEWRIGHT_PHOTO_HERO` is unset or `0`. The code guard makes the flag inert, but keep it off anyway. No new variables are needed.
 
 ## Gate C: schema check and migrations (production SQL, owner-approved)
 
-- [ ] Run the pre-check from `release-plan.md` §4 step 6: 13–16 present, 17–23 absent. **Stop** if 13–16 are missing.
-- [ ] Run `sql/17` → `sql/23` **one file at a time**, in order, never `00_ALL.sql`. After each file, run its post-check (§4 step 7).
-- [ ] Final checks:
+- [x] **Done 2026-12-20 18:12–18:13 UTC**, all checks passed: see `gate-c-report.md`. Backup `pw-backup-20261220T180428Z` (Gate B, verified 10/0).
+- [x] Run the pre-check from `release-plan.md` §4 step 6: 13–16 present, 17–23 absent. **Stop** if 13–16 are missing.
+- [x] Run `sql/17` → `sql/23` **one file at a time**, in order, never `00_ALL.sql`. After each file, run its post-check (§4 step 7).
+- [x] Final checks:
   - `book-private` exists with `public = false`, and has 3 policies;
   - `redact_private_refs` returns the all-zero token for the real-shaped test token;
   - RLS is on for the 6 new tables.
@@ -59,7 +64,11 @@ Each box is one step. Each lettered gate needs its own explicit owner approval b
 
 The Vercel GitHub integration builds a Preview for every pushed branch, and Preview uses the **production** Supabase project. Pick one option:
 
-- [ ] **D1 (recommended).** First, on the branch, add a separate commit with `vercel.json` = `{"git":{"deploymentEnabled":{"pagewright-phase1a":false}}}`. Then push and open the PR.
+- [x] **D1 (chosen 2026-12-20).** A separate commit adds `vercel.json` with two guards:
+  - `git.deploymentEnabled` = `{"pagewright-phase1a": false}`, so no deployment is created for the branch;
+  - as a fallback, an `ignoreCommand` that skips the build when `VERCEL_GIT_COMMIT_REF` is `pagewright-phase1a`. It runs from the commit itself, so the worst case is a CANCELED deployment and never a running Preview. `main` and every other branch build as before (exit 1 = build).
+
+  Then push and open the PR.
   - The Vercel docs confirm per-branch rules and that unlisted branches (main) still deploy.
   - The docs do not state that the rule is read from the pushed commit. So after the push, check `gh api repos/jpapad/Editorial/deployments?ref=pagewright-phase1a`, which should return no deployment.
   - Even if a Preview does appear: photo-hero is hard-off, the app falls back without 17–23, and no test data may be created there.
