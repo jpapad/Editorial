@@ -123,6 +123,7 @@ export async function POST(request: Request) {
     const p = (body.page && typeof body.page === "object" ? body.page : {}) as Record<string, unknown>;
     const cast = castOf(p.cast);
     const page: Omit<PageArtRequest, "cast"> = {
+      ...(p.cover === true ? { cover: true } : {}),
       scene: str(p.scene, 500),
       shot: shot(p.shot),
       layout: pageLayout(p.layout),

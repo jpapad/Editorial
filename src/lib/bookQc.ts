@@ -82,8 +82,15 @@ export function bookQc(input: BookQcInput): QcReport {
       else if (f.method === "heuristic") push({ group: "heuristic", blocking: false, code, ...at, message: f.message });
       else push({ group: "manual", blocking: false, code, ...at, message: f.message });
     }
-    // What lies over the pictures, and how they are cropped and framed (pixel heuristics).
-    for (const o of overlaysOnArt(page.objects, input.factsOf))
+    // What lies over the pictures, and how they are cropped and framed (pixel heuristics). Words the layout placed on a
+    // measured part of a full-page picture (phase 4) or a full-page cover's title are held to the same rule as when
+    // they were placed: clear of the picture's densest detail.
+    const ed = page.editorial;
+    const onMeasured = ed?.layout === "cover.full-art" || (ed?.layout === "pb.full-art" && ed.params?.textPlace === "zone");
+    const overFacts = onMeasured ? (src: string) => { const f = input.factsOf(src); return f?.focal ? { ...f, detail: f.focal } : f; } : input.factsOf;
+    if (ed?.params?.recompose === "frame" || ed?.params?.recompose === "no-calm-area")
+      push({ group: "heuristic", blocking: false, code: "qc.recompose", ...at, message: ed.params.recompose === "frame" ? "This picture was painted with a border or paper margin, so it can't fill the page: it is shown framed. Draw it again edge to edge." : "This full-page picture has no calm, evenly lit place for the words: it is shown in a safe layout. Draw it again with a quieter area for the words." });
+    for (const o of overlaysOnArt(page.objects, overFacts))
       if (o.share > COVER_LIMIT) push({ group: "heuristic", blocking: false, code: `qc.covers_${o.kind}`, ...at, message: o.kind === "words" ? "The words sit on a drawn part of the picture ({n}% of the area under them holds detail) — they may hide a character or object. Choose a layout that sets the words beside the picture." : o.kind === "panel" ? "The text panel sits on a drawn part of the picture ({n}% of the area under it holds detail) — it may hide a character or object. Choose a layout that sets the words beside the picture." : "The speech bubble sits on a drawn part of the picture ({n}% of the area under it holds detail) — it may hide a character or object. Move it to a calm part.", params: { n: Math.round(o.share * 100) } });
     for (const a of page.objects) {
       if (!isArt(a)) continue;

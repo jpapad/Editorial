@@ -13,7 +13,7 @@ let fails = 0; const ok = (c: boolean, m: string, detail = "") => { console.log(
 
 // ---- the 12 presets, complete
 const WANTED = ["Magical Watercolor", "Cinematic 3D", "Gouache Storybook", "Colored Pencil", "Paper Craft", "Clay Illustration", "Cinematic Fantasy", "Vintage Encyclopedia", "Historical Illustration", "Bold & Easy Coloring", "Detailed Coloring", "Culinary Editorial"];
-ok(STYLE_PRESETS.length === 12 && WANTED.every((n) => STYLE_PRESETS.some((p) => p.name.en === n)), "the 12 requested presets are in the library", STYLE_PRESETS.map((p) => p.name.en).join(", "));
+ok(STYLE_PRESETS.length === 13 && [...WANTED, "Premium Watercolor"].every((n) => STYLE_PRESETS.some((p) => p.name.en === n)), "the 12 requested presets and the composition-first Premium Watercolor are in the library", STYLE_PRESETS.map((p) => p.name.en).join(", "));
 const ids = ALL_PRESETS.map((p) => p.id);
 ok(new Set(ids).size === ids.length && ids.every((id) => /^[a-z0-9-]{2,64}$/.test(id)), "every style id is unique and URL-safe");
 const missing = (p: StylePreset) =>
@@ -109,9 +109,9 @@ ok(oldBack !== null && oldBack.setup.styleSnapshot === null && JSON.stringify(ol
 
 // ---- previews: planned, costed, never drawn here
 const plan = planPreviews(STYLE_PRESETS, {});
-ok(plan.jobs.length === 12 && plan.jobs.every((j) => j.reason === "missing" && j.file === previewFile(j.id, j.version) && j.file.endsWith(`@v${j.version}.webp`)), "with no previews, all 12 are planned under stable versioned names");
+ok(plan.jobs.length === 13 && plan.jobs.every((j) => j.reason === "missing" && j.file === previewFile(j.id, j.version) && j.file.endsWith(`@v${j.version}.webp`)), "with no previews, all 13 are planned under stable versioned names");
 const have = { "paper-craft": { src: "/style-previews/paper-craft@v1.webp", styleVersion: presetById("paper-craft")!.version, model: "m", width: 1, height: 1 } };
-ok(planPreviews(STYLE_PRESETS, have).jobs.length === 11, "a current preview isn't drawn again");
+ok(planPreviews(STYLE_PRESETS, have).jobs.length === 12, "a current preview isn't drawn again");
 ok(planPreviews(STYLE_PRESETS, { "paper-craft": { ...have["paper-craft"], styleVersion: 0 } }).jobs.find((j) => j.id === "paper-craft")?.reason === "outdated", "a preview of an older style version is redrawn");
 const only = planPreviews(STYLE_PRESETS, have, { only: ["paper-craft", "nope"] });
 ok(only.jobs.length === 0 && only.skipped.some((s) => s.id === "nope") && planPreviews(STYLE_PRESETS, have, { only: ["paper-craft"], force: true }).jobs[0]?.reason === "asked", "--only picks styles; a current one only with --force; unknown ids are reported");

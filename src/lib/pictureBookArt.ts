@@ -114,6 +114,8 @@ export interface PageArtInput {
   avoid?: string[];
   /** 1-based (0: the cover) — sent only with a Visual Bible. */
   pageNumber?: number;
+  /** The front cover: its own composition with room for the title. */
+  cover?: boolean;
 }
 
 /** The model sheets of the characters in the picture, by cast id (a character without one is drawn from words). */

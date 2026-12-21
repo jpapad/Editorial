@@ -5,7 +5,7 @@
 // from being paid for twice, and the check that a book has every picture
 // its plan needs before it is made. Pure: no I/O.
 
-import { parsePictureBookPlan, type PictureBookPlan } from "@/services/pictureBook";
+import { COVER_SCENE_MAX, parsePictureBookPlan, type PictureBookPlan } from "@/services/pictureBook";
 import { parseImageMeta, type ImageMeta } from "@/lib/imageAsset";
 import type { Art } from "@/utils/pictureBookLayout";
 import { cleanSnapshot, type StyleOverrides, type StyleSnapshot } from "@/lib/styleLibrary";
@@ -218,7 +218,10 @@ function parsePlan(raw: unknown): PictureBookPlan | null {
       return { ...page, text: filled(page.text), scene: filled(page.scene), bubble: bubble ? bubble.text : "", bubbleBy: bubble ? bubble.who : "" };
     });
     const plan = parsePictureBookPlan({ ...p, pages });
-    return plan.pages.length === pages.length ? plan : null;
+    // The person's cover note (phase 4) is theirs, not the planner's: kept as written, within the studio's limit.
+    const cover = (raw as { coverScene?: unknown }).coverScene;
+    const withCover = typeof cover === "string" && cover.trim() ? { ...plan, coverScene: cover.slice(0, COVER_SCENE_MAX) } : plan;
+    return plan.pages.length === pages.length ? withCover : null;
   } catch {
     return null;
   }

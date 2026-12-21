@@ -37,8 +37,13 @@ export interface StorageLike {
 const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
 export function decodeDataUri(dataUri: string): { bytes: Buffer; mime: string } | null {
-  const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(dataUri);
-  return m ? { bytes: Buffer.from(m[2], "base64"), mime: m[1] } : null;
+  // The header is matched alone and the payload checked for any stray character: one regex over a 4K picture's
+  // whole data URL (tens of MB) overflows the regex engine's stack ("Maximum call stack size exceeded").
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(dataUri.slice(0, 40));
+  if (!m) return null;
+  const payload = dataUri.slice(m[0].length);
+  if (!payload || /[^A-Za-z0-9+/=\s]/.test(payload)) return null;
+  return { bytes: Buffer.from(payload, "base64"), mime: m[1] };
 }
 
 /** sharp ships with Next.js; loaded only when a picture must be shrunk, and its absence is survivable. */

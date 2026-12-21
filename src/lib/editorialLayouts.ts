@@ -64,7 +64,7 @@ export interface LayoutFamily {
   pages: 1 | 2;
   needsArt: boolean;
   /** Parameter choices offered in the editor. */
-  options: { textPlace?: ("top" | "bottom")[]; artFit?: ArtFit[]; artSide?: ("left" | "right")[]; span?: ("page" | "spread")[] };
+  options: { textPlace?: ("top" | "bottom" | "left" | "right")[]; artFit?: ArtFit[]; artSide?: ("left" | "right")[]; span?: ("page" | "spread")[] };
   place(input: LayoutInput): LayoutResult;
 }
 
@@ -260,18 +260,53 @@ function ornament(input: LayoutInput, cx: number, y: number, key: string, width 
 }
 
 /** A soft fade over a picture (stacked translucent bands, strongest at the edge) — words read on it without a hard box. */
-function scrim(input: LayoutInput, area: Rect, fromTop: boolean): PageObject[] {
+function scrim(input: LayoutInput, area: Rect, fromTop: boolean, light = false): PageObject[] {
   // One smooth gradient (phase 3; it replaces 2.1's stacked bands): deep where the words sit, easing out to nothing.
+  // `light`: dark words on a light part of the picture — only a soft, light veil (the picture's own light does the work).
   const m = /rgba?\(([^)]+)\)/.exec(input.design.colors.panel);
-  const rgb = m ? m[1].split(",").slice(0, 3).map((x) => x.trim()).join(",") : "0,0,0";
+  const rgb = light ? "255,251,242" : m ? m[1].split(",").slice(0, 3).map((x) => x.trim()).join(",") : "0,0,0";
   const c = (a: number) => `rgba(${rgb},${a})`;
-  const ramp: [number, string][] = [[0, c(0.88)], [0.42, c(0.76)], [0.7, c(0.38)], [0.88, c(0.1)], [1, c(0)]];
+  const k = light ? 0.5 : 1;
+  const ramp: [number, string][] = [[0, c(0.88 * k)], [0.42, c(0.76 * k)], [0.7, c(0.38 * k)], [0.88, c(0.1 * k)], [1, c(0)]];
   const s = shape(input, "scrim", area, c(0.5));
   s.gradient = fromTop ? ramp : ramp.map(([o, col]) => [1 - o, col] as [number, string]).reverse();
   return [s];
 }
 
+/**
+ * A soft local veil behind words set on a measured part of a picture (phase 4): a short band across the page that
+ * fades in and out above and below the words — only where the measured contrast needs help, never a box.
+ * `light`: a light veil under dark words; else the theme's dark panel colour under light words. `strength` 0–1.
+ */
+function localVeil(input: LayoutInput, words: Rect, light: boolean, strength: number): PageObject[] {
+  const m = /rgba?\(([^)]+)\)/.exec(input.design.colors.panel);
+  const rgb = light ? "255,251,242" : m ? m[1].split(",").slice(0, 3).map((x) => x.trim()).join(",") : "0,0,0";
+  const a = Math.max(0.12, Math.min(0.62, strength));
+  const c = (k: number) => `rgba(${rgb},${Math.round(a * k * 1000) / 1000})`;
+  const z = zones(input);
+  const h = rectHeight(words);
+  const area: Rect = { left: z.canvas.left, right: z.canvas.right, top: Math.max(z.canvas.top, words.top - h * 0.7), bottom: Math.min(z.canvas.bottom, words.bottom + h * 0.7) };
+  const s = shape(input, "scrim", area, c(0.5));
+  s.gradient = [[0, c(0)], [0.3, c(0.85)], [0.5, c(1)], [0.7, c(0.85)], [1, c(0)]];
+  return [s];
+}
+
+/** The theme's darkest colour for words on a light picture (a dark theme's paper, a light theme's ink). */
+export function darkInk(design: BookDesign): string {
+  const a = contrastRatio(design.colors.ink, "#ffffff") ?? 0;
+  const b = contrastRatio(design.colors.paper, "#ffffff") ?? 0;
+  return a >= b ? design.colors.ink : design.colors.paper;
+}
+
 const GAP = 18;
+
+/**
+ * Where a full-page picture's words go, as fractions of the page: a band across the top or the foot (up to
+ * FULL_ART_BAND of the height), or a corner box in the upper left or upper right. The picture prompt names the
+ * same areas (services/pictureBook.ts), so the painting leaves them quiet.
+ */
+export const FULL_ART_BAND = 0.36;
+export const FULL_ART_CORNER = { w: 0.48, h: 0.42 } as const;
 
 const fullArt: LayoutFamily = {
   id: "pb.full-art",
@@ -282,13 +317,20 @@ const fullArt: LayoutFamily = {
   description: "The picture fills the page; the words sit on a soft panel in a safe band at the top or bottom.",
   pages: 1,
   needsArt: true,
-  options: { textPlace: ["bottom", "top"], artFit: ["cover", "contain"] },
+  options: { textPlace: ["bottom", "top", "left", "right"], artFit: ["cover", "contain"] },
   place(input) {
     const z = zones(input);
     const notes: LayoutNote[] = [];
     const objects: PageObject[] = [];
     const fit = (input.params?.artFit as ArtFit) ?? "cover";
     const place = str(input.params?.textPlace, "bottom");
+    const corner = place === "left" || place === "right";
+    // "zone" (phase 4): a words box found by measuring the picture — its left edge, top and width as fractions of the page.
+    const measured = place === "zone";
+    // ink "dark": the words' area of the picture is light (measured) — dark words, only a soft light veil under them.
+    const darkWords = input.params?.ink === "dark" && layoutOf(input.design).scrim;
+    // veil: "none" — the measured contrast is enough on its own; "local" — a soft band behind the words only; absent — the theme's fade (as before).
+    const veil = str(input.params?.veil, "");
     if (input.content.art) {
       const p = placeArt(input.content.art, z.canvas, fit, (input.newId ?? defaultId)("stamp"), { x: Number(input.params?.focusX ?? 0.5), y: Number(input.params?.focusY ?? 0.5) });
       objects.push(p.stamp);
@@ -296,18 +338,29 @@ const fullArt: LayoutFamily = {
     } else notes.push(missingArtNote());
     const text = textOf(input.content);
     if (text) {
-      const width = rectWidth(z.text);
+      // A corner box (upper left / upper right) inside the page's own corner area; otherwise a band across the page.
+      const cw = rectWidth(z.canvas) * FULL_ART_CORNER.w;
+      const W = rectWidth(z.canvas), Hc = rectHeight(z.canvas);
+      const frac = (k: string, d: number) => (Number.isFinite(Number(input.params?.[k])) ? Math.min(1, Math.max(0, Number(input.params?.[k]))) : d);
+      const zx = z.canvas.left + W * frac("zoneX", 0.1), zw = W * frac("zoneW", 0.8), zy = z.canvas.top + Hc * frac("zoneY", 0.04);
+      const zone: Rect = measured
+        ? { left: Math.max(z.text.left, zx), right: Math.min(z.text.right, zx + zw), top: Math.max(z.text.top, zy), bottom: z.text.bottom }
+        : corner ? { ...z.text, ...(place === "left" ? { right: Math.min(z.text.right, z.canvas.left + cw) } : { left: Math.max(z.text.left, z.canvas.right - cw) }) } : z.text;
+      const width = rectWidth(zone);
       const pad = 14;
       const need = neededHeight(input, "body", text, width - 2 * pad, input.content.emphasis);
-      const h = Math.min(rectHeight(z.text) * 0.36, need + 2 * pad);
-      const band: Rect = place === "top" ? { ...z.text, bottom: z.text.top + h } : { ...z.text, top: z.text.bottom - h };
+      const h = Math.min(measured ? zone.bottom - zone.top : corner ? z.canvas.top + rectHeight(z.canvas) * FULL_ART_CORNER.h - zone.top : rectHeight(z.text) * FULL_ART_BAND, need + 2 * pad);
+      const band: Rect = place === "bottom" ? { ...zone, top: zone.bottom - h } : { ...zone, bottom: zone.top + h };
+      const fromTop = place !== "bottom";
       const panelColor = input.design.colors.panel;
-      if (layoutOf(input.design).scrim) {
+      if (layoutOf(input.design).scrim && (veil === "none" || veil === "local")) {
+        if (veil === "local") objects.push(...localVeil(input, band, darkWords, Number(input.params?.veilStrength ?? 0.4)));
+      } else if (layoutOf(input.design).scrim) {
         // A fade from the page edge, the full width: the picture stays open, the words stay readable.
-        const fade: Rect = place === "top" ? { ...z.canvas, bottom: band.bottom + rectHeight(band) * 0.8 } : { ...z.canvas, top: band.top - rectHeight(band) * 0.8 };
-        objects.push(...scrim(input, fade, place === "top"));
+        const fade: Rect = fromTop ? { ...z.canvas, bottom: band.bottom + rectHeight(band) * 0.8 } : { ...z.canvas, top: band.top - rectHeight(band) * 0.8 };
+        objects.push(...scrim(input, fade, fromTop, darkWords));
       } else objects.push(shape(input, "panel", inset(band, -8), panelColor));
-      const words = textSlot(input, "text", "body", text, inset(band, pad), { emphasis: input.content.emphasis, verticalAlign: "middle", storyText: true });
+      const words = textSlot(input, "text", "body", text, inset(band, pad), { emphasis: input.content.emphasis, verticalAlign: "middle", storyText: true, ...(corner ? { align: place === "left" ? ("left" as const) : ("right" as const) } : {}), ...(darkWords ? { color: darkInk(input.design) } : {}) });
       objects.push(words.object);
       notes.push(...overflowNote(words, "body", input));
     }
@@ -657,13 +710,21 @@ const coverFullArt: LayoutFamily = {
     } else notes.push(missingArtNote());
     const place = str(input.params?.textPlace, "top");
     const H = rectHeight(z.text);
-    const titleBand: Rect = place === "top" ? { ...z.text, bottom: z.text.top + H * 0.3 } : { ...z.text, top: z.text.bottom - H * 0.3 };
+    // Phase 4: the title band's height (titleShare 0.18–0.3 of the page), its side (titleAlign) and width (titleWidth
+    // 0.55–1) — chosen by measuring where the cover picture is calm; absent: the full-width 30% band, centred, as before.
+    const ts = Number(input.params?.titleShare);
+    const share = Number.isFinite(ts) && ts > 0 ? Math.min(0.3, Math.max(0.18, ts)) : 0.3;
+    const tw = Number(input.params?.titleWidth);
+    const widthShare = Number.isFinite(tw) && tw > 0 ? Math.min(1, Math.max(0.55, tw)) : 1;
+    const titleAlign = input.params?.titleAlign === "left" || input.params?.titleAlign === "right" ? input.params.titleAlign : undefined;
+    const across: Pick<Rect, "left" | "right"> = titleAlign === "left" ? { left: z.text.left, right: z.text.left + rectWidth(z.text) * widthShare } : titleAlign === "right" ? { left: z.text.right - rectWidth(z.text) * widthShare, right: z.text.right } : { left: z.text.left, right: z.text.right };
+    const titleBand: Rect = place === "top" ? { ...z.text, ...across, bottom: z.text.top + H * share } : { ...z.text, ...across, top: z.text.bottom - H * share };
     const useScrim = layoutOf(input.design).scrim;
     // On a fade, words are judged against the fade's strongest colour over a mid-tone picture; on a panel, against the panel.
     const panel = (useScrim ? blend(input.design.colors.panel.replace(/[\d.]+\)$/, "0.62)"), "#808080") : blend(input.design.colors.panel, "#ffffff")) ?? "#ffffff";
     if (useScrim) objects.push(...scrim(input, place === "top" ? { ...z.canvas, bottom: titleBand.bottom + H * 0.18 } : { ...z.canvas, top: titleBand.top - H * 0.18 }, place === "top"));
     else objects.push(shape(input, "panel", inset(titleBand, -10), input.design.colors.panel));
-    objects.push(...coverText(input, inset(titleBand, 8), panel, notes));
+    objects.push(...coverText(input, inset(titleBand, 8), panel, notes, titleAlign));
     if (input.content.author?.trim()) {
       const authorBand: Rect = place === "top" ? { ...z.text, top: z.text.bottom - 44 } : { ...z.text, bottom: z.text.top + 44 };
       if (useScrim) objects.push(...scrim(input, place === "top" ? { ...z.canvas, top: authorBand.top - 40 } : { ...z.canvas, bottom: authorBand.bottom + 40 }, place !== "top"));

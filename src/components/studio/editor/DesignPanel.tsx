@@ -400,7 +400,7 @@ function LayoutTab(props: DesignPanelProps & { page: BookPage; pageSpace: PageSp
         <p className="text-helper text-ink-muted">{t(family.description)}</p>
 
         {family.options.textPlace && (
-          <SegmentedControl<string> value={String(params.textPlace ?? family.options.textPlace[0])} onChange={(v) => setParams({ ...params, textPlace: v })} options={family.options.textPlace.map((v) => ({ value: v, label: optionLabel(v, t) }))} />
+          <SegmentedControl<string> value={String(params.textPlace ?? family.options.textPlace[0])} onChange={(v) => setParams({ ...params, textPlace: v })} options={family.options.textPlace.map((v) => ({ value: v, label: v === "left" ? t("Words upper left") : v === "right" ? t("Words upper right") : optionLabel(v, t) }))} />
         )}
         {family.options.artFit && (
           <SegmentedControl<string> value={String(params.artFit ?? family.options.artFit[0])} onChange={(v) => { setParams({ ...params, artFit: v }); setCropOk(false); }} options={family.options.artFit.map((v) => ({ value: v, label: optionLabel(v, t) }))} />

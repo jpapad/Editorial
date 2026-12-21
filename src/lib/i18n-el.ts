@@ -2237,6 +2237,10 @@ export const EL: Record<string, string> = {
   "Every picture is the illustration itself — not a picture of a book, a frame or a page on a table.": "Κάθε εικόνα είναι η ίδια η εικονογράφηση — όχι φωτογραφία βιβλίου, κάδρο ή σελίδα πάνω σε τραπέζι.",
   "The whole text was read once: spelling, names, accents and the order of the pages.": "Όλο το κείμενο διαβάστηκε μία φορά: ορθογραφία, ονόματα, τόνοι και σειρά σελίδων.",
   "The cover shows the right title and author and reads well as a small thumbnail.": "Το εξώφυλλο δείχνει τον σωστό τίτλο και συγγραφέα και διαβάζεται καλά σε μικρή μικρογραφία.",
+  "This picture was painted with a border or paper margin, so it can't fill the page: it is shown framed. Draw it again edge to edge.": "Η εικόνα ζωγραφίστηκε με περίγραμμα ή περιθώριο χαρτιού και δεν μπορεί να γεμίσει τη σελίδα: εμφανίζεται σε πλαίσιο. Σχεδίασέ την ξανά μέχρι τις άκρες.",
+  "This full-page picture has no calm, evenly lit place for the words: it is shown in a safe layout. Draw it again with a quieter area for the words.": "Αυτή η ολοσέλιδη εικόνα δεν έχει ήρεμο, ομοιόμορφα φωτισμένο σημείο για τις λέξεις: εμφανίζεται σε ασφαλή διάταξη. Σχεδίασέ την ξανά με πιο ήσυχη περιοχή για το κείμενο.",
+  "Cover picture (optional)": "Εικόνα εξωφύλλου (προαιρετικά)",
+  "What the cover shows, e.g. Lina on a hilltop at dusk holding the little moon. Empty: the characters together in an iconic moment.": "Τι δείχνει το εξώφυλλο, π.χ. η Λίνα σε έναν λόφο το σούρουπο κρατά το μικρό φεγγάρι. Κενό: οι ήρωες μαζί σε μια χαρακτηριστική στιγμή.",
   "The words sit on a drawn part of the picture ({n}% of the area under them holds detail) — they may hide a character or object. Choose a layout that sets the words beside the picture.": "Οι λέξεις πέφτουν σε ζωγραφισμένο μέρος της εικόνας ({n}% της περιοχής από κάτω έχει λεπτομέρεια) — μπορεί να κρύβουν χαρακτήρα ή αντικείμενο. Διάλεξε διάταξη με τις λέξεις δίπλα στην εικόνα.",
   "The text panel sits on a drawn part of the picture ({n}% of the area under it holds detail) — it may hide a character or object. Choose a layout that sets the words beside the picture.": "Το πλαίσιο κειμένου πέφτει σε ζωγραφισμένο μέρος της εικόνας ({n}% της περιοχής από κάτω έχει λεπτομέρεια) — μπορεί να κρύβει χαρακτήρα ή αντικείμενο. Διάλεξε διάταξη με τις λέξεις δίπλα στην εικόνα.",
   "The speech bubble sits on a drawn part of the picture ({n}% of the area under it holds detail) — it may hide a character or object. Move it to a calm part.": "Το συννεφάκι διαλόγου πέφτει σε ζωγραφισμένο μέρος της εικόνας ({n}% της περιοχής από κάτω έχει λεπτομέρεια) — μπορεί να κρύβει χαρακτήρα ή αντικείμενο. Μετακίνησέ το σε ήρεμο σημείο.",
@@ -2257,4 +2261,6 @@ export const EL: Record<string, string> = {
   "Dedication and copyright": "Αφιέρωση και copyright",
   "For a short digital book: the dedication in the middle of the page and your own copyright text small at its foot. Nothing is filled in for you.": "Για μικρό ψηφιακό βιβλίο: η αφιέρωση στη μέση της σελίδας και το δικό σας κείμενο copyright μικρό στο κάτω μέρος. Τίποτα δεν συμπληρώνεται για εσάς.",
   "Neither a dedication nor copyright text is written — the page is empty. Nothing is filled in for you.": "Δεν έχει γραφτεί ούτε αφιέρωση ούτε copyright — η σελίδα είναι κενή. Τίποτα δεν συμπληρώνεται για εσάς.",
+  "Words upper left": "Λέξεις πάνω αριστερά",
+  "Words upper right": "Λέξεις πάνω δεξιά",
 };

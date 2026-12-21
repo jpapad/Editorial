@@ -12,8 +12,9 @@
 // their own place beside the picture (image above / text below: nothing over
 // the picture, no crop). Pure; the browser passes the measurements in.
 
-import { framedArt, subjectOutside, subjectShare, subjectCentre, usableCrop, type ArtFacts, type PxBox } from "@/lib/artFacts";
-import { layoutFamily, type LaidOutPage, type LayoutInput, type LayoutNote, type LayoutParams } from "@/lib/editorialLayouts";
+import { focalShare, framedArt, lightSpread, meanLight, subjectOutside, subjectShare, subjectCentre, usableCrop, type ArtFacts, type PxBox } from "@/lib/artFacts";
+import { darkInk, layoutFamily, type LaidOutPage, type LayoutFamily, type LayoutInput, type LayoutNote, type LayoutParams } from "@/lib/editorialLayouts";
+import { contrastRatio, layoutOf, type BookDesign } from "@/lib/typography";
 import type { PageLayout, TextPlace } from "@/lib/pictureBookStyles";
 import type { EditorialContent, PageObject, StampData } from "@/types/editor";
 import { objectRect, rectsOverlap, type Rect } from "@/utils/pageGeometry";
@@ -22,6 +23,98 @@ import { objectRect, rectsOverlap, type Rect } from "@/utils/pageGeometry";
 export const COVER_LIMIT = 0.12;
 /** A crop may cut away at most this share of the picture's drawn detail. */
 export const CROP_LIMIT = 0.08;
+/** Words over a part of the picture at least this light (mean brightness 0–1) are set dark. */
+export const LIGHT_AREA = 0.62;
+
+/**
+ * Phase 4 (adaptive composition): on a theme that sets words over full-page pictures (Immersive), the whole picture is
+ * searched for a words box — top, bottom, upper corners and smaller boxes — instead of only the storyboard's bands.
+ * Each place is measured, not recognised: the share of the picture's densest detail under it (a hard limit, as for the
+ * cover's title), the texture under it, its mean brightness and how evenly lit it is (the words' contrast).
+ */
+/** A measured words box may sit only where the brightness under it varies at most this much (standard deviation). */
+export const ZONE_SPREAD_LIMIT = 0.22;
+/** Words read without any veil from this contrast ratio, on an evenly lit area. */
+export const PLAIN_CONTRAST = 4.5;
+export const PLAIN_SPREAD = 0.1;
+const ZONE_WIDTHS = [0.5, 0.64, 0.8];
+
+export interface Legibility {
+  /** The ink with the higher contrast over the area: the theme's dark colour or its light words colour. */
+  ink: "dark" | "light";
+  /** Contrast ratio of that ink against the area's mean brightness (WCAG formula, 1–21). */
+  ratio: number;
+  /** How unevenly lit the area is (0 even – 0.5). */
+  spread: number;
+  /** "none": readable on the picture alone; "local": a soft band behind the words only. */
+  veil: "none" | "local";
+  /** The veil's opacity at its strongest (0 when none). */
+  strength: number;
+}
+
+const r2 = (x: number) => Math.round(x * 100) / 100;
+
+/** How readable words are over a part of a picture, and which ink and veil they need — measured from its brightness. */
+export function legibility(design: BookDesign, f: ArtFacts, box: PxBox): Legibility | null {
+  const L = meanLight(f, box);
+  const spread = lightSpread(f, box);
+  if (L === null || spread === null) return null;
+  const g = Math.round(Math.min(1, Math.max(0, L)) * 255).toString(16).padStart(2, "0");
+  const bg = `#${g}${g}${g}`;
+  const light = contrastRatio(design.styles.body.color ?? design.colors.ink, bg) ?? 1;
+  const dark = contrastRatio(darkInk(design), bg) ?? 1;
+  const ratio = Math.max(light, dark);
+  const plain = ratio >= PLAIN_CONTRAST && spread <= PLAIN_SPREAD;
+  const strength = plain ? 0 : Math.min(0.62, 0.22 + spread * 1.2 + Math.max(0, PLAIN_CONTRAST - ratio) * 0.05);
+  return { ink: dark > light ? "dark" : "light", ratio: r2(ratio), spread: r2(spread), veil: plain ? "none" : "local", strength: r2(strength) };
+}
+
+type Zone = { params: LayoutParams; quality: number };
+
+/**
+ * Measured words boxes over a full-page picture, best first (at most three, apart from each other): every width in
+ * ZONE_WIDTHS, slid over the top 42% and the bottom 42% of the page. A box is kept only off the densest detail
+ * (COVER_LIMIT) and on an evenly enough lit area (ZONE_SPREAD_LIMIT); its quality is its contrast, less its texture.
+ */
+export function searchZones(family: LayoutFamily, input: LayoutInput, f: ArtFacts): Zone[] {
+  const found: Zone[] = [];
+  for (const zw of ZONE_WIDTHS) {
+    const probe = family.place({ ...input, params: { ...input.params, textPlace: "zone", zoneX: 0.1, zoneY: 0.04, zoneW: zw } });
+    const objs = probe.pages[0].objects;
+    const words = objs.find((o) => o.kind === "text" && o.role === "storyText");
+    const stamp = objs.find(isArt);
+    if (!words || !stamp || probe.notes.some((n) => n.code === "text.overflow")) continue;
+    const canvas = objectRect(stamp);
+    const W = canvas.right - canvas.left, H = canvas.bottom - canvas.top;
+    const wr = objectRect(words);
+    const hf = (wr.bottom - wr.top) / H;
+    if (hf > 0.3) continue;
+    const ys = [] as number[];
+    for (let y = 0.03; y + hf <= 0.42; y += 0.02) ys.push(y);
+    for (let y = 0.58; y + hf <= 0.97; y += 0.02) ys.push(y);
+    for (const zy of ys)
+      for (let zx = 0.03; zx + zw <= 0.971; zx += 0.03) {
+        const r: Rect = { left: wr.left + (zx - 0.1) * W, right: wr.right + (zx - 0.1) * W, top: wr.top + (zy - 0.04) * H, bottom: wr.bottom + (zy - 0.04) * H };
+        const box = sourceBox(stamp, f, r);
+        if (!box) continue;
+        const focal = focalShare(f, box);
+        if (focal > COVER_LIMIT) continue;
+        const leg = legibility(input.design, f, box);
+        if (!leg || leg.spread > ZONE_SPREAD_LIMIT) continue;
+        const quality = Math.min(1, leg.ratio / 7) - 0.35 * subjectShare(f, box) - 1.2 * leg.spread - 2 * focal - (leg.veil === "local" ? 0.05 : 0);
+        found.push({ quality: r2(quality), params: { textPlace: "zone", zoneX: r2(zx), zoneY: r2(zy), zoneW: zw, ink: leg.ink === "dark" ? "dark" : undefined, veil: leg.veil, veilStrength: leg.strength } as LayoutParams });
+      }
+  }
+  found.sort((a, b) => b.quality - a.quality);
+  const kept: Zone[] = [];
+  for (const z of found) {
+    const p = z.params as Record<string, number>;
+    if (kept.some((k) => { const q = k.params as Record<string, number>; return q.zoneW === p.zoneW && Math.abs(q.zoneX - p.zoneX) < 0.15 && Math.abs(q.zoneY - p.zoneY) < 0.08; })) continue;
+    kept.push(z);
+    if (kept.length === 3) break;
+  }
+  return kept;
+}
 
 /** A picture's slot on a page: the main art (not glows, bubbles, QR codes or mounts). */
 export const isArt = (o: PageObject): o is StampData => o.kind === "stamp" && !o.hidden && !o.isFrame && o.label !== "glow" && o.label !== "qr" && o.label !== "speech bubble" && !o.src.startsWith("data:image/svg") && o.role !== "pageBackground";
@@ -116,7 +209,8 @@ export function candidates(c: StoryPageContent, f: ArtFacts | undefined): Candid
   if (c.layout === "spread" || wide) return [{ layout: "pb.panorama", params: { span: "page", textPlace: vertical(c.textPlace) } }, { layout: "pb.panorama", params: { span: "page", textPlace: vertical(other) } }, ...safe];
   // A full-page picture: words on it only where it is calm. A picture with a border or margin round it isn't edge-to-edge art.
   // Unmeasured (the picture couldn't be read): words never go on it — nothing is known about where its characters are.
-  const full: Candidate[] = framed || (!f && hasText) ? [] : hasText ? [{ layout: "pb.full-art", params: { textPlace: vertical(c.textPlace), artFit: "cover" } }, { layout: "pb.full-art", params: { textPlace: vertical(other), artFit: "cover" } }] : [{ layout: "pb.full-art", params: { artFit: "cover" } }];
+  // A full page keeps the storyboard's own text place — a band (top, bottom) or the upper-left/right corner the picture was painted for.
+  const full: Candidate[] = framed || (!f && hasText) ? [] : hasText ? [{ layout: "pb.full-art", params: { textPlace: c.textPlace, artFit: "cover" } }, ...(c.textPlace === "left" || c.textPlace === "right" ? [{ layout: "pb.full-art", params: { textPlace: "top", artFit: "cover" } }] : []), { layout: "pb.full-art", params: { textPlace: vertical(other), artFit: "cover" } }] : [{ layout: "pb.full-art", params: { artFit: "cover" } }];
   return [...full, ...(framed ? [{ layout: "pb.framed", params: {} }] : []), ...safe];
 }
 
@@ -159,7 +253,7 @@ export interface LayoutScore {
  * page), readable (the words at the theme's own size — never smaller to make room), balanced (little empty
  * height), the storyboard's wish (a deliberate beat — a small picture stays small) and a change of rhythm from the page before.
  */
-export function scoreLayout(pages: LaidOutPage[], space: { width: number; height: number; bleed: number }, bodySize: number, opts: { wish: boolean; place: boolean; repeat: "same" | "family" | null; cropLoss: number; cover: number }): LayoutScore {
+export function scoreLayout(pages: LaidOutPage[], space: { width: number; height: number; bleed: number }, bodySize: number, opts: { wish: boolean; place: boolean; repeat: "same" | "family" | null; cropLoss: number; cover: number; penalty?: number }): LayoutScore {
   const page = pages[0];
   const W = space.width - 2 * space.bleed;
   const H = space.height - 2 * space.bleed;
@@ -182,12 +276,12 @@ export function scoreLayout(pages: LaidOutPage[], space: { width: number; height
   const used = Math.max(0, Math.min(artBottom, trim.bottom) - Math.max(artTop, trim.top));
   const wordsH = words.reduce((n, w) => n + w.height, 0);
   const empty = Math.max(0, 1 - (used + wordsH) / H);
-  const total = Math.min(art, 1) - 2 * (1 - text) - 0.15 * empty + (opts.wish ? 0.45 : 0) + (opts.place ? 0.02 : 0) - (opts.repeat === "same" ? 0.08 : opts.repeat === "family" ? 0.04 : 0) - 1.5 * opts.cropLoss - 0.5 * opts.cover;
+  const total = Math.min(art, 1) - 2 * (1 - text) - 0.15 * empty + (opts.wish ? 0.45 : 0) + (opts.place ? 0.02 : 0) - (opts.repeat === "same" ? 0.08 : opts.repeat === "family" ? 0.04 : 0) - 1.5 * opts.cropLoss - 0.5 * opts.cover - (opts.penalty ?? 0);
   return { total: Math.round(total * 1000) / 1000, art: Math.round(art * 1000) / 1000, text: Math.round(text * 1000) / 1000, empty: Math.round(empty * 1000) / 1000 };
 }
 
 const REASON: Record<string, string> = {
-  "pb.full-art": "The picture fills the page; the words sit on its calm part, clear of the characters.",
+  "pb.full-art": "The picture fills the page; the words sit on its calm part, clear of its densest detail.",
   "pb.image-above": "The picture whole, the words below it — nothing printed over the picture.",
   "pb.text-above": "The words above, the picture whole below — nothing printed over the picture.",
   "pb.framed": "The picture whole in a frame, the words set below it.",
@@ -210,17 +304,43 @@ export function autoStoryPage(base: Omit<LayoutInput, "content" | "params">, c: 
   const rejected: AutoChoice["rejected"] = [];
   const list = candidates(c, f);
   const wish = storyboardWish(c);
+  const focusParams = { focusX: Math.round(focus.x * 1000) / 1000, focusY: Math.round(focus.y * 1000) / 1000 };
+  // Phase 4: a theme that sets words over full-page pictures searches the whole picture for a measured words box
+  // (after the storyboard's own bands, before the layouts that keep the words off the picture).
+  const fullArtFamily = layoutFamily("pb.full-art");
+  const quality = new Map<string, number>();
+  if (f && fullArtFamily && layoutOf(base.design).scrim && c.layout === "full" && c.text.trim() && !framedArt(f).framed) {
+    const zones = searchZones(fullArtFamily, { ...base, content, params: { artFit: "cover", ...focusParams } }, f);
+    const at = list.findIndex((x) => x.layout !== "pb.full-art");
+    list.splice(at < 0 ? list.length : at, 0, ...zones.map((z) => ({ layout: "pb.full-art", params: { ...z.params, artFit: "cover" } as LayoutParams })));
+    for (const z of zones) quality.set(JSON.stringify({ ...z.params, artFit: "cover" }), z.quality);
+  }
   let last: AutoPlaced | null = null;
   const kept: (AutoPlaced & { score: LayoutScore })[] = [];
   for (const cand of list) {
     const family = layoutFamily(cand.layout);
     if (!family) continue;
-    const params = cand.params.artFit === "cover" ? { ...cand.params, focusX: Math.round(focus.x * 1000) / 1000, focusY: Math.round(focus.y * 1000) / 1000 } : cand.params;
-    const placed = family.place({ ...base, content, params });
+    const params = cand.params.artFit === "cover" ? { ...cand.params, ...focusParams } : cand.params;
+    const measured = cand.params.textPlace === "zone";
+    let placed = family.place({ ...base, content, params });
+    // Words on a full page: measured on the picture — over a light area they are set dark, with only a soft light veil.
+    // (A measured box already carries its ink and veil.)
+    if (cand.layout === "pb.full-art" && f?.light && !measured) {
+      const words = placed.pages[0].objects.find((o) => o.kind === "text" && o.role === "storyText");
+      const stamp = placed.pages[0].objects.find(isArt);
+      const box = words && stamp ? sourceBox(stamp, f, objectRect(words)) : null;
+      const light = box ? meanLight(f, box) : null;
+      if (light !== null && light >= LIGHT_AREA) {
+        params.ink = "dark";
+        placed = family.place({ ...base, content, params });
+      }
+    }
     // What goes on the page after the layout (a speech bubble) is held to the same rules.
     const r = decorate ? { ...placed, pages: placed.pages.map((p, k) => (k === 0 ? { ...p, objects: decorate(p.objects) } : p)) } : placed;
     const notes = [...r.notes, ...(crop ? [{ code: "art.trimmed", level: "info" as const, message: "Flat bars at the picture's edge are left out (the original picture is unchanged).", evidence: { crop } }] : [])];
-    const why = ruleBreaks(r.pages, r.notes, factsOf);
+    // A measured box is held to the cover title's rule: clear of the picture's densest detail, not of every brushstroke.
+    const ruleFacts = measured && f?.focal ? (src: string) => (src === c.art.src ? { ...f, detail: f.focal! } : undefined) : factsOf;
+    const why = ruleBreaks(r.pages, r.notes, ruleFacts);
     last = { pages: r.pages, notes, choice: { layout: cand.layout, params, reason: REASON[cand.layout] ?? family.description, rejected: [] } };
     if (why.length) {
       rejected.push({ layout: cand.layout, params, why: why.join("; ") });
@@ -228,16 +348,29 @@ export function autoStoryPage(base: Omit<LayoutInput, "content" | "params">, c: 
     }
     const arts = r.pages[0].objects.filter(isArt);
     const loss = f ? Math.max(0, ...arts.map((a) => cropLoss(a, f))) : 0;
-    const cover = Math.max(0, ...overlaysOnArt(r.pages[0].objects, factsOf).map((o) => o.share));
+    const cover = Math.max(0, ...overlaysOnArt(r.pages[0].objects, ruleFacts).map((o) => o.share));
     const same = previous && previous.layout === cand.layout ? (JSON.stringify(stripFocus(previous.params)) === JSON.stringify(stripFocus(params)) ? "same" : "family") : null;
-    const score = scoreLayout(r.pages, base.space, base.design.styles.body.fontSize, { wish: wish === cand.layout, place: params.textPlace === undefined || params.textPlace === c.textPlace, repeat: same, cropLoss: loss, cover });
+    const score = scoreLayout(r.pages, base.space, base.design.styles.body.fontSize, { wish: wish === cand.layout, place: params.textPlace === undefined || params.textPlace === c.textPlace, repeat: same, cropLoss: loss, cover, penalty: measured ? 0.3 * (1 - (quality.get(JSON.stringify(cand.params)) ?? 0)) : 0 });
     kept.push({ ...last, score });
   }
   if (kept.length) {
     const best = kept.reduce((a, b) => (b.score.total > a.score.total ? b : a));
     const lower = kept.filter((k) => k !== best).map((k) => ({ layout: k.choice.layout, params: k.choice.params, why: `scored lower (${k.score.total} against ${best.score.total})` }));
-    return { pages: best.pages, notes: best.notes, choice: { ...best.choice, rejected: [...rejected, ...lower], score: best.score.total } };
+    return flagRecompose({ pages: best.pages, notes: best.notes, choice: { ...best.choice, rejected: [...rejected, ...lower], score: best.score.total } }, c, f, base.design);
   }
   // Nothing kept every rule (e.g. very long words): the last, safest layout, with the reason on record.
-  return { ...last!, choice: { ...last!.choice, rejected: rejected.slice(0, -1) } };
+  return flagRecompose({ ...last!, choice: { ...last!.choice, rejected: rejected.slice(0, -1) } }, c, f, base.design);
+}
+
+/**
+ * Phase 4: a page painted as a full-page picture that ends in a safe layout on a theme that sets words over pictures —
+ * kept safe, but marked (in its layout's params, so the book's check can list it) as needing a new composition:
+ * "frame" — the picture has a painted border or margin; "no-calm-area" — no measured place for the words.
+ */
+function flagRecompose(placed: AutoPlaced, c: StoryPageContent, f: ArtFacts | undefined, design: BookDesign): AutoPlaced {
+  if (!f || c.layout !== "full" || !c.text.trim() || placed.choice.layout === "pb.full-art" || !layoutOf(design).scrim) return placed;
+  const why = framedArt(f).framed ? "frame" : "no-calm-area";
+  const pages = placed.pages.map((p, i) => (i === 0 && p.editorial ? { ...p, editorial: { ...p.editorial, params: { ...p.editorial.params, recompose: why } } } : p));
+  const message = why === "frame" ? "This picture was painted with a border or paper margin, so it can't fill the page: it is shown framed. Draw it again edge to edge." : "This full-page picture has no calm, evenly lit place for the words clear of its densest detail: it is shown in a safe layout. Draw it again with a quieter area for the words.";
+  return { pages, notes: [...placed.notes, { code: "art.recompose", level: "warning", message, evidence: { why } }], choice: { ...placed.choice, params: { ...placed.choice.params, recompose: why } } };
 }

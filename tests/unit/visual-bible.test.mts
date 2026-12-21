@@ -38,7 +38,8 @@ const ok = (c: boolean, m: string, detail = "") => {
 // ---------------------------------------------------------------- legacy prompts: byte-identical to before 1C
 {
   const golden = JSON.parse(fs.readFileSync(new URL("./fixtures/legacy-prompts-before-1c.json", import.meta.url), "utf8"));
-  const styles = [...ALL_PRESETS.map((p) => p.id), "nonexistent"];
+  // Every style that existed before phase 1C; Premium Watercolor came later (its prompts: composition-first.test.mts).
+  const styles = [...ALL_PRESETS.map((p) => p.id).filter((id) => id !== "premium-watercolor"), "nonexistent"];
   const ages = [undefined, "3-5", "6-8", "9+"] as const;
   const cast = [{ id: "fox", name: "Fenn", look: "a small red fox with a green striped scarf" }, { id: "owl", name: "Olla", look: "a round grey owl with big amber eyes" }];
   const out: Record<string, string> = {};

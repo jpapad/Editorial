@@ -11,7 +11,7 @@ import { framedArt, usableCrop, subjectCentre, type ArtFacts } from "@/lib/artFa
 import { layoutFamily, type LaidOutPage, type LayoutInput, type LayoutNote, type LayoutParams } from "@/lib/editorialLayouts";
 import type { PageLayout, TextPlace } from "@/lib/pictureBookStyles";
 import { layoutOf, makeDesign, type AgeGroup, type BookDesign } from "@/lib/typography";
-import type { BookPage, PageObject, PageSpace } from "@/types/editor";
+import type { BookPage, CropRect, PageObject, PageSpace } from "@/types/editor";
 import { pageZones, objectRect, rectsOverlap } from "@/utils/pageGeometry";
 import { listenPage, speechBubble, type Typography } from "@/utils/pictureBookLayout";
 import { pageWords } from "@/utils/pictureBookAssemble";
@@ -174,6 +174,41 @@ function framedCoverTries(base: Omit<LayoutInput, "content" | "params">, content
   return share ? [{ layout: "cover.framed", params: { titleShare: share } }, { layout: "cover.framed", params: {} }] : [{ layout: "cover.framed", params: {} }];
 }
 
+/**
+ * Phase 4: the full-page cover's title placements, best first — the band at the top or the foot, at three heights
+ * (0.3, 0.25, 0.21 of the page) and centred across the page or set to the left or right on 62% of it, so the title
+ * can sit in the part of the sky that is free. A placement is kept only when its title stays clear of the picture's
+ * densest detail (COVER_LIMIT) and keeps at least 70% of the size it gets in the usual band (never below the age's readable minimum); the best keeps the
+ * largest title over the least detail, the top (a cover's usual title place) preferred. Measured from pixels: "detail" is not a recognised character.
+ */
+function adaptiveCoverTries(base: Omit<LayoutInput, "content" | "params">, content: LayoutInput["content"], f: ArtFacts, crop: CropRect | null): { layout: string; params: LayoutParams }[] {
+  const fam = layoutFamily("cover.full-art")!;
+  const focus = subjectCentre(f, crop);
+  const focal = f.focal ? { ...f, detail: f.focal } : f;
+  const titleSize = (params: LayoutParams) => {
+    const r = fam.place({ ...base, content, params: { ...params, artFit: "cover", focusX: focus.x, focusY: focus.y } });
+    const t = r.pages[0].objects.find((o) => o.kind === "text" && o.slot === "title");
+    const why = ruleBreaks(r.pages, r.notes, (src) => (src === content.art?.src ? focal : undefined));
+    const cover = Math.max(0, ...overlaysOnArt(r.pages[0].objects, (src) => (src === content.art?.src ? focal : undefined)).map((o) => o.share));
+    return { size: t?.kind === "text" ? t.fontSize : 0, ok: why.length === 0, cover };
+  };
+  const tries: { params: LayoutParams; score: number }[] = [];
+  for (const textPlace of ["top", "bottom"]) {
+    const usual = titleSize({ textPlace });
+    for (const titleShare of [0.3, 0.25, 0.21])
+      for (const side of [{}, { titleAlign: "left", titleWidth: 0.62 }, { titleAlign: "right", titleWidth: 0.62 }] as LayoutParams[]) {
+        const params = { textPlace, ...(titleShare !== 0.3 ? { titleShare } : {}), ...side };
+        const m = titleSize(params);
+        if (!m.ok || !usual.size || m.size < usual.size * 0.7) continue;
+        tries.push({ params, score: m.size / usual.size - 2 * m.cover + (textPlace === "top" ? 0.12 : 0) + (side.titleAlign ? 0 : 0.03) });
+      }
+  }
+  tries.sort((a, b) => b.score - a.score);
+  // The usual top and foot bands stay in the list (they are tried again in order, and their rejection is recorded).
+  const out = tries.slice(0, 3).map((t) => ({ layout: "cover.full-art", params: t.params }));
+  return out.length ? out : [{ layout: "cover.full-art", params: { textPlace: "top" } }, { layout: "cover.full-art", params: { textPlace: "bottom" } }];
+}
+
 /** A character's spoken line set as words in the story text, in the language's quotation marks (once). */
 export function dialogueAsText(text: string, line: string, lang: string): string {
   const said = line.trim();
@@ -203,8 +238,9 @@ export function assembleEditorialBook(input: EditorialBookInput): EditorialBook 
   const factsOf = (src: string) => (src === input.cover.art.src ? cf : input.pages.find((p) => p.art.src === src)?.facts);
   const coverContent = { title: input.title, author: input.author, art: coverArt };
   const themeCover = layoutOf(design).cover;
+  const fullCover = themeCover === "cover.full-art" && cf && !framedArt(cf).framed ? adaptiveCoverTries(base, coverContent, cf, coverCrop) : [];
   const coverTries: { layout: string; params: LayoutParams }[] = [
-    ...(themeCover === "cover.full-art" && cf && !framedArt(cf).framed ? [{ layout: "cover.full-art", params: { textPlace: "top" } }, { layout: "cover.full-art", params: { textPlace: "bottom" } }] : []),
+    ...fullCover,
     ...(themeCover === "cover.band" ? [{ layout: "cover.band", params: {} }] : []),
     ...framedCoverTries(base, coverContent),
   ];

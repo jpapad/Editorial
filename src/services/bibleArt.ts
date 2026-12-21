@@ -15,7 +15,7 @@
 // narrative action — without one, every prompt is exactly as in 1C.
 // Pure — no I/O.
 
-import { layoutLine, lookClauses, NO_TEXT, SHOT_HOW, TEXT_SPACE, type ArtLook, type CastMember, type PageArtRequest } from "@/services/pictureBook";
+import { composedLook, layoutLine, lookClauses, NO_TEXT, pageCompositionLines, SHOT_HOW, TEXT_SPACE, type ArtLook, type CastMember, type PageArtRequest } from "@/services/pictureBook";
 import {
   BIBLE_PROMPT_VERSION,
   describeCharacter,
@@ -227,7 +227,7 @@ const PURPOSE_HOW: Record<SceneDirection["purpose"], string> = {
 };
 
 /** Section 6 with an approved art direction: how this page is staged and where things go. */
-function directionLines(d: NonNullable<BibleArtRequest["direction"]>, category: BibleCategory, names: Map<string, string>): string[] {
+function directionLines(d: NonNullable<BibleArtRequest["direction"]>, category: BibleCategory, names: Map<string, string>, composed = false): string[] {
   const s = d.scene;
   const g = d.geometry;
   const coloring = category === "coloring";
@@ -251,8 +251,8 @@ function directionLines(d: NonNullable<BibleArtRequest["direction"]>, category: 
     s.tone ? `Emotional tone: ${s.tone}.` : "",
     s.restrictions.length ? `Avoid on this page: ${join(s.restrictions)}.` : "",
     `Picture shape: ${g.ratio} (${g.orientation}).`,
-    layoutLine(s.frame.layout),
-    withText ? TEXT_SPACE[s.frame.textPlace] : "",
+    // A composed style (premium-watercolor) paints for the planned page: exact text area and subject place instead of the generic lines.
+    ...(composed && !coloring ? pageCompositionLines(s.frame) : [layoutLine(s.frame.layout), withText ? TEXT_SPACE[s.frame.textPlace] : ""]),
     `Keep every face, hand and important object well inside the edges — at least ${safe}% in from each side; the edges may be trimmed in print.`,
   ];
 }
@@ -343,8 +343,9 @@ export function composeBibleArt(req: BibleArtRequest): BibleArtPlan {
       : [
           `The scene: ${page?.scene ?? ""}`,
           page ? SHOT_HOW[page.shot] : "",
-          page ? layoutLine(page.layout) : "",
-          page && withText ? TEXT_SPACE[page.textPlace] : "",
+          ...(page && composedLook(look) && req.category !== "coloring"
+            ? pageCompositionLines({ layout: page.layout, textPlace: page.textPlace, cover: pageNumber === 0 })
+            : [page ? layoutLine(page.layout) : "", page && withText ? TEXT_SPACE[page.textPlace] : ""]),
           page?.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${page.avoid.slice(0, 6).join("; ")}.` : "",
         ];
 
@@ -371,7 +372,7 @@ export function composeBibleArt(req: BibleArtRequest): BibleArtPlan {
     section("4. In this picture", entities),
     section("5. Approved variations for this page", variations),
     ...(direction && req.kind === "page"
-      ? [section("6. Art direction and page composition", directionLines(direction, req.category, names)), section("7. This picture", [`The scene: ${page?.scene ?? ""}`, page?.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${page.avoid.slice(0, 6).join("; ")}.` : ""])]
+      ? [section("6. Art direction and page composition", directionLines(direction, req.category, names, composedLook(look))), section("7. This picture", [`The scene: ${page?.scene ?? ""}`, page?.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${page.avoid.slice(0, 6).join("; ")}.` : ""])]
       : [section("6. This picture", pageLines)]),
     section("References", refLines),
     req.category === "coloring" ? COLORING_LINE : "",

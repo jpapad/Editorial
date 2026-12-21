@@ -21,7 +21,7 @@ import StyleGallery from "@/components/studio/screens/StyleGallery";
 import { presetById, snapshotOf, type StyleOverrides, type StylePreset, type StyleSnapshot } from "@/lib/styleLibrary";
 import { ART_STYLES, LAYOUT_LABEL, PAGE_LAYOUTS, PALETTES, SHOT_LABEL, SHOTS, TEXT_PLACE_LABEL, TEXT_PLACES, type PageLayout, type Shot, type TextPlace } from "@/lib/pictureBookStyles";
 import { ensureKidFonts, STORY_FONTS, TITLE_FONTS } from "@/components/editor/kidFonts";
-import { MAX_BUBBLE, MAX_PAGE_TEXT, PICTURE_BOOK_PAGES, REWRITE_ACTIONS, type CastMember, type PictureBookPage, type PictureBookPlan, type RewriteAction } from "@/services/pictureBook";
+import { COVER_SCENE_MAX, coverPageOf, MAX_BUBBLE, MAX_PAGE_TEXT, PICTURE_BOOK_PAGES, REWRITE_ACTIONS, type CastMember, type PictureBookPage, type PictureBookPlan, type RewriteAction } from "@/services/pictureBook";
 import { MAX_STORY_INPUT, STORY_LANGUAGES, isStoryLanguage, type StoryLanguage } from "@/services/storyBook";
 import { AGE_OPTIONS, FAIRY_TALES, taleRequest, type FairyTale, type StoryAge } from "@/data/fairyTales";
 import { artRatio, assemblePictureBook } from "@/utils/pictureBookAssemble";
@@ -440,8 +440,8 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
 
   // ---- pictures
   // With a Visual Bible the page number goes along (approved changes and exceptions are by page); without one the request is as before.
-  const pageArt = (page: PictureBookPage, avoid?: string[], i?: number): PageArtInput => ({ scene: page.scene, shot: page.shot, layout: page.layout, textPlace: page.textPlace, cast: page.cast.flatMap((id) => plan?.cast.filter((c) => c.id === id) ?? []), avoid, ...(bibleSnap && i !== undefined ? { pageNumber: i === COVER ? 0 : i + 1 } : {}) });
-  const coverPage = (): PictureBookPage => ({ text: "", scene: `The front cover of the picture book "${plan?.title ?? ""}": the main characters together in an inviting, iconic moment from the story, looking out at the reader.`, cast: (plan?.cast ?? []).map((c) => c.id), shot: "medium", layout: "full", textPlace: "top" });
+  const pageArt = (page: PictureBookPage, avoid?: string[], i?: number): PageArtInput => ({ scene: page.scene, shot: page.shot, layout: page.layout, textPlace: page.textPlace, cast: page.cast.flatMap((id) => plan?.cast.filter((c) => c.id === id) ?? []), avoid, ...(i === COVER ? { cover: true } : {}), ...(bibleSnap && i !== undefined ? { pageNumber: i === COVER ? 0 : i + 1 } : {}) });
+  const coverPage = (): PictureBookPage => coverPageOf({ title: plan?.title ?? "", cast: plan?.cast ?? [], coverScene: plan?.coverScene });
   const pageOf = (i: number) => (i === COVER ? coverPage() : plan!.pages[i]);
 
   async function run(work: () => Promise<void>) {
@@ -1140,6 +1140,9 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
             </div>
             <Field label={t("Back cover text")}>
               <textarea value={plan.blurb} onChange={(e) => setPlan({ ...plan, blurb: e.target.value })} rows={2} maxLength={500} className={cn(input, "resize-y")} />
+            </Field>
+            <Field label={t("Cover picture (optional)")}>
+              <textarea value={plan.coverScene ?? ""} onChange={(e) => setPlan({ ...plan, coverScene: e.target.value })} rows={2} maxLength={COVER_SCENE_MAX} placeholder={t("What the cover shows, e.g. Lina on a hilltop at dusk holding the little moon. Empty: the characters together in an iconic moment.")} className={cn(input, "resize-y text-helper")} />
             </Field>
             <fieldset className="flex min-w-0 flex-col gap-2">
               <legend className="mb-1 text-card-title font-semibold text-ink">{t("Characters (how each one looks on every page)")}</legend>

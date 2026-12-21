@@ -10,6 +10,7 @@ import { STORY_LANGUAGES, type StoryLanguage } from "@/services/storyBook";
 import { artStyle, pageLayout, palette, shot, textPlace, type PageLayout, type Shot, type TextPlace } from "@/lib/pictureBookStyles";
 import type { AgeValue } from "@/lib/imageInput";
 import { composeStylePrompt, presetById, snapshotOf, type StyleSnapshot } from "@/lib/styleLibrary";
+import { FULL_ART_BAND, FULL_ART_CORNER } from "@/lib/editorialLayouts";
 
 export const PICTURE_BOOK_PAGES = [12, 16, 24, 32] as const;
 export const MAX_PICTURE_BOOK_PAGES = 32;
@@ -52,6 +53,28 @@ export interface PictureBookPlan {
   blurb: string;
   /** A suggested dedication line (the user can change it). */
   dedication: string;
+  /** Phase 4: what the cover picture shows, in the person's words (optional; absent — the usual iconic moment). */
+  coverScene?: string;
+}
+
+/** The longest cover note the studio takes (the picture route reads at most 500 characters of a scene). */
+export const COVER_SCENE_MAX = 380;
+
+/**
+ * The cover's picture request: the person's own cover note when there is one, else the usual iconic moment with
+ * every character. With a note, the cast is the characters it names (by name, any case) — all of them when it names none.
+ */
+export function coverPageOf(plan: Pick<PictureBookPlan, "title" | "cast" | "coverScene">): PictureBookPage {
+  const note = plan.coverScene?.trim().slice(0, COVER_SCENE_MAX) ?? "";
+  const named = note ? plan.cast.filter((c) => c.name.trim() && note.toLocaleLowerCase().includes(c.name.trim().toLocaleLowerCase())) : [];
+  return {
+    text: "",
+    scene: note ? `The front cover of the picture book "${plan.title}": ${note}` : `The front cover of the picture book "${plan.title}": the main characters together in an inviting, iconic moment from the story, looking out at the reader.`,
+    cast: (named.length ? named : plan.cast).map((c) => c.id),
+    shot: "medium",
+    layout: "full",
+    textPlace: "top",
+  };
 }
 
 export interface PictureBookRequest {
@@ -264,7 +287,8 @@ export const NO_TEXT = "Absolutely no text, letters, words, numbers, labels or s
  * Visual Bible) leaves out the palette, lighting and texture.
  */
 export function lookClauses(look: ArtLook, colorless = false): string[] {
-  const forLittleOnes = look.age === "3-5" ? "For little children: simple, readable shapes and clear expressions." : "";
+  // A composed style keeps the little ones' clarity on the characters while the world around them stays rich.
+  const forLittleOnes = look.age === "3-5" ? (composedLook(look) ? "For little children: simple, clearly readable character silhouettes and expressive faces, set in a rich, detailed environment." : "For little children: simple, readable shapes and clear expressions.") : "";
   // A library style without a snapshot (an older client) is composed from the preset as it is now.
   const library = presetById(look.style);
   const spec = look.spec ?? (library && library.family !== "classic" ? snapshotOf(library, { paletteId: look.palette }) : undefined);
@@ -303,6 +327,8 @@ export const TEXT_SPACE: Record<TextPlace, string> = {
 };
 
 export interface PageArtRequest {
+  /** The front cover (its own composition, with room for the title). */
+  cover?: boolean;
   scene: string;
   shot: Shot;
   layout: PageLayout;
@@ -326,6 +352,51 @@ export function layoutLine(layout: PageLayout): string {
       : "Full-bleed artwork that runs to every edge — no border, frame or white margin.";
 }
 
+// ---------------------------------------------------------------- composition first (premium-watercolor)
+
+/** The style whose pictures are painted for their planned page: the composition block below replaces the generic text-space and vignette lines. */
+export const COMPOSED_STYLE = "premium-watercolor";
+export const composedLook = (look: ArtLook) => (look.spec?.id ?? look.style) === COMPOSED_STYLE;
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+/** The cover title's area (cover.full-art: the title band over the top of the cover). */
+export const COVER_TITLE_SHARE = 0.34;
+
+/**
+ * Where the words will sit on the finished page and where the subject goes — the same areas the digital layout
+ * uses (FULL_ART_BAND, FULL_ART_CORNER), so the painting is made for its page instead of being fitted to it.
+ */
+export function pageCompositionLines(page: Pick<PageArtRequest, "layout" | "textPlace" | "cover">): string[] {
+  const quiet = "Make it naturally quiet within the painted scene — open sky, mist, still water or shadowed ground, with soft tonal variation and no hard edges — and keep every face, character, hand and important object out of it. The real words are set over it later on a soft gradient: paint no text.";
+  if (page.cover)
+    return [
+      "The front cover painting: its own composition, not a page of the story reused — one iconic, inviting moment that still reads at thumbnail size.",
+      "It fills the whole cover and runs to every edge of the picture.",
+      `Title area: the top ${pct(COVER_TITLE_SHARE)} of the picture, the full width. ${quiet}`,
+      "Keep the bottom 10% simple too (the author's name goes there). Place the main characters in the middle and lower part, on a third line, at a size that reads from afar.",
+    ];
+  if (page.layout === "spot") return ["A small spot illustration: paint the scene to the edges of its picture (no white margin or fade); the page shows it small, with room around it."];
+  if (page.layout === "framed") return ["The page shows this picture whole inside a frame, with the words beside it: paint the scene to every edge of the picture (no white margin or fade)."];
+  const full = page.layout === "spread" ? layoutLine("spread") : "A full-page painting that runs to every edge of the picture (a digital page — nothing is trimmed): no border, frame, margin or vignette.";
+  const area =
+    page.textPlace === "left"
+      ? `Text area: the upper-left corner — from the left edge to ${pct(FULL_ART_CORNER.w)} across, and from the top to ${pct(FULL_ART_CORNER.h)} down.`
+      : page.textPlace === "right"
+        ? `Text area: the upper-right corner — from ${pct(1 - FULL_ART_CORNER.w)} across to the right edge, and from the top to ${pct(FULL_ART_CORNER.h)} down.`
+        : page.textPlace === "bottom"
+          ? `Text area: the bottom ${pct(FULL_ART_BAND)} of the picture, the full width.`
+          : `Text area: the top ${pct(FULL_ART_BAND)} of the picture, the full width.`;
+  const subject =
+    page.textPlace === "left"
+      ? "Place the main subject in the right and lower part of the picture, outside the text area."
+      : page.textPlace === "right"
+        ? "Place the main subject in the left and lower part of the picture, outside the text area."
+        : page.textPlace === "bottom"
+          ? "Place the main characters and the action above the text area, on a third line — not dead centre."
+          : "Place the main characters and the action below the text area, on a third line — not dead centre.";
+  return [full, `${area} ${quiet}`, subject];
+}
+
 /** The members whose model sheets are attached, in attachment order. */
 export const withSheets = (cast: PageArtRequest["cast"]) => cast.filter((c) => c.sheet !== false);
 
@@ -341,13 +412,15 @@ export function buildPagePrompt(page: PageArtRequest, look: ArtLook): string {
       ]
     : [];
   const described = unattached.length ? [`Also in the picture, drawn from this description alone (no sheet is attached for ${unattached.length > 1 ? "them" : "this character"}): ${unattached.map((c) => `${c.name}: ${c.look}`).join("; ")}.`] : [];
+  const composed = composedLook(look);
   return [
     ...sheets,
     ...described,
     `The scene: ${page.scene}`,
     SHOT_HOW[page.shot],
-    layoutLine(page.layout),
-    page.layout === "full" || page.layout === "spread" ? TEXT_SPACE[page.textPlace] : "",
+    ...(composed
+      ? pageCompositionLines(page)
+      : [layoutLine(page.layout), page.layout === "full" || page.layout === "spread" ? TEXT_SPACE[page.textPlace] : ""]),
     ...lookClauses(look),
     page.avoid?.length ? `Important — an earlier attempt went wrong, so make sure of this: ${page.avoid.slice(0, 6).join("; ")}.` : "",
     NO_TEXT,

@@ -217,6 +217,28 @@ const last = closed.pages[closed.pages.length - 1];
 const lastArt = last.objects.find(isArt);
 ok(last.editorial?.layout === "matter.closing" && last.editorial.params?.artSize === "small" && lastArt?.kind === "stamp" && lastArt.src === "cover" && lastArt.width < space.width * 0.5, "closing page: the cover picture small, above the closing words", lastArt ? { w: lastArt.width } : null);
 
+console.log("── composition first: the words in the corner the picture was painted for");
+const rightSubject = factsOf2k(picture(256, 256, { blob: [0.55, 0.45, 0.4, 0.5] }));
+const corner = autoStoryPage({ ...base, design: imm }, { text: shortWords, emphasis: [], art: art("c1"), layout: "full", textPlace: "left" }, rightSubject);
+const cWords = corner.pages[0].objects.find((o) => o.kind === "text" && o.role === "storyText");
+ok(corner.choice.layout === "pb.full-art" && corner.choice.params.textPlace === "left", "a picture with a quiet upper left: full page, the words in that corner", corner.choice);
+ok(cWords?.kind === "text" && cWords.x + cWords.width <= space.width * 0.48 + 1 && cWords.y + cWords.height <= space.height * 0.42 + 1 && cWords.align === "left", "…inside the upper-left 48% × 42% the prompt asked to keep quiet", cWords?.kind === "text" ? { x: cWords.x, w: cWords.width, y: cWords.y, h: cWords.height } : null);
+const fullStamp = corner.pages[0].objects.find(isArt)!;
+ok(space.bleed === 0 && fullStamp.x === 0 && fullStamp.y === 0 && Math.round(fullStamp.width) === Math.round(space.width) && Math.round(fullStamp.height) === Math.round(space.height), "edge to edge on the digital page — no print bleed involved");
+const missed = autoStoryPage({ ...base, design: imm }, { text: shortWords, emphasis: [], art: art("c2"), layout: "full", textPlace: "left" }, busy);
+ok(!(missed.choice.layout === "pb.full-art" && missed.choice.params.textPlace === "left") && missed.choice.rejected.length > 0, "a picture that didn't keep its corner quiet falls back to a safe layout", missed.choice.layout);
+
+console.log("── words on a light or a dark part of the picture");
+const grid = lowSubject.detail;
+const withLight = (l: number) => ({ ...lowSubject, light: { w: grid.w, h: grid.h, v: grid.v.map(() => l) } });
+const onLight = autoStoryPage({ ...base, design: imm }, { text: shortWords, emphasis: [], art: art("L1"), layout: "full", textPlace: "top" }, withLight(0.85));
+const onDark = autoStoryPage({ ...base, design: imm }, { text: shortWords, emphasis: [], art: art("D1"), layout: "full", textPlace: "top" }, withLight(0.15));
+const wordsOf = (r: typeof onLight) => r.pages[0].objects.find((o) => o.kind === "text" && o.role === "storyText");
+const veilOf = (r: typeof onLight) => r.pages[0].objects.find((o) => o.kind === "shape" && o.slot === "scrim");
+const lw = wordsOf(onLight), dw = wordsOf(onDark), lv = veilOf(onLight), dv = veilOf(onDark);
+ok(onLight.choice.layout === "pb.full-art" && lw?.kind === "text" && lw.fill === imm.colors.paper && lv?.kind === "shape" && /255,251,242/.test(lv.gradient?.[0]?.[1] ?? ""), "a light area: dark words and only a soft light veil (no dark gradient)", { fill: lw?.kind === "text" ? lw.fill : null, veil: lv?.kind === "shape" ? lv.gradient?.[0] : null });
+ok(onDark.choice.layout === "pb.full-art" && dw?.kind === "text" && dw.fill === imm.styles.body.color && dv?.kind === "shape" && !/255,251,242/.test(dv.gradient?.[0]?.[1] ?? ""), "a dark area: light words on the theme's dark gradient", dw?.kind === "text" ? dw.fill : null);
+
 console.log("── quality control");
 const qcOk = bookQc({ pages: book.pages, space, age: "3-5", measure, sizes: { cover: { width: 2048, height: 2048 }, p1: { width: 2048, height: 2048 }, p2: { width: 2048, height: 2048 }, p3: { width: 2048, height: 2048 }, p4: { width: 2048, height: 2048 } }, factsOf: (src) => ({ cover: lowSubject, p1: lowSubject, p2: busy, p3: lowSubject, p4: barred })[src] });
 ok(qcOk.blocking === 0, "the assembled book has no objective errors", qcOk.items.filter((i) => i.blocking));

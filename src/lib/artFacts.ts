@@ -26,6 +26,8 @@ export interface ArtFacts {
    * sky or foliage). Used for words set over a picture on a gradient (a full-page cover title). Absent: use `detail`.
    */
   focal?: { w: number; h: number; v: number[] };
+  /** Mean brightness of each cell (0 dark – 1 light), the same grid: words over a light area are set dark. Absent: unknown. */
+  light?: { w: number; h: number; v: number[] };
 }
 
 /** A cell counts as "something drawn" above this local brightness change (calm watercolor sky and wash stay well below). */
@@ -88,7 +90,7 @@ export function factsFromPixels(px: { data: Uint8Array | Uint8ClampedArray; widt
   const focalLimit = Math.max(SUBJECT_LIMIT, sorted[Math.floor(sorted.length * 0.65)] ?? SUBJECT_LIMIT);
   const focal = avg.map((a) => (a > focalLimit ? 1 : 0));
   const dark = b.colour.map(([r, g, bl]) => 0.299 * r + 0.587 * g + 0.114 * bl < 0.85 || Math.max(r, g, bl) - Math.min(r, g, bl) > 0.12) as [boolean, boolean, boolean, boolean];
-  return { width: px.width, height: px.height, bands: b.depth, bandDark: dark, bandSharp: sharp, detail: { w, h, v }, focal: { w, h, v: focal } };
+  return { width: px.width, height: px.height, bands: b.depth, bandDark: dark, bandSharp: sharp, detail: { w, h, v }, focal: { w, h, v: focal }, light: { w, h, v: Array.from(lum, (l) => Math.round(l * 100) / 100) } };
 }
 
 /** Sides with a flat band (soft or sharp). */
@@ -130,6 +132,42 @@ export interface PxBox {
   y: number;
   w: number;
   h: number;
+}
+
+/** Mean brightness (0–1) of the cells inside `r` (null when unknown). */
+export function meanLight(f: ArtFacts, r: PxBox): number | null {
+  if (!f.light) return null;
+  const { w, h, v } = f.light;
+  const x0 = Math.max(0, Math.floor((r.x / f.width) * w)), x1 = Math.min(w, Math.ceil(((r.x + r.w) / f.width) * w));
+  const y0 = Math.max(0, Math.floor((r.y / f.height) * h)), y1 = Math.min(h, Math.ceil(((r.y + r.h) / f.height) * h));
+  let s = 0, n = 0;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      s += v[y * w + x];
+      n++;
+    }
+  return n ? s / n : null;
+}
+
+/** Spread of brightness (standard deviation, 0–0.5) of the cells inside `r`: how evenly lit the area is. Absent: unknown. */
+export function lightSpread(f: ArtFacts, r: PxBox): number | null {
+  if (!f.light) return null;
+  const { w, h, v } = f.light;
+  const x0 = Math.max(0, Math.floor((r.x / f.width) * w)), x1 = Math.min(w, Math.ceil(((r.x + r.w) / f.width) * w));
+  const y0 = Math.max(0, Math.floor((r.y / f.height) * h)), y1 = Math.min(h, Math.ceil(((r.y + r.h) / f.height) * h));
+  let s = 0, s2 = 0, n = 0;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      s += v[y * w + x];
+      s2 += v[y * w + x] ** 2;
+      n++;
+    }
+  return n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : null;
+}
+
+/** Share (0–1) of the cells inside `r` among the picture's densest detail (`focal`; the full detail map when absent). */
+export function focalShare(f: ArtFacts, r: PxBox): number {
+  return subjectShare(f.focal ? { ...f, detail: f.focal } : f, r);
 }
 
 /** Share (0–1) of the cells inside `r` that hold drawn detail. */
