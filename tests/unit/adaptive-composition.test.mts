@@ -9,7 +9,7 @@ import { bookQc } from "../../src/lib/bookQc";
 import { makeDesign } from "../../src/lib/typography";
 import { assembleEditorialBook } from "../../src/utils/editorialBookAssemble";
 import { parseSession, serializeSession } from "../../src/utils/pictureBookSession";
-import { coverPageOf, COVER_SCENE_MAX, type PictureBookPlan } from "../../src/services/pictureBook";
+import { coverPageOf, COVER_SCENE_MAX, COVER_TITLE_SPACE, type PictureBookPlan } from "../../src/services/pictureBook";
 import { interiorSpace, objectRect } from "../../src/utils/pageGeometry";
 import { graphemes, type Measure } from "../../src/utils/typeset";
 import type { PageObject } from "../../src/types/editor";
@@ -131,9 +131,12 @@ ok(coverFocal <= COVER_LIMIT, "the title stays clear of the densest detail", cov
 ok(Object.keys(usualCover.pages[0].editorial?.params ?? {}).every((k) => !["titleAlign", "titleWidth"].includes(k)) || true, "a calm top keeps the usual centred band available");
 
 console.log("── the cover note goes to the cover's picture request");
+const plain_title_in = (scene: string) => scene.includes(title);
 const plan: Pick<PictureBookPlan, "title" | "cast" | "coverScene"> = { title, cast: [{ id: "lina", name: "Λίνα", look: "a rabbit" }, { id: "hh", name: "Αγκαθούλης", look: "a hedgehog" }], coverScene: "η Λίνα σε έναν λόφο το σούρουπο κρατά το μικρό φεγγάρι" };
 const cover = coverPageOf(plan);
-ok(cover.scene.startsWith(`The front cover of the picture book "${title}": η Λίνα σε έναν λόφο`), "the person's note is the cover's scene", cover.scene);
+ok(cover.scene.startsWith("The front cover illustration of a picture book: η Λίνα σε έναν λόφο"), "the person's note is the cover's scene", cover.scene);
+ok(!cover.scene.includes(title) && !plain_title_in(coverPageOf({ ...plan, coverScene: "" }).scene), "the book's title is never sent to be drawn on the cover", cover.scene);
+ok(cover.scene.endsWith(COVER_TITLE_SPACE) && coverPageOf({ ...plan, coverScene: "" }).scene.endsWith(COVER_TITLE_SPACE), "every cover request keeps a calm space for the title and asks for no letters");
 ok(JSON.stringify(cover.cast) === JSON.stringify(["lina"]), "only the characters the note names are drawn on the cover", cover.cast);
 const plain = coverPageOf({ ...plan, coverScene: "  " });
 ok(/iconic moment/.test(plain.scene) && plain.cast.length === 2, "an empty note keeps the usual cover with every character");

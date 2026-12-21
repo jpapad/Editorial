@@ -697,3 +697,23 @@ export function describeCharacter(c: CharacterEntry): string {
     .join("; ")
     .slice(0, 500);
 }
+
+/**
+ * A first Visual Bible draft from a book's own cast (the professional flow): each character's name, its fixed look
+ * from the story plan and its model sheet as a reference. The user still reviews and approves it in the editor.
+ */
+export function bibleFromCast(name: string, cast: { id: string; name: string; look: string }[], sheets: Record<string, { asset?: string } | undefined>, label: (who: string) => string): BibleContent {
+  return cleanBibleContent({
+    name,
+    identity: {
+      avoid: ["text, letters or titles in the picture", "frames, borders, watermarks or mock-ups", "a picture of an open book or page"],
+      typography: "No lettering in the pictures: the title and the words are set by the page layout.",
+    },
+    characters: cast.map((c) => ({
+      id: c.id,
+      name: c.name,
+      fixed: c.look ? [c.look] : [],
+      references: sheets[c.id]?.asset ? [{ asset: sheets[c.id]!.asset, label: label(c.name), approved: true }] : [],
+    })),
+  });
+}

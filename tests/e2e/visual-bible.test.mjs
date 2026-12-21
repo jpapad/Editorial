@@ -129,6 +129,8 @@ check((await bibleSelect.inputValue()) === db.bibles[0].id, "the approved Bible 
 await dialog.getByText("Changes for this book only").click();
 await dialog.getByLabel("Extra rules for this book (one per line)").fill("autumn leaves drift through every scene");
 await dialog.getByLabel("Extra rules for this book (one per line)").blur();
+// A book without an approved storyboard: quick creation (the professional edition waits for one).
+await dialog.getByLabel("Creation").selectOption("quick");
 await dialog.getByLabel("What's the story about?").fill("A fox and a hedgehog light a lantern");
 await dialog.getByRole("button", { name: "Write the story" }).click();
 await dialog.getByRole("textbox", { name: "Page 1 text" }).waitFor();
@@ -198,6 +200,8 @@ noPageErrors(p);
   await q.getByRole("button", { name: /Picture book studio/ }).click();
   const d = q.getByRole("dialog", { name: "Picture book studio" });
   check(await d.getByText("Visual Bibles aren't set up yet (sql/19_visual_bibles.sql).").isVisible(), "without sql/19 the studio says so and carries on");
+  // A book without an approved storyboard: quick creation (the professional edition waits for one).
+  await d.getByLabel("Creation").selectOption("quick");
   await d.getByLabel("What's the story about?").fill("A fox");
   await d.getByRole("button", { name: "Write the story" }).click();
   await d.getByRole("button", { name: "Draw the characters" }).click();

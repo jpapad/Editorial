@@ -64,12 +64,16 @@ export const COVER_SCENE_MAX = 380;
  * The cover's picture request: the person's own cover note when there is one, else the usual iconic moment with
  * every character. With a note, the cast is the characters it names (by name, any case) — all of them when it names none.
  */
+/** The cover keeps a calm area for the title the layout sets later. */
+export const COVER_TITLE_SPACE = "Keep the top third calm and empty for the title; draw no letters.";
+
 export function coverPageOf(plan: Pick<PictureBookPlan, "title" | "cast" | "coverScene">): PictureBookPage {
   const note = plan.coverScene?.trim().slice(0, COVER_SCENE_MAX) ?? "";
   const named = note ? plan.cast.filter((c) => c.name.trim() && note.toLocaleLowerCase().includes(c.name.trim().toLocaleLowerCase())) : [];
   return {
     text: "",
-    scene: note ? `The front cover of the picture book "${plan.title}": ${note}` : `The front cover of the picture book "${plan.title}": the main characters together in an inviting, iconic moment from the story, looking out at the reader.`,
+    // The title is never sent to be drawn: the layout sets it as real, editable text in the space kept for it.
+    scene: `The front cover illustration of a picture book: ${note || "the main characters together in an inviting, iconic moment from the story, looking out at the reader."} ${COVER_TITLE_SPACE}`,
     cast: (named.length ? named : plan.cast).map((c) => c.id),
     shot: "medium",
     layout: "full",
@@ -281,6 +285,8 @@ export interface ArtLook {
 }
 
 export const NO_TEXT = "Absolutely no text, letters, words, numbers, labels or signatures anywhere in the picture.";
+/** The picture is the illustration itself: never a framed, mocked-up or annotated image of it (Visual Bible prompts; legacy prompts stay byte-identical). */
+export const CLEAN_ART = "The picture is the illustration itself: no frame, border, watermark, mock-up, picture of an open book or page, and no prompt or instruction text.";
 
 /**
  * The style lines for a picture. `colorless` (a coloring page drawn with a

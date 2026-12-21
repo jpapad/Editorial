@@ -15,7 +15,7 @@
 // narrative action — without one, every prompt is exactly as in 1C.
 // Pure — no I/O.
 
-import { composedLook, layoutLine, lookClauses, NO_TEXT, pageCompositionLines, SHOT_HOW, TEXT_SPACE, type ArtLook, type CastMember, type PageArtRequest } from "@/services/pictureBook";
+import { CLEAN_ART, composedLook, layoutLine, lookClauses, NO_TEXT, pageCompositionLines, SHOT_HOW, TEXT_SPACE, type ArtLook, type CastMember, type PageArtRequest } from "@/services/pictureBook";
 import {
   BIBLE_PROMPT_VERSION,
   describeCharacter,
@@ -366,7 +366,7 @@ export function composeBibleArt(req: BibleArtRequest): BibleArtPlan {
   ];
 
   const prompt = [
-    section("1. Mandatory", [NO_TEXT, SAFETY_LINE, req.category === "coloring" ? COLORING_LINE : "", PRECEDENCE_LINE]),
+    section("1. Mandatory", [NO_TEXT, isSheet ? "" : CLEAN_ART, SAFETY_LINE, req.category === "coloring" ? COLORING_LINE : "", PRECEDENCE_LINE]),
     section("2. Style (approved)", lookClauses(look, req.category === "coloring")),
     section(`3. Visual Bible "${b.name}" v${req.snapshot.version} — identity`, identityLines(b, req.category, !isSheet && pageNumber === 0)),
     section("4. In this picture", entities),

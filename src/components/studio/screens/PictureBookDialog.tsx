@@ -35,7 +35,7 @@ import { makeId } from "@/components/editor/pageTemplates";
 import { narrateBook, qrCode } from "@/lib/narration";
 import { listSeries, saveSeries, type BookSeries } from "@/lib/bookSeries";
 import { listBibles, loadBibleVersion, type VisualBibleRow } from "@/lib/visualBibles";
-import { describeCharacter, effectiveBible, type BibleOverrides, type BibleSnapshot } from "@/lib/visualBible";
+import { bibleFromCast, describeCharacter, effectiveBible, type BibleOverrides, type BibleSnapshot } from "@/lib/visualBible";
 import VisualBibleEditor from "@/components/studio/screens/VisualBibleEditor";
 import StoryboardPanel, { storyboardInForce } from "@/components/studio/screens/StoryboardPanel";
 import QualityReviewPanel, { type ReviewGate, type ReviewItem } from "@/components/studio/screens/QualityReviewPanel";
@@ -59,6 +59,9 @@ const TRIMS = [
 /** The editorial themes a picture book can be laid out in (the coloring theme is for coloring books). */
 const BOOK_THEMES = DESIGN_PRESETS.filter((p) => p.id !== "coloring-plain");
 const DEFAULT_EMPHASIS = "#c2410c";
+/** The professional edition's look: the Gold Standard style and the theme with adaptive full-page composition. */
+const PRO_STYLE = "premium-watercolor";
+const PRO_THEME = "immersive";
 const DEFAULT_TITLE_FONT = TITLE_FONTS.find((f) => f.use === "title")?.value ?? STORY_FONTS[0].value;
 
 const REWRITE_LABEL: Record<RewriteAction, string> = { simpler: "Simpler", funnier: "Funnier", rhyme: "In rhyme", shorter: "Shorter", longer: "A little longer", refrain: "Add the refrain", fix: "Fix spelling" };
@@ -98,7 +101,10 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const [storyLang, setStoryLang] = useState<StoryLanguage>(isStoryLanguage(lang) ? lang : "el");
   const [age, setAge] = useState<StoryAge>("3-5");
   const [pageCount, setPageCount] = useState<number>(12);
-  const [styleId, setStyleId] = useState(ART_STYLES[0].id);
+  // The professional edition (the default for a new digital book): Premium Watercolor, the Immersive theme (adaptive composition),
+  // and a Visual Bible plus an approved storyboard before any picture. Quick creation keeps the earlier defaults.
+  const [creation, setCreation] = useState<"pro" | "quick">("pro");
+  const [styleId, setStyleId] = useState(PRO_STYLE);
   const [paletteId, setPaletteId] = useState(PALETTES[0].id);
   // The chosen style (a library preset, a classic style or one of the user's own) and this book's own adjustments to it.
   const [stylePreset, setStylePreset] = useState<StylePreset | null>(null);
@@ -111,9 +117,10 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const [emphasisColor, setEmphasisColor] = useState(DEFAULT_EMPHASIS);
   // The edition: a digital book (themed, real text, the default) or a print book (bleed, the print rules).
   const [output, setOutput] = useState<"digital" | "print">("digital");
-  const [themeId, setThemeId] = useState(BOOK_THEMES[0].id);
+  const [themeId, setThemeId] = useState(PRO_THEME);
   const [frontMatter, setFrontMatter] = useState<"full" | "compact" | "compact-no-title">("full");
-  const [closingArt, setClosingArt] = useState(true);
+  // A new professional book closes on its title and the theme's ornament (quick creation: a small picture, as before).
+  const [closingArt, setClosingArt] = useState(false);
   const [author, setAuthor] = useState("");
   // A bilingual book: the story words also in this language, smaller, under them.
   const [lang2, setLang2] = useState<TranslateCode | "">("");
@@ -216,6 +223,8 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   // Pictures follow the approved storyboard version; if it was approved with another Bible version the server refuses (approve again) — never dropped silently.
   const directed = bibleSnap ? storyboard.approved : null;
   const directedNow = storyboardInForce(storyboard, bibleSnap);
+  /** The professional edition's next step before any page is drawn: the Visual Bible, then the approved storyboard. */
+  const proNext: "bible" | "storyboard" | null = creation === "pro" && output === "digital" ? (!bibleSnap ? "bible" : !directedNow ? "storyboard" : null) : null;
   /** The look of one picture: the story pages carry the storyboard version, the cover never does. */
   const lookFor = (i: number) => (directed && i !== COVER ? { ...look, direction: { sessionId: directed.sessionId, version: directed.version } } : look);
   const chosenBible = bibleChoice ? bibleList?.find((b) => b.id === bibleChoice) : undefined;
@@ -254,7 +263,7 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const snapshot = (): SessionState => ({
     v: 1,
     step: sessionStep,
-    setup: { source, idea, taleId: tale?.id ?? null, storyLang, age, pageCount, styleId, paletteId, trimId, storyFont, titleFont, emphasisColor, author, lang2, heroOn, heroName, heroLook, seriesId: series?.id ?? null, narrate, output, themeId, frontMatter, closingArt, styleSnapshot: styleSnap, styleOverrides, bible: bibleSnap, bibleOverrides },
+    setup: { source, idea, taleId: tale?.id ?? null, storyLang, age, pageCount, styleId, paletteId, trimId, storyFont, titleFont, emphasisColor, author, lang2, heroOn, heroName, heroLook, seriesId: series?.id ?? null, narrate, output, creation, themeId, frontMatter, closingArt, styleSnapshot: styleSnap, styleOverrides, bible: bibleSnap, bibleOverrides },
     plan,
     sheets,
     drafts,
@@ -309,6 +318,8 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
     if (su.titleFont) setTitleFont(su.titleFont);
     setEmphasisColor(su.emphasisColor);
     setOutput(su.output === "print" ? "print" : "digital");
+    // A book started before the professional edition existed carries on as it was made.
+    setCreation(su.creation === "pro" ? "pro" : "quick");
     if (su.themeId && BOOK_THEMES.some((x) => x.id === su.themeId)) setThemeId(su.themeId);
     setFrontMatter(su.frontMatter ?? "full");
     setClosingArt(su.closingArt !== false);
@@ -746,6 +757,9 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   );
   // Only the professional workflow (an approved storyboard) is gated; a legacy book never is.
   const reviewBlocks = Boolean(directed && reviewGate?.block);
+  // The professional edition: the paid high-quality finals come after every draft has been looked at and approved by a person
+  // (the quality review); pixel checks alone never make a picture final.
+  const proReviewFirst = creation === "pro" && Boolean(directed) && Boolean(reviewGate?.block || reviewGate?.warn);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-2 sm:p-6" onClick={busy ? undefined : onClose}>
@@ -805,7 +819,12 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
             pictures={(plan?.cast ?? []).flatMap((c) => (sheets[c.id]?.asset ? [{ asset: sheets[c.id].asset!.id, label: t("{name} — model sheet", { name: c.name }), src: sheets[c.id].src }] : []))}
             onClose={() => setBibleEditor(null)}
             onSaved={(row) => setBibleList((list) => [row, ...(list ?? []).filter((b) => b.id !== row.id)])}
-            onApproved={(row) => setBibleChoice(row.id)}
+            seed={plan ? bibleFromCast(plan.title, plan.cast, Object.fromEntries(plan.cast.map((c) => [c.id, { asset: sheets[c.id]?.asset?.id }])), (who) => t("{name} — model sheet", { name: who })) : undefined}
+            onApproved={(row, snapshot) => {
+              setBibleChoice(row.id);
+              // In a book being made, the approved version applies at once: the pictures from now on follow it.
+              if (plan) setBibleSnap(snapshot);
+            }}
           />
         )}
         {(step === "setup" || step === "writing") && (
@@ -972,11 +991,38 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                 </select>
               </Field>
               <Field label={t("Edition")}>
-                <select value={output} onChange={(e) => setOutput(e.target.value === "print" ? "print" : "digital")} className={select}>
+                <select
+                  value={output}
+                  onChange={(e) => {
+                    const print = e.target.value === "print";
+                    setOutput(print ? "print" : "digital");
+                    // The professional edition is a digital edition: a print book keeps the earlier defaults (the print path is unchanged).
+                    if (creation === "pro" && styleId === (print ? PRO_STYLE : ART_STYLES[0].id)) setStyleId(print ? ART_STYLES[0].id : PRO_STYLE);
+                  }}
+                  className={select}
+                >
                   <option value="digital">{t("Digital book (PDF with real text) — recommended")}</option>
                   <option value="print">{t("Print book (bleed, for a printer)")}</option>
                 </select>
               </Field>
+              {output === "digital" && (
+                <Field label={t("Creation")}>
+                  <select
+                    value={creation}
+                    onChange={(e) => {
+                      const pro = e.target.value === "pro";
+                      setCreation(pro ? "pro" : "quick");
+                      setStyleId(pro ? PRO_STYLE : ART_STYLES[0].id);
+                      setThemeId(pro ? PRO_THEME : BOOK_THEMES[0].id);
+                      setClosingArt(!pro);
+                    }}
+                    className={select}
+                  >
+                    <option value="pro">{t("Professional (recommended)")}</option>
+                    <option value="quick">{t("Quick")}</option>
+                  </select>
+                </Field>
+              )}
               {output === "digital" && (
                 <Field label={t("Page design")}>
                   <select value={themeId} onChange={(e) => setThemeId(e.target.value)} className={select}>
@@ -1281,6 +1327,34 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
               {seriesNote && <span className="text-helper text-ink-secondary">{seriesNote}</span>}
             </div>
             {error && <p className="text-helper text-error">{error}</p>}
+            {proNext && (
+              <div role="status" data-testid="pro-next" className="flex flex-col gap-2 rounded-row-sm border border-hairline bg-accent-tint p-3">
+                <p className="text-body font-semibold text-ink">{proNext === "bible" ? t("Next: fix how the characters look") : t("Next: approve the storyboard")}</p>
+                <p className="text-helper text-ink-secondary">
+                  {proNext === "bible"
+                    ? t("The professional edition keeps every character the same on every page and on the cover. A Visual Bible is prepared from your characters and their model sheets: check it and approve it. Nothing is drawn.")
+                    : t("Approve how each page is framed, planned from the finished page. Nothing is drawn.")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={busy || (proNext === "bible" && (bibleList === null || plan.cast.some((c) => !sheets[c.id])))}
+                    onClick={() => {
+                      if (proNext === "bible") return setBibleEditor("new");
+                      setStoryView("storyboard");
+                      setStep("story");
+                    }}
+                  >
+                    {proNext === "bible" ? t("Prepare the Visual Bible") : t("Open the storyboard")}
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setCreation("quick")}>
+                    {t("Use quick creation instead")}
+                  </Button>
+                </div>
+                {proNext === "bible" && plan.cast.some((c) => !sheets[c.id]) && <p className="text-helper text-ink-muted">{t("First make the model sheets above.")}</p>}
+              </div>
+            )}
             <div className={cn(ACTIONS, "justify-between")}>
               <Button variant="ghost" disabled={busy} onClick={() => setStep("story")}>
                 {t("Back")}
@@ -1290,7 +1364,7 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                   {t("Stop")}
                 </Button>
               ) : (
-                <Button variant="primary" onClick={() => void drawAllDrafts()} disabled={plan.cast.some((c) => !sheets[c.id])} icon={<Sparkles size={14} />}>
+                <Button variant="primary" onClick={() => void drawAllDrafts()} disabled={plan.cast.some((c) => !sheets[c.id]) || proNext !== null} icon={<Sparkles size={14} />}>
                   {t("Draw the pages")}
                 </Button>
               )}
@@ -1437,8 +1511,13 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                       {t("Draw the rest")}
                     </Button>
                   )}
+                  {step === "drafts" && proReviewFirst && (
+                    <Button variant="ghost" onClick={() => setDraftView("review")}>
+                      {t("Review the drafts first")}
+                    </Button>
+                  )}
                   {step === "drafts" && (
-                    <Button variant="secondary" disabled={drawnCount === 0} onClick={() => void finishAll()} icon={<Sparkles size={14} />}>
+                    <Button variant="secondary" disabled={drawnCount === 0 || proReviewFirst} onClick={() => void finishAll()} icon={<Sparkles size={14} />}>
                       {t("Finish in high quality ({n} AI images)", { n: pageNumbers.filter((i) => drafts[i] && !finals[i]).length })}
                     </Button>
                   )}

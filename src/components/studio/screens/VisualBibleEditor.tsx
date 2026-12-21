@@ -49,6 +49,7 @@ export default function VisualBibleEditor({
   onClose,
   onSaved,
   onApproved,
+  seed,
 }: {
   /** The Bible to edit (null: a new one). */
   row: VisualBibleRow | null;
@@ -59,9 +60,11 @@ export default function VisualBibleEditor({
   onClose: () => void;
   onSaved: (row: VisualBibleRow) => void;
   onApproved: (row: VisualBibleRow, snapshot: BibleSnapshot) => void;
+  /** A first draft for a new Bible (the professional flow seeds it from the book's cast). */
+  seed?: BibleContent;
 }) {
   const t = useT();
-  const [draft, setDraft] = useState<BibleContent>(() => row?.draft ?? emptyBible(t("My Visual Bible")));
+  const [draft, setDraft] = useState<BibleContent>(() => row?.draft ?? seed ?? emptyBible(t("My Visual Bible")));
   const [id, setId] = useState<string | null>(row?.id ?? null);
   const [latest, setLatest] = useState(row?.latestVersion ?? 0);
   const [tab, setTab] = useState<Tab>("identity");

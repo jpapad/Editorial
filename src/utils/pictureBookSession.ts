@@ -69,6 +69,8 @@ export interface SessionSetup {
   bibleOverrides: BibleOverrides | null;
   /** The edition: a digital book (the default: a themed digital PDF) or a print book (bleed, saddle-stitch rules). */
   output?: "digital" | "print";
+  /** The professional edition (Visual Bible and approved storyboard before drawing) or quick creation; absent: quick (an older book). */
+  creation?: "pro" | "quick";
   /** The editorial theme a digital book is laid out in (lib/typography.ts DESIGN_PRESETS). */
   themeId?: string;
   /** A digital book's opening pages (assembleEditorialBook frontMatter). */
@@ -285,6 +287,7 @@ export function parseSession(raw: unknown): SessionState | null {
       styleOverrides: cleanOverrides(setup.styleOverrides),
       ...bibleOf(setup),
       output: setup.output === "print" ? "print" : "digital",
+      creation: setup.creation === "pro" ? "pro" : "quick",
       themeId: str(setup.themeId, "classic-storybook", 40),
       frontMatter: setup.frontMatter === "compact" || setup.frontMatter === "compact-no-title" ? setup.frontMatter : "full",
       closingArt: setup.closingArt !== false,

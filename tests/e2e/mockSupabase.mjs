@@ -270,6 +270,25 @@ export async function mockSupabase(page, { books = [], isAdmin = false, comments
     if (table === 'books' && method === 'DELETE') { db.books = db.books.filter((b) => b.id !== idEq); onWrite?.('books_delete', idEq); return json([]); }
     // Classes & families (sql/10): in-memory tables plus the kid_* functions, when a test sets db.kids = {}.
     if (db.kids && (table.startsWith('kid_') || url.pathname.startsWith('/rest/v1/rpc/kid_'))) return kidsRoute(db.kids, url, method, req, json, single, onWrite);
+    // The quality review (sql/21): when a test sets db.reviews = { rows: [], decisions: [] }. A decision moves its review's state, as the database trigger does.
+    if (table === 'image_quality_reviews' || table === 'image_review_decisions') {
+      if (!db.reviews) return json({ message: `relation "public.${table}" does not exist` }, 404);
+      if (table === 'image_quality_reviews') {
+        const sid = url.searchParams.get('session_id')?.replace('eq.', '');
+        return json(db.reviews.rows.filter((r) => !sid || r.session_id === sid));
+      }
+      if (method === 'POST') {
+        const body = JSON.parse(req.postData() || '{}');
+        const row = Array.isArray(body) ? body[0] : body;
+        const state = { approve: 'approved', reject: 'rejected', request_correction: 'correction_requested' }[row.decision] ?? 'needs_review';
+        const out = { id: db.reviews.decisions.length + 1, finding_code: null, reason: null, annotation: null, ...row, resulting_state: state, created_at: new Date().toISOString() };
+        db.reviews.decisions.push(out);
+        const r = db.reviews.rows.find((x) => x.id === row.review_id);
+        if (r) Object.assign(r, { state, updated_at: new Date().toISOString() });
+        return json(single ? out : [out], 201);
+      }
+      return json(db.reviews.decisions);
+    }
     // Working together (sql/11): when a test sets db.team = { members: [], invites: [], role, shared: [] }.
     if (table === 'book_members') {
       if (!db.team) return json({ message: 'relation "public.book_members" does not exist' }, 404);

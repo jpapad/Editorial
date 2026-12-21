@@ -4,6 +4,7 @@
 // within the model's limit, never substituted), the prompt hierarchy and its
 // determinism, the coloring rules — and legacy prompts byte-identical to
 // before 1C (no Bible: nothing changes). No network.
+import { CLEAN_ART } from "../../src/services/pictureBook";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import {
@@ -210,6 +211,7 @@ const req = (n: number, extra: Partial<BibleArtRequest> = {}): BibleArtRequest =
   ok(/image 1 — Pip \[pip\], model sheet/.test(a.prompt) && /image 3 — Moss \[moss\]/.test(a.prompt), "the reference map names each picture with its entity's id");
   const cover = composeBibleArt({ ...req(5), page: { ...req(5).page!, pageNumber: 0 } });
   ok(cover.prompt.includes("Room for the title (cover): keep the top quarter calm") && !a.prompt.includes("Room for the title") && !composeBibleArt(req(3)).prompt.includes("top quarter"), "the Bible's title-space rule is used on the cover only — never against a page's own place for the words");
+  ok(a.prompt.includes(CLEAN_ART) && cover.prompt.includes(CLEAN_ART), "Visual Bible pictures (pages and the cover) ask for no frame, watermark, mock-up, open book or instruction text");
   ok(a.manifest.promptVersion === BIBLE_PROMPT_VERSION && a.manifest.bible.version === 2 && a.manifest.bible.fingerprint === fp, "the manifest records the Bible version, its fingerprint and the prompt version");
   ok(composeBibleArt(req(5)).prompt === a.prompt && JSON.stringify(composeBibleArt(req(5)).manifest) === JSON.stringify(a.manifest), "identical input, identical prompt and manifest");
   const p3 = composeBibleArt(req(2));

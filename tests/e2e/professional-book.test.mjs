@@ -93,6 +93,9 @@ async function makeBook(edition, theme, frontMatter = "full") {
   const dialog = p.getByRole("dialog", { name: "Picture book studio" });
   await dialog.getByLabel("What's the story about?").fill("A little fox, his friend the hedgehog and a lantern for the way home");
   await dialog.getByLabel("Language of the story").selectOption("el");
+  check((await dialog.getByLabel("Creation").inputValue()) === "pro", "a new digital book is made as the professional edition by default");
+  // This test follows quick creation (its earlier defaults); the professional edition has its own test (professional-publisher).
+  await dialog.getByLabel("Creation").selectOption("quick");
   await dialog.getByRole("radio", { name: "Gouache", exact: true }).click();
   await dialog.getByLabel("Author").fill("Εργαστήρι Pagewright");
   check((await dialog.getByLabel("Edition").inputValue()) === "digital", "a new book starts as a digital book (the default)");

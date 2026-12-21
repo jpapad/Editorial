@@ -218,6 +218,8 @@ const b = await launch();
 // ---------------------------------------------------------------- legacy: no Bible, nothing new is sent
 {
   const { p, calls, dialog } = await studio(b, { bible: false });
+  // A book without an approved storyboard: quick creation (the professional edition waits for one).
+  await dialog.getByLabel("Creation").selectOption("quick");
   await dialog.getByLabel("What's the story about?").fill("A fox");
   await dialog.getByRole("button", { name: "Write the story" }).click();
   await dialog.getByRole("button", { name: "Storyboard", exact: true }).click();
