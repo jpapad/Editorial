@@ -23,6 +23,13 @@ export const GOOGLE_TEXT_MODELS = { smart: "gemini-4-carbon", fast: "gemini-3.5-
  * plan a whole book (GOOGLE_TEXT_MODEL_ALT overrides it).
  */
 export const GOOGLE_TEXT_FALLBACK_MODEL = "gemini-4-neon";
+/**
+ * The last try for a `smart` job when Carbon and Neon are busy (HTTP 429) or
+ * unavailable: Gemini 3.5 Flash — cheaper, a separate model's quota, and
+ * already this app's model for structured JSON in the `fast` jobs
+ * (GOOGLE_TEXT_MODEL_LAST overrides it).
+ */
+export const GOOGLE_TEXT_LAST_MODEL = GOOGLE_TEXT_MODELS.fast;
 export type TextTier = keyof typeof GOOGLE_TEXT_MODELS;
 
 /**

@@ -15,6 +15,7 @@
 //   POST /__mock/reset  → zero the counters, mode "ok"
 //   POST /__mock/mode   {"mode":"ok"|"fail500"|"fail429"|"slow","slowMs":…}
 //                       {"mode":"json","text":"{…}"} → text calls answer with that
+//                       {…, "busyModels":["gemini-4-carbon"]} → those models answer 429
 //                       exact (synthetic) JSON string; image calls are unchanged
 import http from "node:http";
 import zlib from "node:zlib";
@@ -61,11 +62,12 @@ function syntheticPng(w, h, seed = 0) {
 }
 const SIDES = { "1:1": [1024, 1024], "3:2": [1248, 832], "2:3": [832, 1248], "4:3": [1184, 864], "3:4": [864, 1184], "16:9": [1344, 768], "9:16": [768, 1344] };
 
-const state = { mode: "ok", slowMs: 3000, lastText: "", lastImages: 0, jsonText: "{}" };
+const state = { mode: "ok", slowMs: 3000, lastText: "", lastImages: 0, jsonText: "{}", busyModels: [] };
 let calls;
 const reset = () => {
-  calls = { token: 0, generateImage: 0, generateText: 0, failedOnPurpose: 0, unexpected: 0, unexpectedHosts: {}, byHost: {} };
+  calls = { token: 0, generateImage: 0, generateText: 0, failedOnPurpose: 0, unexpected: 0, unexpectedHosts: {}, byHost: {}, models: [] };
   state.mode = "ok";
+  state.busyModels = [];
 };
 reset();
 
@@ -91,6 +93,7 @@ const server = http.createServer(async (req, res) => {
       state.mode = b.mode || "ok";
       if (b.slowMs) state.slowMs = Number(b.slowMs);
       if (typeof b.text === "string") state.jsonText = b.text.slice(0, 20000);
+      state.busyModels = Array.isArray(b.busyModels) ? b.busyModels.map(String) : [];
       return json(res, 200, { ok: true, mode: state.mode });
     }
     return json(res, 404, {});
@@ -107,6 +110,9 @@ const server = http.createServer(async (req, res) => {
     state.lastText = (request.contents ?? []).flatMap((c) => c.parts ?? []).map((p) => p.text ?? "").join("\n").slice(0, 20000);
     state.lastImages = (request.contents ?? []).flatMap((c) => c.parts ?? []).filter((p) => p.inlineData || p.fileData).length;
     const wantsImage = JSON.stringify(request.generationConfig?.responseModalities ?? request.config?.responseModalities ?? []).includes("IMAGE");
+    const model = /\/models\/([^/:]+):generateContent/.exec(path)?.[1] ?? "";
+    calls.models.push(model);
+    if (state.busyModels.includes(model)) { calls.failedOnPurpose++; return json(res, 429, { error: { code: 429, message: "mock quota", status: "RESOURCE_EXHAUSTED" } }); }
     if (state.mode === "fail500") { calls.failedOnPurpose++; return json(res, 500, { error: { code: 500, message: "mock provider failure", status: "INTERNAL" } }); }
     if (state.mode === "fail429") { calls.failedOnPurpose++; return json(res, 429, { error: { code: 429, message: "mock quota", status: "RESOURCE_EXHAUSTED" } }); }
     if (state.mode === "slow") await new Promise((r) => setTimeout(r, state.slowMs));

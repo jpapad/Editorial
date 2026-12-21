@@ -74,7 +74,8 @@ export function aiErrorText(t: TFunction, status: number, fallback: string): str
   if (status === 429 && (/monthly ai limit|μηνιαίο όριο/i.test(fallback) || /^(HTTP 429)?$/.test(fallback.trim()))) return t("You've used all your AI credits for this month. They reset on the 1st — or get more under Plans & credits.");
   if (status === 401) return t("Sign in to use AI features.");
   if (status === 422) return t("This photo can't be turned into a coloring page for children. Try another one.");
-  return fallback;
+  // The server's own messages are in English: shown in the reader's language (an unknown text stays as it is).
+  return t(fallback);
 }
 
 /** EL | EN switch. */

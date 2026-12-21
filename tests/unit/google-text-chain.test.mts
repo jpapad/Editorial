@@ -5,7 +5,7 @@
 import { setGoogleClientForTests } from "../../src/services/googleClient";
 import { geminiJson, MAX_TEXT_REQUESTS, SMART_TOTAL_MS, textAttempts, TEXT_CUT_OFF, TEXT_DECLINED } from "../../src/services/googleText";
 import { planPictureBookWithAi, TEXT_AI_SLOW, TEXT_AI_UNAVAILABLE, textFailureMessage } from "../../src/services/textAi";
-import { GOOGLE_TEXT_FALLBACK_MODEL, GOOGLE_TEXT_MODELS } from "../../src/lib/googleCost";
+import { GOOGLE_TEXT_FALLBACK_MODEL, GOOGLE_TEXT_LAST_MODEL, GOOGLE_TEXT_MODELS } from "../../src/lib/googleCost";
 import { EL as el } from "../../src/lib/i18n-el";
 let fails = 0; const ok = (c: boolean, m: string, detail = "") => { console.log((c ? "PASS " : "FAIL ") + m + (detail && !c ? ` — ${detail}` : "")); if (!c) fails++; };
 
@@ -33,11 +33,12 @@ console.error = () => {}; console.warn = () => {};
 // ---- attempts
 const smart = textAttempts("smart", {});
 ok(smart[0].model === GOOGLE_TEXT_MODELS.smart && smart[0].model === "gemini-4-carbon" && smart[0].thinking === "MEDIUM", "smart: Gemini 4 Carbon first, MEDIUM thinking");
-ok(smart[1]?.model === GOOGLE_TEXT_FALLBACK_MODEL && smart[1].model === "gemini-4-neon" && smart.length === 2, "smart: then one try with Gemini 4 Neon");
+ok(smart[1]?.model === GOOGLE_TEXT_FALLBACK_MODEL && smart[1].model === "gemini-4-neon", "smart: then one try with Gemini 4 Neon");
+ok(smart[2]?.model === GOOGLE_TEXT_LAST_MODEL && smart[2].model === "gemini-3.5-flash" && !smart[2].thinking && smart.length === 3, "smart: last, Gemini 3.5 Flash (structured JSON, as in the fast jobs)");
 ok(smart[0].timeoutMs + smart[1].timeoutMs <= SMART_TOTAL_MS && SMART_TOTAL_MS + 30_000 < 300_000, "both tries fit the total deadline; plus an optional OpenAI try (30 s) still inside Vercel's 300 s");
 ok(smart[1].thinking === "LOW" && MAX_TEXT_REQUESTS === 3, "Neon: thinking LOW (a level Neon takes); at most 3 Google requests per job");
 ok(textAttempts("fast", {}).length === 1 && textAttempts("fast", {})[0].model === "gemini-3.5-flash", "fast jobs: one try, unchanged");
-ok(textAttempts("smart", { GOOGLE_TEXT_MODEL: "m", GOOGLE_TEXT_MODEL_ALT: "m" }).length === 1, "same model twice: no second try");
+ok(textAttempts("smart", { GOOGLE_TEXT_MODEL: "m", GOOGLE_TEXT_MODEL_ALT: "m", GOOGLE_TEXT_MODEL_LAST: "m" }).length === 1, "same model three times: no second try");
 
 const schema = { type: "object" };
 // ---- Carbon answers

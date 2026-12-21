@@ -15,8 +15,15 @@ import { COMMAND_FRAMES, COMMAND_PATTERNS, COMMAND_SHAPES, parseCommandResult, t
 /** Claude Opus 5.5 unless ANTHROPIC_MODEL says otherwise. */
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 
+/**
+ * The optional Claude try comes after Google (SMART_TOTAL_MS) and before
+ * OpenAI (REQUEST_TIMEOUT_MS): bounded, and no SDK retries, so the whole
+ * text job stays inside the 300 s a Vercel function may run.
+ */
+export const ANTHROPIC_TIMEOUT_MS = 40_000;
+
 let client: Anthropic | null = null;
-const anthropic = () => (client ??= new Anthropic()); // reads ANTHROPIC_API_KEY
+const anthropic = () => (client ??= new Anthropic({ timeout: ANTHROPIC_TIMEOUT_MS, maxRetries: 0 })); // reads ANTHROPIC_API_KEY
 
 type Effort = "low" | "medium" | "high";
 
