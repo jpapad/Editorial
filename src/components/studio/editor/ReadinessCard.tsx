@@ -55,11 +55,26 @@ export interface ReadinessCardProps {
   /** One-click repairs, by check. Checks without one get "Go to page" when they point at pages. */
   fixes: Partial<Record<ReadinessCheck, () => void>>;
   onGoToPage: (pageId: string) => void;
+  /** A digital book (no bleed, a page design): the print checks are folded away — its own check runs at export. */
+  digital?: boolean;
 }
 
 /** The editor's "is this book ready to print?" card: a 0–100 score and what's holding it back. */
-export default function ReadinessCard({ readiness, fixes, onGoToPage }: ReadinessCardProps) {
+export default function ReadinessCard({ readiness, fixes, onGoToPage, digital = false }: ReadinessCardProps) {
   const t = useT();
+  if (digital)
+    return (
+      <Card className="flex shrink-0 flex-col gap-2 p-4" style={{ contain: "layout" }}>
+        <p className="text-card-title font-bold text-ink">{t("Digital book")}</p>
+        <p className="text-helper text-ink-muted">{t("Its quality check runs when you export the digital PDF. The print checks below only matter if you print it — their fixes would add pages and margins meant for paper.")}</p>
+        <details>
+          <summary className="cursor-pointer text-helper font-semibold text-ink-secondary">{t("Print checks (only for printing)")}</summary>
+          <div className="mt-2">
+            <ReadinessCard readiness={readiness} fixes={fixes} onGoToPage={onGoToPage} />
+          </div>
+        </details>
+      </Card>
+    );
   const open = readiness.items.filter((i) => !i.ok);
   const action = "shrink-0 rounded-pill px-2.5 py-1 text-helper font-semibold text-accent outline-none hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-accent";
   return (

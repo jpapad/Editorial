@@ -67,6 +67,14 @@ export interface SessionSetup {
   bible: BibleSnapshot | null;
   /** This book's own changes to its Bible (never written back to the Bible). */
   bibleOverrides: BibleOverrides | null;
+  /** The edition: a digital book (the default: a themed digital PDF) or a print book (bleed, saddle-stitch rules). */
+  output?: "digital" | "print";
+  /** The editorial theme a digital book is laid out in (lib/typography.ts DESIGN_PRESETS). */
+  themeId?: string;
+  /** A digital book's opening pages (assembleEditorialBook frontMatter). */
+  frontMatter?: "full" | "compact" | "compact-no-title";
+  /** A digital book's closing page shows the cover picture small. */
+  closingArt?: boolean;
 }
 
 export type SessionStep = "story" | "cast" | "drafts";
@@ -273,6 +281,10 @@ export function parseSession(raw: unknown): SessionState | null {
       styleSnapshot: cleanSnapshot(setup.styleSnapshot),
       styleOverrides: cleanOverrides(setup.styleOverrides),
       ...bibleOf(setup),
+      output: setup.output === "print" ? "print" : "digital",
+      themeId: str(setup.themeId, "classic-storybook", 40),
+      frontMatter: setup.frontMatter === "compact" || setup.frontMatter === "compact-no-title" ? setup.frontMatter : "full",
+      closingArt: setup.closingArt !== false,
     },
     plan,
     sheets,

@@ -101,7 +101,14 @@ import { computeStampDimensions, coverGuides, cropImage, logExport, renumber, sl
 import { useBookComments } from "@/components/studio/editor/useBookComments";
 import { useBookAutosave } from "@/components/studio/editor/useBookAutosave";
 import DesignPanel from "@/components/studio/editor/DesignPanel";
-import type { BookDesign } from "@/lib/typography";
+import { makeDesign, type BookDesign } from "@/lib/typography";
+import { bookQc, type QcReport } from "@/lib/bookQc";
+import { isArt } from "@/lib/autoLayout";
+import type { ArtFacts } from "@/lib/artFacts";
+import { artFactsOf, glowSources } from "@/lib/pictureBookArt";
+import { browserMeasure, fontsReady, naturalSize } from "@/components/studio/editor/editorialPreview";
+import { digitalEdition } from "@/utils/digitalEdition";
+import { tokenId } from "@/utils/privateAssets";
 import { useUndoHistory } from "@/components/studio/editor/useUndoHistory";
 import { clampObjectsToMargin, pagesNeededForMultipleOf4, runEditorPreflightCheck, thickenThinStrokes, type EditorPreflightIssue } from "@/utils/editorPreflight";
 import { alignDeltas, distributeDeltas, flippedHorizontally, flippedVertically, objectBounds, unionBounds, type AlignEdge } from "@/utils/objectGeometry";
@@ -199,6 +206,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
   const [bleed, setBleed] = useState(initialBook?.bleed ?? false);
   const [paper, setPaper] = useState<PaperType>(initialBook?.paper ?? "white");
   const [convertingBleed, setConvertingBleed] = useState(false);
+  const [makingDigital, setMakingDigital] = useState(false);
   const space: PageSpace = interiorSpace(trimSizeId, bleed);
   const [pages, setPages] = useState<BookPage[]>(initialBook && initialBook.pages.length > 0 ? initialBook.pages : [createPageFromTemplate(1, space)]);
   const [coverDesign, setCoverDesign] = useState<CoverDesign | null>(initialBook?.cover ?? null);
@@ -695,6 +703,53 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
     progress(t("Packing the ZIP…"));
     downloadBytes(buildZip(entries), `${stem}-printables.zip`);
     logExport("export_pdf");
+  }
+
+  /** Natural sizes and layout facts of the pictures on some pages (private pictures can't be read here and are left out). */
+  async function measurePictures(list: BookPage[]): Promise<{ sizes: Record<string, { width: number; height: number } | undefined>; facts: Record<string, ArtFacts | undefined> }> {
+    const srcs = [...new Set(list.flatMap((p) => p.objects.filter(isArt).map((o) => o.src)))].filter((src) => !tokenId(src));
+    const sizes: Record<string, { width: number; height: number } | undefined> = {};
+    const facts: Record<string, ArtFacts | undefined> = {};
+    await Promise.all(
+      srcs.map(async (src) => {
+        sizes[src] = (await naturalSize(src)) ?? undefined;
+        facts[src] = (await artFactsOf(src)) ?? undefined;
+      })
+    );
+    return { sizes, facts };
+  }
+
+  /** The book's quality control before a digital export (lib/bookQc.ts): objective, heuristic and manual. */
+  async function runBookQc(skipBlankBacks: boolean): Promise<QcReport> {
+    const chosen = skipBlankBacks ? pages.filter((p) => !p.isBlankBack) : pages;
+    await fontsReady();
+    const { sizes, facts } = await measurePictures(chosen);
+    return bookQc({ pages: chosen, space, age: ageGroup, measure: browserMeasure, sizes, factsOf: (src) => facts[src], output: "digital" });
+  }
+
+  /** A digital edition of this (print) book: a NEW book beside it, laid out again in a theme — this book is not changed. */
+  async function handleMakeDigital() {
+    if (makingDigital) return;
+    setMakingDigital(true);
+    try {
+      captureActiveThumbnail();
+      const design = bookDesign ?? makeDesign("classic-storybook", ageGroup);
+      const coverPage = coverDesign ? fittedCover.page : null;
+      await fontsReady();
+      const { sizes, facts } = await measurePictures([...pages, ...(coverPage ? [coverPage] : [])]);
+      const edition = await digitalEdition(
+        { pages, coverPage, title, design, age: ageGroup, space: interiorSpace(trimSizeId, false), measure: browserMeasure, newId: (k) => makeId(k), translate: (x) => t(x), sizes, factsOf: (src) => facts[src], glow: glowSources() },
+        convertPages
+      );
+      const book = await createBook(`${title} — ${t("digital edition")}`, edition.pages, trimSizeId);
+      await saveBook({ ...book, bleed: false, paper, cover: coverDesign, design });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/studio/editor?book=${book.id}`);
+    } catch (err) {
+      console.error("Digital edition failed", err);
+      window.alert(t("The digital edition couldn't be made. This book is unchanged."));
+      setMakingDigital(false);
+    }
   }
 
   /** Saves the translated pages as a new book beside this one, and opens it. */
@@ -1832,6 +1887,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
                 readiness={bookReadiness(pages, pageLooks)}
                 fixes={{ "page-count": fixPageCount, "thin-strokes": fixThinStrokes, margin: fixMargins, "edge-bleed": () => void handleToggleBleed(true) }}
                 onGoToPage={(id) => pages.some((p) => p.id === id) && handleSelectPage(id)}
+                digital={!bleed && Boolean(bookDesign)}
               />
             ) : undefined
           }
@@ -1878,7 +1934,7 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
                     updateActivePage({ traceImage });
                   }}
                 />
-                <BookPrintCard trimLabel={trimShortLabel(trimSizeId)} bleed={bleed} onToggleBleed={(on) => void handleToggleBleed(on)} converting={convertingBleed} onOpenListing={() => setShowListing(true)} onShareTemplate={() => setShowPublishTemplate(true)} onOpenMockups={() => void handleOpenMockups()} onOpenVersions={() => setShowVersions(true)} onOpenPrintAtHome={() => setShowPrintAtHome(true)} onOpenPack={() => setShowPack(true)} onOpenProfit={() => setShowProfit(true)} onOpenPersonalize={() => setShowPersonalize(true)} onOpenTranslate={() => setShowTranslate(true)} onOpenVideo={() => setShowVideo(true)} />
+                <BookPrintCard trimLabel={trimShortLabel(trimSizeId)} bleed={bleed} onToggleBleed={(on) => void handleToggleBleed(on)} converting={convertingBleed} onOpenListing={() => setShowListing(true)} onShareTemplate={() => setShowPublishTemplate(true)} onOpenMockups={() => void handleOpenMockups()} onOpenVersions={() => setShowVersions(true)} onOpenPrintAtHome={() => setShowPrintAtHome(true)} onOpenPack={() => setShowPack(true)} onMakeDigital={() => void handleMakeDigital()} makingDigital={makingDigital} onOpenProfit={() => setShowProfit(true)} onOpenPersonalize={() => setShowPersonalize(true)} onOpenTranslate={() => setShowTranslate(true)} onOpenVideo={() => setShowVideo(true)} />
               </>
             ) : null
           }
@@ -1895,6 +1951,12 @@ function EditorShellLoaded({ darkSurround = false, bookId, initialBook, initialR
           thumbnails={pages.map((p) => p.thumbnailDataUrl)}
           onPreview={() => void handlePreview()}
           onExport={runDigitalExport}
+          runQc={runBookQc}
+          onGoToPage={(id) => {
+            setShowDigitalExport(false);
+            if (mode === "cover" || mode === "assemble") setMode("draw");
+            setActivePageId(id);
+          }}
           onClose={() => setShowDigitalExport(false)}
         />
       )}

@@ -93,20 +93,23 @@ export function placeArt(art: Art, area: Rect, fit: ArtFit, id: string, focus = 
   const bw = rectWidth(area);
   const bh = rectHeight(area);
   const base = { kind: "stamp" as const, id, src: art.src, rotation: 0, scaleX: 1, scaleY: 1, filter: "none" as const, slot: "art", ...(art.label ? { label: art.label } : {}) };
-  if (fit === "contain" || art.width <= 0 || art.height <= 0) {
-    const k = Math.min(bw / art.width, bh / art.height);
-    const w = art.width * k;
-    const h = art.height * k;
+  // The usable part of the picture (art.crop, e.g. without letterbox bars) stands for the whole picture here.
+  const u = art.crop && art.crop.width > 0 && art.crop.height > 0 ? art.crop : { x: 0, y: 0, width: art.width, height: art.height };
+  const uCrop = art.crop && art.crop.width > 0 && art.crop.height > 0 ? { crop: { x: round(u.x), y: round(u.y), width: round(u.width), height: round(u.height) } } : {};
+  if (fit === "contain" || u.width <= 0 || u.height <= 0) {
+    const k = Math.min(bw / u.width, bh / u.height);
+    const w = u.width * k;
+    const h = u.height * k;
     const rect = { left: area.left + (bw - w) / 2, top: area.top + (bh - h) / 2, right: area.left + (bw + w) / 2, bottom: area.top + (bh + h) / 2 };
-    return { stamp: { ...base, ...box(rect) }, croppedShare: 0, rect };
+    return { stamp: { ...base, ...box(rect), ...uCrop }, croppedShare: 0, rect };
   }
-  const k = Math.max(bw / art.width, bh / art.height);
-  const cw = Math.min(art.width, bw / k);
-  const ch = Math.min(art.height, bh / k);
-  const cx = Math.min(Math.max(0, focus.x * art.width - cw / 2), art.width - cw);
-  const cy = Math.min(Math.max(0, focus.y * art.height - ch / 2), art.height - ch);
+  const k = Math.max(bw / u.width, bh / u.height);
+  const cw = Math.min(u.width, bw / k);
+  const ch = Math.min(u.height, bh / k);
+  const cx = u.x + Math.min(Math.max(0, focus.x * u.width - cw / 2), u.width - cw);
+  const cy = u.y + Math.min(Math.max(0, focus.y * u.height - ch / 2), u.height - ch);
   const crop: CropRect = { x: round(cx), y: round(cy), width: round(cw), height: round(ch) };
-  const croppedShare = 1 - (crop.width * crop.height) / (art.width * art.height);
+  const croppedShare = 1 - (crop.width * crop.height) / (u.width * u.height);
   return { stamp: { ...base, ...box(area), crop, pastMargin: true }, croppedShare: Math.max(0, croppedShare), rect: area };
 }
 
@@ -229,7 +232,7 @@ function mount(input: LayoutInput, rect: Rect, pad: number): PageObject[] {
   if (f.kind === "line" || f.kind === "rounded") return [shape(input, "frame", inset(rect, -pad), "transparent", f.color, f.width)];
   return [];
 }
-const mountPad = (input: LayoutInput) => (layoutOf(input.design).plate ? 12 : input.design.frame.kind === "mat" ? 14 : input.design.frame.kind === "none" ? 0 : 10);
+const mountPad = (input: LayoutInput) => (layoutOf(input.design).plate ? 9 : input.design.frame.kind === "mat" ? 14 : input.design.frame.kind === "none" ? 0 : 10);
 
 /** The theme's small decoration, centred on (cx, y): a short accent rule or three dots. Decoration only — never over a picture. */
 /** Where an ornament sits across a text box: under the words' own alignment (a left-set theme gets left-set marks). */
@@ -319,6 +322,9 @@ function stacked(family: LayoutFamily, input: LayoutInput, artFirst: boolean, ar
   const fit = (input.params?.artFit as ArtFit) ?? "contain";
   const text = textOf(input.content);
   const H = rectHeight(z.safe);
+  // The picture's share of the page height: the theme's, or a larger one asked for (illustration first) — the words keep their size.
+  const asked = Number(input.params?.artShare);
+  artShare = Number.isFinite(asked) && asked > 0 ? Math.min(0.85, Math.max(0.5, asked)) : artShare;
   const textNeed = text ? Math.min(H * (1 - artShare) - GAP, neededHeight(input, "body", text, rectWidth(z.text), input.content.emphasis)) : 0;
   const artArea: Rect = artFirst ? { ...z.safe, bottom: z.safe.bottom - Math.max(textNeed, H * (1 - artShare) - GAP) - GAP } : { ...z.safe, top: z.safe.top + Math.max(textNeed, H * (1 - artShare) - GAP) + GAP };
   let artRect: Rect | null = null;
@@ -487,9 +493,12 @@ const vignette: LayoutFamily = {
     const artArea: Rect = { left: z.safe.left + W * 0.22, right: z.safe.right - W * 0.22, top: z.safe.top + H * 0.08, bottom: z.safe.top + H * 0.56 };
     let bottom = artArea.bottom;
     if (input.content.art) {
-      const p = placeArt(input.content.art, artArea, "contain", (input.newId ?? defaultId)("stamp"));
+      // A dark theme's plate round the small picture too: its light ground gets the same quiet border as every other picture.
+      const platePad = layoutOf(input.design).plate ? mountPad(input) : 0;
+      const p = placeArt(input.content.art, inset(artArea, platePad), "contain", (input.newId ?? defaultId)("stamp"));
+      if (platePad) objects.push(...mount(input, p.rect, platePad));
       objects.push(p.stamp);
-      bottom = p.rect.bottom;
+      bottom = p.rect.bottom + platePad;
     } else notes.push(missingArtNote());
     const text = textOf(input.content);
     if (text) {
@@ -681,16 +690,21 @@ const coverFramed: LayoutFamily = {
     const H = rectHeight(z.text);
     const paper = input.design.colors.paper;
     const hasAuthor = Boolean(input.content.author?.trim());
-    objects.push(...coverText(input, { ...z.text, bottom: z.text.top + H * 0.27 }, paper, notes));
+    // The title's share of the height (0.18–0.3): a short title leaves the picture more room.
+    const ts = Number(input.params?.titleShare);
+    const titleShare = Number.isFinite(ts) && ts > 0 ? Math.min(0.3, Math.max(0.18, ts)) : 0.27;
+    objects.push(...coverText(input, { ...z.text, bottom: z.text.top + H * titleShare }, paper, notes));
     // The picture takes the rest of the cover, on the theme's mount.
     const pad = mountPad(input);
-    const artArea: Rect = { ...z.safe, top: z.text.top + H * 0.3, bottom: (hasAuthor ? z.text.bottom - H * 0.1 : z.safe.bottom) - pad };
+    // A smaller title band (asked for) also tightens the author's line: the picture takes the room.
+    const authorShare = titleShare < 0.27 ? 0.075 : 0.1;
+    const artArea: Rect = { ...z.safe, top: z.text.top + H * (titleShare + 0.03), bottom: (hasAuthor ? z.text.bottom - H * authorShare : z.safe.bottom) - pad };
     if (input.content.art) {
       const p = placeArt(input.content.art, inset(artArea, pad), "contain", (input.newId ?? defaultId)("stamp"));
       objects.push(...mount(input, p.rect, pad));
       objects.push(p.stamp);
     } else notes.push(missingArtNote());
-    objects.push(...authorLine(input, { ...z.text, top: z.text.bottom - H * 0.08 }, paper));
+    objects.push(...authorLine(input, { ...z.text, top: z.text.bottom - H * (titleShare < 0.27 ? 0.065 : 0.08) }, paper));
     return { pages: [{ objects, isCover: true, inColor: true, background: { color: paper }, editorial: editorial(coverFramed, input, objects) }], notes };
   },
 };
@@ -782,6 +796,25 @@ const copyrightPage = matter("matter.copyright", "Copyright and publication deta
   return [textSlot(input, "text", "caption", text, { ...z.text, top: z.text.bottom - H_(z) * 0.4 }, { verticalAlign: "bottom", align: "left" }).object];
 });
 
+const dedicationCopyrightPage = matter("matter.dedication-copyright", "Dedication and copyright", "For a short digital book: the dedication in the middle of the page and your own copyright text small at its foot. Nothing is filled in for you.", (input, z, notes) => {
+  const out: PageObject[] = [];
+  const H = H_(z);
+  const ded = (input.content.text ?? "").trim();
+  if (ded) {
+    const area: Rect = { ...inset(z.text, rectWidth(z.text) * 0.1), top: z.text.top + H * 0.2, bottom: z.text.top + H * 0.5 };
+    const t = textSlot(input, "text", "subtitle", ded, area, { verticalAlign: "middle", italic: true, scale: 1.2 });
+    const mid = (area.top + area.bottom) / 2;
+    const half = Math.min(t.used, rectHeight(area)) / 2;
+    const mx = markX(input, "subtitle", area, 36);
+    out.push(...ornament(input, mx, mid - half - 22, "above", 36), t.object, ...ornament(input, mx, mid + half + 22, "below", 36));
+  }
+  // The copyright lines are the person's own (content.subtitle here): never written for them.
+  const rights = (input.content.subtitle ?? "").trim();
+  if (rights) out.push(textSlot(input, "copyright", "caption", rights, { ...z.text, top: z.text.bottom - H * 0.3 }, { verticalAlign: "bottom", align: "left" }).object);
+  if (!ded && !rights) notes.push({ code: "matter.empty", level: "warning", message: "Neither a dedication nor copyright text is written — the page is empty. Nothing is filled in for you." });
+  return out;
+});
+
 const closingPage = matter("matter.closing", "Closing page", "The closing words (\"The End\" or your own), with an optional small picture.", (input, z, notes) => {
   const heading = placeholder(input.content.heading, "Closing words", notes, "matter.empty", input);
   const H = H_(z);
@@ -796,7 +829,10 @@ const closingPage = matter("matter.closing", "Closing page", "The closing words 
   }
   // With a picture: a generous vignette, the closing words under it.
   const pad = mountPad(input);
-  const p = placeArt(input.content.art, { ...inset(z.safe, rectWidth(z.safe) * 0.13), top: z.safe.top + H * 0.08, bottom: z.safe.top + H * 0.68 }, "contain", (input.newId ?? defaultId)("stamp"));
+  // artSize "small": a vignette above the closing words (a picture already in the book, shown again small).
+  const small = input.params?.artSize === "small";
+  const artBox: Rect = small ? { ...inset(z.safe, rectWidth(z.safe) * 0.29), top: z.safe.top + H * 0.16, bottom: z.safe.top + H * 0.54 } : { ...inset(z.safe, rectWidth(z.safe) * 0.13), top: z.safe.top + H * 0.08, bottom: z.safe.top + H * 0.68 };
+  const p = placeArt(input.content.art, inset(artBox, small ? pad : 0), "contain", (input.newId ?? defaultId)("stamp"));
   const area: Rect = { ...z.text, top: p.rect.bottom + pad + 22, bottom: Math.min(z.text.bottom, p.rect.bottom + pad + 22 + H * 0.2) };
   const t = textSlot(input, "heading", "title", heading, area, { verticalAlign: "top" });
   return [...mount(input, p.rect, pad), p.stamp, t.object, ...ornament(input, markX(input, "title", area, 44), area.top + Math.min(t.used, rectHeight(area)) + 18, "below", 44)];
@@ -868,6 +904,7 @@ export const LAYOUT_FAMILIES: LayoutFamily[] = [
   titlePage,
   dedicationPage,
   copyrightPage,
+  dedicationCopyrightPage,
   closingPage,
   aboutPage,
   seriesPage,

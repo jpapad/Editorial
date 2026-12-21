@@ -107,11 +107,13 @@ await p.route(`${BASE}/api/check-page`, (route) => route.fulfill({ json: { probl
 await p.getByRole("button", { name: /Picture book studio/ }).click();
 const dialog = p.getByRole("dialog", { name: "Picture book studio" });
 await dialog.getByLabel("What's the story about?").fill("A girl and her cat fly to the moon");
-await dialog.getByLabel("Pages").selectOption("12");
+await dialog.getByLabel(/^Pages/).selectOption("12");
 await dialog.getByLabel("Language of the story").selectOption("el");
 await dialog.getByRole("radio", { name: "Gouache", exact: true }).click();
 await dialog.getByRole("radio", { name: "Night" }).click();
 await dialog.getByLabel("Author").fill("Μαρία Π.");
+// This test covers the print book (bleed, the print layout); the digital default is covered by professional-book.test.mjs.
+await dialog.getByLabel("Edition").selectOption("print");
 await dialog.getByLabel("Bilingual: also in").selectOption("en");
 await dialog.getByRole("switch").click();
 await dialog.getByLabel("Child's name").fill("Λένα");

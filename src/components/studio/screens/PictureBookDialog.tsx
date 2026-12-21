@@ -12,7 +12,7 @@ import { checkPicture, editPicture } from "@/lib/lineArt";
 import { avoidFor, PAGE_PROBLEMS, type PageProblem } from "@/lib/pageProblems";
 import { addMedia } from "@/lib/mediaStore";
 import { uploadBookImage } from "@/lib/imageUploader";
-import { calmAreaOf, drawPage, drawSheet, finishPage, glowSources, measureText, paperColorOf, planPictureBook, rewritePage, toJpegDataUrl, type PageArtInput } from "@/lib/pictureBookArt";
+import { artFactsOf, calmAreaOf, drawPage, drawSheet, finishPage, glowSources, measureText, paperColorOf, planPictureBook, rewritePage, toJpegDataUrl, type PageArtInput } from "@/lib/pictureBookArt";
 import { closeSession, createSession, freshLink, listOpenSessions, saveSession, type SessionSummary } from "@/lib/pictureBookSessions";
 import { attemptName, checkBook, COVER, jobKey, type JobState, type PicArt, type SessionState } from "@/utils/pictureBookSession";
 import { parseImageMeta, qualityLabel } from "@/lib/imageAsset";
@@ -27,6 +27,11 @@ import { AGE_OPTIONS, FAIRY_TALES, taleRequest, type FairyTale, type StoryAge } 
 import { artRatio, assemblePictureBook } from "@/utils/pictureBookAssemble";
 import { BASE_SIZE } from "@/utils/pictureBookLayout";
 import { createBook, saveBook } from "@/utils/storage";
+import { assembleEditorialBook, designWithChoices } from "@/utils/editorialBookAssemble";
+import { DESIGN_PRESETS, type AgeGroup } from "@/lib/typography";
+import { interiorSpace } from "@/utils/pageGeometry";
+import { browserMeasure } from "@/components/studio/editor/editorialPreview";
+import { makeId } from "@/components/editor/pageTemplates";
 import { narrateBook, qrCode } from "@/lib/narration";
 import { listSeries, saveSeries, type BookSeries } from "@/lib/bookSeries";
 import { listBibles, loadBibleVersion, type VisualBibleRow } from "@/lib/visualBibles";
@@ -50,6 +55,11 @@ const TRIMS = [
   { id: "8.25x6", label: "Landscape 8.25 × 6 in" },
   { id: "8.5x11", label: "Portrait 8.5 × 11 in" },
 ] as const;
+
+/** The editorial themes a picture book can be laid out in (the coloring theme is for coloring books). */
+const BOOK_THEMES = DESIGN_PRESETS.filter((p) => p.id !== "coloring-plain");
+const DEFAULT_EMPHASIS = "#c2410c";
+const DEFAULT_TITLE_FONT = TITLE_FONTS.find((f) => f.use === "title")?.value ?? STORY_FONTS[0].value;
 
 const REWRITE_LABEL: Record<RewriteAction, string> = { simpler: "Simpler", funnier: "Funnier", rhyme: "In rhyme", shorter: "Shorter", longer: "A little longer", refrain: "Add the refrain", fix: "Fix spelling" };
 
@@ -97,8 +107,13 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const [styleSnap, setStyleSnap] = useState<StyleSnapshot | null>(null);
   const [trimId, setTrimId] = useState<string>(TRIMS[0].id);
   const [storyFont, setStoryFont] = useState(STORY_FONTS[0].value);
-  const [titleFont, setTitleFont] = useState(TITLE_FONTS.find((f) => f.use === "title")?.value ?? STORY_FONTS[0].value);
-  const [emphasisColor, setEmphasisColor] = useState("#c2410c");
+  const [titleFont, setTitleFont] = useState(DEFAULT_TITLE_FONT);
+  const [emphasisColor, setEmphasisColor] = useState(DEFAULT_EMPHASIS);
+  // The edition: a digital book (themed, real text, the default) or a print book (bleed, the print rules).
+  const [output, setOutput] = useState<"digital" | "print">("digital");
+  const [themeId, setThemeId] = useState(BOOK_THEMES[0].id);
+  const [frontMatter, setFrontMatter] = useState<"full" | "compact" | "compact-no-title">("full");
+  const [closingArt, setClosingArt] = useState(true);
   const [author, setAuthor] = useState("");
   // A bilingual book: the story words also in this language, smaller, under them.
   const [lang2, setLang2] = useState<TranslateCode | "">("");
@@ -239,7 +254,7 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
   const snapshot = (): SessionState => ({
     v: 1,
     step: sessionStep,
-    setup: { source, idea, taleId: tale?.id ?? null, storyLang, age, pageCount, styleId, paletteId, trimId, storyFont, titleFont, emphasisColor, author, lang2, heroOn, heroName, heroLook, seriesId: series?.id ?? null, narrate, styleSnapshot: styleSnap, styleOverrides, bible: bibleSnap, bibleOverrides },
+    setup: { source, idea, taleId: tale?.id ?? null, storyLang, age, pageCount, styleId, paletteId, trimId, storyFont, titleFont, emphasisColor, author, lang2, heroOn, heroName, heroLook, seriesId: series?.id ?? null, narrate, output, themeId, frontMatter, closingArt, styleSnapshot: styleSnap, styleOverrides, bible: bibleSnap, bibleOverrides },
     plan,
     sheets,
     drafts,
@@ -293,6 +308,10 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
     if (su.storyFont) setStoryFont(su.storyFont);
     if (su.titleFont) setTitleFont(su.titleFont);
     setEmphasisColor(su.emphasisColor);
+    setOutput(su.output === "print" ? "print" : "digital");
+    if (su.themeId && BOOK_THEMES.some((x) => x.id === su.themeId)) setThemeId(su.themeId);
+    setFrontMatter(su.frontMatter ?? "full");
+    setClosingArt(su.closingArt !== false);
     setAuthor(su.author);
     setLang2(su.lang2 as TranslateCode | "");
     setHeroOn(su.heroOn);
@@ -623,7 +642,7 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
         return { ...art, src: (await uploadBookImage(src).catch(() => null)) ?? src };
       };
       const translated = lang2 && lang2 !== storyLang ? await translateAll(pages.map(({ page }) => takeStars(page.text).text), lang2) : null;
-      const laid = [];
+      const laid: Parameters<typeof assemblePictureBook>[0]["pages"] = [];
       for (const [i, { page, art }] of pages.entries()) laid.push({ text: page.text, layout: page.layout, art: await stored(art), area: await calmAreaOf(art.src, page.textPlace), second: translated?.[i], bubble: page.bubble?.text });
       const coverStored = await stored(coverArt);
       const words = BOOK_WORDS[storyLang];
@@ -637,15 +656,48 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
         cover: { art: coverStored, area: await calmAreaOf(coverArt.src, "top"), backArt: laid[laid.length - 1]?.art, paper: await paperColorOf(coverArt.src), blurb: plan.blurb },
         typo: { font: storyFont, titleFont, ink: "#2b2118", emphasisColor, baseSize: BASE_SIZE[plan.ageGroup], lang: storyLang, measure: measureText, glow: glowSources() },
       };
-      const { pages: bookPages, cover } = assemblePictureBook(input);
+      // Print: the print layout (bleed, saddle-stitch rules), as before. It also gives every book its wrap-around cover.
+      const printed = assemblePictureBook(input);
+      const { cover } = printed;
+      // Digital (the default): the whole book in its editorial theme, each page's layout chosen automatically.
+      const digital = output === "digital";
+      const design = digital ? designWithChoices(themeId, plan.ageGroup as AgeGroup, { storyFont, titleFont, emphasisColor }, { storyFont: STORY_FONTS[0].value, titleFont: DEFAULT_TITLE_FONT, emphasisColor: DEFAULT_EMPHASIS }) : null;
+      const editorial = async (listen?: { qr: string; heading: string; hint: string }) => {
+        const facts = async (src: string) => (await artFactsOf(src)) ?? undefined;
+        return assembleEditorialBook({
+          space: interiorSpace(trimId, false),
+          design: design!,
+          age: plan.ageGroup as AgeGroup,
+          measure: browserMeasure,
+          newId: (k) => makeId(k),
+          translate: (x) => t(x),
+          lang: storyLang,
+          title: plan.title,
+          author: by,
+          dedication: plan.dedication,
+          // Only what the person gave: the year and their own name — no legal wording or credits written for them.
+          copyright: by ? `© ${new Date().getFullYear()} ${by}` : "",
+          theEnd: words.end,
+          frontMatter,
+          ...(closingArt ? { closingArt: coverStored } : {}),
+          heroName: input.heroName,
+          cover: { art: coverStored, facts: await facts(coverStored.src) },
+          pages: await Promise.all(pages.map(async ({ page }, i) => ({ text: page.text, layout: page.layout, textPlace: page.textPlace, art: laid[i].art, facts: await facts(laid[i].art.src), bubble: page.bubble?.text, second: translated?.[i] }))),
+          glow: input.typo.glow,
+          ...(listen ? { listen } : {}),
+        }).pages;
+      };
+      const bookPages = digital ? await editorial() : printed.pages;
       const book = await createBook(plan.title, bookPages, trimId);
-      await saveBook({ ...book, bleed: true, paper: "white", cover });
+      const edition = digital ? { bleed: false, design } : { bleed: true };
+      await saveBook({ ...book, ...edition, paper: "white", cover });
       if (narrate) {
         try {
           setNarrating({ done: 0, total: 1 });
           const link = await narrateBook({ bookId: book.id, title: plan.title, lang: storyLang, pages: bookPages }, t, (done, total) => setNarrating({ done, total }));
-          const listened = assemblePictureBook({ ...input, listen: { qr: await qrCode(link), heading: words.listen, hint: `${words.scan}\n${link.replace(/^https?:\/\//, "")}` } });
-          await saveBook({ ...book, pages: listened.pages, bleed: true, paper: "white", cover: listened.cover });
+          const listen = { qr: await qrCode(link), heading: words.listen, hint: `${words.scan}\n${link.replace(/^https?:\/\//, "")}` };
+          const listened = assemblePictureBook({ ...input, listen });
+          await saveBook({ ...book, ...edition, pages: digital ? await editorial(listen) : listened.pages, paper: "white", cover: listened.cover });
         } catch (err) {
           setNarrating(null);
           if (sessionId && !sessionId.startsWith("local-")) await closeSession(sessionId, "done");
@@ -919,6 +971,40 @@ export default function PictureBookDialog({ onClose, onCreated }: { onClose: () 
                   ))}
                 </select>
               </Field>
+              <Field label={t("Edition")}>
+                <select value={output} onChange={(e) => setOutput(e.target.value === "print" ? "print" : "digital")} className={select}>
+                  <option value="digital">{t("Digital book (PDF with real text) — recommended")}</option>
+                  <option value="print">{t("Print book (bleed, for a printer)")}</option>
+                </select>
+              </Field>
+              {output === "digital" && (
+                <Field label={t("Page design")}>
+                  <select value={themeId} onChange={(e) => setThemeId(e.target.value)} className={select}>
+                    {BOOK_THEMES.map((th) => (
+                      <option key={th.id} value={th.id}>
+                        {t(th.label)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {output === "digital" && (
+                <Field label={t("Opening pages")}>
+                  <select value={frontMatter} onChange={(e) => setFrontMatter(e.target.value === "compact" ? "compact" : e.target.value === "compact-no-title" ? "compact-no-title" : "full")} className={select}>
+                    <option value="full">{t("Title, copyright and dedication pages")}</option>
+                    <option value="compact">{t("Compact: title page, then dedication and copyright on one page")}</option>
+                    <option value="compact-no-title">{t("Most compact: no separate title page (the cover has the title)")}</option>
+                  </select>
+                </Field>
+              )}
+              {output === "digital" && (
+                <Field label={t("Closing page")}>
+                  <select value={closingArt ? "art" : "plain"} onChange={(e) => setClosingArt(e.target.value === "art")} className={select}>
+                    <option value="art">{t("The end, with the cover picture small")}</option>
+                    <option value="plain">{t("The end, with the theme's ornament only")}</option>
+                  </select>
+                </Field>
+              )}
             </div>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 text-card-title font-semibold text-ink">{t("Illustration style")}</legend>

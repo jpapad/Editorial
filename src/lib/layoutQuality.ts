@@ -33,11 +33,16 @@ const f = (code: string, result: Finding["result"], severity: Finding["severity"
 const isEditorialText = (t: TextData) => t.textStyle !== undefined || t.paragraphSpacing !== undefined || t.letterSpacing !== undefined || t.padding !== undefined || t.verticalAlign !== undefined || t.fontWeight !== undefined;
 
 /** Resolution bars (ppi at the placed size): digital PDF pages are read on screens and printed at home. */
+/** The least distance of words from the edge of a digital PDF page (0.25 in: home printers' own margin). */
+export const DIGITAL_TEXT_MARGIN_PT = 18;
+
 export const PPI = { digital: { fail: 100, warn: 150 }, print: { fail: 150, warn: 300 } } as const;
 
 export function checkLayout(input: LayoutCheckInput): Finding[] {
   const { page, space } = input;
   const z = pageZones(space, input.side ? { side: input.side } : {});
+  // A digital PDF page is never trimmed: words only need a reading margin (and room for a home printer's own margin).
+  const readable = pageZones(space, { safeMarginPt: DIGITAL_TEXT_MARGIN_PT, ...(input.side ? { side: input.side } : {}) }).safe;
   const out: Finding[] = [];
   const visible = page.objects.filter((o) => !o.hidden);
   const coloring = Boolean(page.editorial?.layout.startsWith("coloring."));
@@ -60,7 +65,7 @@ export function checkLayout(input: LayoutCheckInput): Finding[] {
     }
     // Clipped by the page edge (automatic), or outside the safe area (automatic warning).
     if (!rectInside(rect, z.trim)) out.push(f(`layout.text_clipped.${t.id}`, "failed", "critical", "automatic", "Words run past the edge of the page — they will be cut off.", { object: t.id, box: rect, trim: z.trim }, true));
-    else if (t.role !== "pageNumber" && !rectInside(rect, z.safe)) out.push(f(`layout.text_unsafe.${t.id}`, "warning", "major", "automatic", "Words sit outside the safe area, too close to the edge.", { object: t.id, box: rect, safe: z.safe }));
+    else if (t.role !== "pageNumber" && !rectInside(rect, (input.output ?? "digital") === "print" ? z.safe : readable)) out.push(f(`layout.text_unsafe.${t.id}`, "warning", "major", "automatic", (input.output ?? "digital") === "print" ? "Words sit outside the safe area, too close to the edge." : "Words sit closer than 0.25 in to the page edge — hard to read, and cut off by home printers.", { object: t.id, box: rect, safe: (input.output ?? "digital") === "print" ? z.safe : readable }));
     if (z.gutter && rectsOverlap(rect, z.gutter)) out.push(f(`layout.text_gutter.${t.id}`, "warning", "major", "automatic", "Words reach into the fold of the spread.", { object: t.id }));
     // Readable size for the age.
     const role = t.textStyle ?? (t.role === "pageNumber" ? "pageNumber" : "body");

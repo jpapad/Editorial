@@ -25,6 +25,8 @@ export function BookPrintCard({
   onOpenVersions,
   onOpenPrintAtHome,
   onOpenPack,
+  onMakeDigital,
+  makingDigital = false,
   onOpenProfit,
   onOpenPersonalize,
   onOpenTranslate,
@@ -40,6 +42,9 @@ export function BookPrintCard({
   onOpenVersions: () => void;
   onOpenPrintAtHome: () => void;
   onOpenPack: () => void;
+  /** A print book: make a digital edition as a new book (this one unchanged). */
+  onMakeDigital?: () => void;
+  makingDigital?: boolean;
   onOpenProfit: () => void;
   onOpenPersonalize: () => void;
   onOpenTranslate: () => void;
@@ -62,6 +67,14 @@ export function BookPrintCard({
         <p className="flex items-center gap-1.5 text-helper text-ink-secondary">
           <Loader2 size={12} className="animate-spin" /> {t("Resizing pages…")}
         </p>
+      )}
+      {bleed && onMakeDigital && (
+        <>
+          <Button variant="secondary" size="sm" icon={makingDigital ? <Loader2 size={13} className="animate-spin" /> : <BookOpen size={13} />} onClick={onMakeDigital} disabled={makingDigital}>
+            {makingDigital ? t("Making the digital edition…") : t("Make a digital edition (a copy)")}
+          </Button>
+          <p className="text-helper text-ink-muted">{t("A new book beside this one: laid out in a page design for screens, with real text and no blank pages. This print book is not changed.")}</p>
+        </>
       )}
       <Button variant="secondary" size="sm" icon={<ShoppingBag size={13} />} onClick={onOpenListing}>
         {t("Amazon listing kit")}

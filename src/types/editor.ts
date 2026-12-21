@@ -147,7 +147,8 @@ export interface EditorialContent {
   series?: string;
   lang?: string;
   /** The picture: its source and natural size in pixels. */
-  art?: { src: string; width: number; height: number; label?: string };
+  /** `crop`: the usable part of the picture (e.g. without letterbox bars), in its own pixels — layouts treat it as the whole picture; the source is untouched. */
+  art?: { src: string; width: number; height: number; label?: string; crop?: CropRect };
 }
 
 // Everything a user can click-select, resize, rotate, and reorder on a page.

@@ -13,6 +13,7 @@ import type { StoryLanguage } from "@/services/storyBook";
 import type { CastMember, PictureBookPlan, RewriteAction } from "@/services/pictureBook";
 import type { PageLayout, Shot, TextPlace } from "@/lib/pictureBookStyles";
 import { findCalmArea, type CalmArea } from "@/utils/pictureBookLayout";
+import { factsFromPixels, type ArtFacts } from "@/lib/artFacts";
 import { assetIdFromUrl, parseImageMeta } from "@/lib/imageAsset";
 import { classifyAppResponse } from "@/lib/providerFailure";
 import type { PicArt } from "@/utils/pictureBookSession";
@@ -153,6 +154,31 @@ export async function toJpegDataUrl(src: string, maxSide: number, quality = 0.88
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/jpeg", quality);
+}
+
+/**
+ * A picture's layout facts (flat bars, borders, where its drawn detail is), from a small copy of its
+ * pixels. Null when it can't be read here (a private picture another browser can't load, a broken link).
+ */
+export async function artFactsOf(src: string): Promise<ArtFacts | null> {
+  try {
+    const img = await loadImage(src);
+    const k = Math.min(1, 384 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(8, Math.round(img.naturalWidth * k));
+    const h = Math.max(8, Math.round(img.naturalHeight * k));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const facts = factsFromPixels({ data: ctx.getImageData(0, 0, w, h).data, width: w, height: h, channels: 4 });
+    // Measured on the small copy; sizes are the picture's own.
+    return { ...facts, width: img.naturalWidth, height: img.naturalHeight };
+  } catch {
+    return null;
+  }
 }
 
 /** Where the words go on a picture: its calmest part on the asked side. */

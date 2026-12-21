@@ -203,7 +203,7 @@ export function bubbleSvg(width: number, height: number, tail: "left" | "right")
  * A speech bubble (a character's line), grouped with its words so it moves
  * as one: placed at (x, y) — clamped into `safe` — at most `maxWidth` wide.
  */
-function speechBubble(value: string, x: number, y: number, maxWidth: number, tail: "left" | "right", safe: Rect, typo: Typography): PageObject[] {
+export function speechBubble(value: string, x: number, y: number, maxWidth: number, tail: "left" | "right", safe: Rect, typo: Typography): PageObject[] {
   const size = Math.max(12, Math.round(typo.baseSize * 0.72));
   const inner = Math.max(80, maxWidth - 28);
   const fitted = fitFont(value, [], { width: inner, height: size * LINE_HEIGHT * 4 }, typo.font, size, typo.measure);

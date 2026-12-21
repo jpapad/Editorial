@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Eye, FileDown, Loader2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Eye, FileDown, Info, Loader2, ShieldAlert, X } from "lucide-react";
 import Button from "@/components/studio/ui/Button";
 import MetaLabel from "@/components/studio/ui/MetaLabel";
 import Toggle from "@/components/studio/ui/Toggle";
@@ -9,6 +9,7 @@ import { cn } from "@/utils/cn";
 import { useT } from "@/lib/i18n";
 import type { DigitalProfile } from "@/utils/digitalPdf";
 import type { DigitalExportReport } from "@/utils/digitalPdfCapture";
+import type { QcItem, QcReport } from "@/lib/bookQc";
 
 export interface DigitalExportChoice {
   profile: DigitalProfile;
@@ -39,6 +40,8 @@ export default function DigitalExportDialog({
   thumbnails,
   onPreview,
   onExport,
+  runQc,
+  onGoToPage,
   onClose,
 }: {
   pageCount: number;
@@ -49,6 +52,9 @@ export default function DigitalExportDialog({
   thumbnails: (string | undefined)[];
   onPreview: () => void;
   onExport: (choice: DigitalExportChoice, progress: (text: string) => void) => Promise<{ fileName: string; report: DigitalExportReport }>;
+  /** The book's quality control (lib/bookQc.ts), run when the dialog opens; objective failures hold the export. */
+  runQc?: (skipBlankBacks: boolean) => Promise<QcReport>;
+  onGoToPage?: (pageId: string) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -60,8 +66,32 @@ export default function DigitalExportDialog({
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ fileName: string; report: DigitalExportReport } | null>(null);
+  const [qc, setQc] = useState<QcReport | null>(null);
+  const [qcFailed, setQcFailed] = useState(false);
+  const [override, setOverride] = useState(false);
   const busy = progress !== null;
   const count = pageCount - (skipBlankBacks ? blankBacks : 0);
+  // The check runs when the dialog opens (and again if blank backs are left out) — not on every parent render.
+  const qcRef = useRef(runQc);
+  useEffect(() => {
+    qcRef.current = runQc;
+  });
+  const hasQc = Boolean(runQc);
+  useEffect(() => {
+    const run = qcRef.current;
+    if (!run) return;
+    let live = true;
+    setQc(null);
+    setQcFailed(false);
+    run(skipBlankBacks).then(
+      (r) => live && setQc(r),
+      () => live && setQcFailed(true)
+    );
+    return () => {
+      live = false;
+    };
+  }, [hasQc, skipBlankBacks]);
+  const held = Boolean(qc && qc.blocking > 0 && !override);
 
   const option = (value: DigitalProfile, label: string, hint: string) => (
     <button
@@ -157,6 +187,30 @@ export default function DigitalExportDialog({
           </select>
         </div>
 
+        {runQc && (
+          <section aria-label={t("Quality check")} className="flex flex-col gap-2 rounded-row border border-hairline p-3">
+            <MetaLabel>{t("Quality check")}</MetaLabel>
+            {!qc && !qcFailed && (
+              <p role="status" className="flex items-center gap-1.5 text-helper text-ink-secondary">
+                <Loader2 size={12} className="animate-spin" /> {t("Checking the pages…")}
+              </p>
+            )}
+            {qcFailed && <p className="text-helper text-ink-muted">{t("The check couldn't run here — look through the pages yourself before sharing.")}</p>}
+            {qc && (
+              <>
+                <p data-testid="qc-summary" className="text-helper text-ink">
+                  {t("{e} error(s) · {w} warning(s) to look at · {m} check(s) by eye", { e: qc.blocking, w: qc.heuristic + qc.objectiveWarnings, m: qc.manual })}
+                </p>
+                <QcGroupList title={t("Errors (measured — fix before exporting)")} tone="error" items={qc.items.filter((i) => i.group === "objective" && i.blocking)} onGoToPage={onGoToPage} />
+                <QcGroupList title={t("To look at (measured)")} tone="warning" items={qc.items.filter((i) => i.group === "objective" && !i.blocking)} onGoToPage={onGoToPage} />
+                <QcGroupList title={t("Warnings (estimated from the pictures' pixels)")} tone="warning" items={qc.items.filter((i) => i.group === "heuristic")} onGoToPage={onGoToPage} />
+                <QcGroupList title={t("Check by eye (only a person can judge)")} tone="info" items={qc.items.filter((i) => i.group === "manual")} onGoToPage={onGoToPage} />
+                {qc.blocking > 0 && <Toggle checked={override} onChange={setOverride} label={t("Export anyway — I know about the errors above")} />}
+              </>
+            )}
+          </section>
+        )}
+
         {progress && (
           <p role="status" className="flex items-center gap-1.5 text-helper text-ink-secondary">
             <Loader2 size={12} className="animate-spin" /> {progress}
@@ -181,11 +235,41 @@ export default function DigitalExportDialog({
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {done ? t("Close") : t("Cancel")}
           </Button>
-          <Button variant="primary" onClick={() => void run()} disabled={busy || count === 0} icon={busy ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}>
+          <Button variant="primary" onClick={() => void run()} disabled={busy || count === 0 || held} icon={busy ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}>
             {done ? t("Export again") : t("Export PDF")}
           </Button>
         </div>
       </div>
     </div>
+  );
+}
+
+function QcGroupList({ title, tone, items, onGoToPage }: { title: string; tone: "error" | "warning" | "info"; items: QcItem[]; onGoToPage?: (pageId: string) => void }) {
+  const t = useT();
+  if (!items.length) return null;
+  const Icon = tone === "error" ? ShieldAlert : tone === "warning" ? AlertTriangle : Info;
+  return (
+    <details open={tone !== "info"} className="flex flex-col gap-1">
+      <summary className={cn("cursor-pointer text-helper font-semibold", tone === "error" ? "text-error" : tone === "warning" ? "text-warning" : "text-ink-secondary")}>
+        {title} ({items.length})
+      </summary>
+      <ul className="mt-1 flex flex-col gap-1">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-start gap-1.5 text-helper text-ink-secondary">
+            <Icon size={12} className="mt-0.5 shrink-0" aria-hidden />
+            <span>
+              {it.page !== null && it.pageId && onGoToPage ? (
+                <button type="button" onClick={() => onGoToPage(it.pageId!)} className="mr-1 font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">
+                  {t("Page")} {it.page}
+                </button>
+              ) : it.page !== null ? (
+                <span className="mr-1 font-semibold">{t("Page")} {it.page}</span>
+              ) : null}
+              {t(it.message, it.params)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

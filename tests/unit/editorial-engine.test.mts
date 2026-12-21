@@ -113,7 +113,7 @@ const words = { text: "Κάθε πρωί ο Πιπ άνοιγε την στρο�
 const pb = layoutsFor("picture-book");
 const rectsOverlapLocal = (a: { left: number; top: number; right: number; bottom: number }, b: { left: number; top: number; right: number; bottom: number }) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
 ok(pb.length === 8 && "ABCDEFGH".split("").every((l) => pb.some((f) => f.letter === l)), "eight picture-book families (A–H)");
-ok(layoutsFor("cover").length === 3 && layoutsFor("matter").length === 6 && layoutsFor("coloring").length === 2, "3 cover, 6 front/back matter and 2 coloring families");
+ok(layoutsFor("cover").length === 3 && layoutsFor("matter").length === 7 && layoutsFor("coloring").length === 2, "3 cover, 7 front/back matter and 2 coloring families");
 ok(new Set(LAYOUT_FAMILIES.map((f) => f.id)).size === LAYOUT_FAMILIES.length && LAYOUT_FAMILIES.every((f) => f.version >= 1), "unique, versioned family ids");
 for (const fam of LAYOUT_FAMILIES) {
   const r = fam.place(base({ content: { ...words, title: "Το Φανάρι της Λάμψης", heading: "Τέλος", ...(fam.needsArt ? { art: fam.id === "pb.panorama" ? wide : square } : {}) } }));

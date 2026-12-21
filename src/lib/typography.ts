@@ -71,6 +71,11 @@ export interface DesignLayout {
    * The picture itself is never recoloured or cut out; the plate gives its light edge a deliberate border.
    */
   plate?: string;
+  /**
+   * How a character's spoken line is set: "text" — as words on the page, in quotation marks (classic storybooks:
+   * editable, read aloud, never over the picture); "bubble" (or absent) — a speech bubble on the picture.
+   */
+  dialogue?: "text" | "bubble";
 }
 
 export const DEFAULT_LAYOUT: DesignLayout = { margin: 36, artShare: 0.66, ornament: "none", cover: "cover.framed", coverTitleScale: 1, scrim: false };
@@ -147,7 +152,7 @@ export const DESIGN_PRESETS: DesignPreset[] = [
         { paper: "#fbf6ec", ink: "#2b2520", accent: ["#b5523b", "#5c7d4e"], panel: "rgba(251,246,236,0.9)" },
         { kind: "mat", color: "#b5523b", width: 1.5 },
         age,
-        { margin: 30, artShare: 0.7, ornament: "rule", cover: "cover.framed", coverTitleScale: 1.25, scrim: false },
+        { margin: 30, artShare: 0.7, ornament: "rule", cover: "cover.framed", coverTitleScale: 1.25, scrim: false, dialogue: "text" },
         12
       ),
   },
@@ -163,7 +168,7 @@ export const DESIGN_PRESETS: DesignPreset[] = [
         { paper: "#16202f", ink: "#f5efe3", accent: ["#f2b84b", "#7fb8a4"], panel: "rgba(16,24,38,0.78)" },
         { kind: "none", color: "#f2b84b", width: 1 },
         age,
-        { margin: 0, artShare: 0.7, ornament: "dots", cover: "cover.full-art", coverTitleScale: 1.35, scrim: true, plate: "#f4ede1" },
+        { margin: 0, artShare: 0.7, ornament: "dots", cover: "cover.full-art", coverTitleScale: 1.35, scrim: true, plate: "#f4ede1", dialogue: "text" },
         28
       ),
   },
@@ -382,6 +387,7 @@ export function cleanDesign(raw: unknown): BookDesign | null {
               coverTitleScale: num(l.coverTitleScale, 1, 1.8, b.coverTitleScale),
               scrim: typeof l.scrim === "boolean" ? l.scrim : b.scrim,
               ...(typeof l.plate === "string" && /^#[0-9a-f]{6}$/i.test(l.plate) ? { plate: l.plate } : {}),
+              ...(l.dialogue === "text" || l.dialogue === "bubble" ? { dialogue: l.dialogue } : b.dialogue ? { dialogue: b.dialogue } : {}),
             },
           };
         })()
